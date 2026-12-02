@@ -187,7 +187,7 @@ other `wm.*` calls in the same file.
 
 ## Packaging
 
-The live ebuilds fetch `https://github.com/akashmanjunath2505/osaima.git` (each sets
+The live ebuilds fetch `https://github.com/Blehh13/osaima.git` (each sets
 `EGIT_REPO_URI`). To build from a fork or mirror, copy the ebuild into your own
 overlay and change that one line; `EGIT_BRANCH` and `EGIT_COMMIT` in the same
 file select a branch or exact commit.

@@ -2,7 +2,7 @@
 Description=OSAIMA MCP daemon (system context provider)
 # The desktop user only: root's user manager (e.g. an SSH login) must not start a second copy.
 ConditionUser=!root
-Documentation=https://github.com/akashmanjunath2505/osaima
+Documentation=https://github.com/Blehh13/osaima
 
 [Service]
 ExecStart=/usr/bin/osaima-mcp-daemon

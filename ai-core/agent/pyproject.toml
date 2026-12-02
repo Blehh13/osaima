@@ -33,7 +33,7 @@ osaima-agent = "osaima_agent.__main__:main"
 osaima-voice = "osaima_agent.voice.server:main"
 
 [project.urls]
-Repository = "https://github.com/akashmanjunath2505/osaima"
+Repository = "https://github.com/Blehh13/osaima"
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/osaima_agent"]

@@ -65,7 +65,7 @@ This report documents the full repository audit, feature comparison, consolidati
 4. **LLM Default Mode Documentation (`README.md`, `ARCHITECTURE.md`, `docs/review/QA.md`)**:
    - `llm.rs` in `team/review-stable` keeps `DEFAULT_FAST_INTENT = true`, which makes `Mode::Local` (Private mode) the default even when a Gemini key is present unless `OSAIMA_LLM_MODE=cloud` is selected. Updated `README.md`, `ARCHITECTURE.md`, and `docs/review/QA.md` to match the actual implementation.
 5. **Repository URL Standardization**:
-   - Standardized remaining `Blehh13/osaima` URLs in `ai-core/agent/pyproject.toml`, `ai-core/mcp-core/Cargo.toml`, `ai-core/schedd/Cargo.toml`, `docs/configuration.md`, and `gentoo/overlay/sys-apps/{osaima-agent,osaima-schedd}/` to `https://github.com/akashmanjunath2505/osaima` (consistent with `osaima-ai-core`, `osaima-shell`, `interstellar-meta`, and `interstellar-release`).
+   - Standardized all canonical repository URLs across `ai-core/agent/pyproject.toml`, `ai-core/mcp-core/Cargo.toml`, `ai-core/schedd/Cargo.toml`, `docs/configuration.md`, `INSTALL-VM-*.md`, `ui/osaima-shell/frontend/src/wm/apps.js`, and `gentoo/` (all ebuilds, systemd units, `os-release`, and `repos.conf/interstellar.conf`) to `https://github.com/Blehh13/osaima`.
 
 ---
 
