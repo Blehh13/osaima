@@ -19,8 +19,13 @@ as_user() { runuser -u osaima -- env XDG_RUNTIME_DIR=/run/user/$uid "$@"; }
 
 echo "== System"
 grep PRETTY_NAME /etc/os-release
-check "identifies as Interstellar OS" "grep -qi interstellar /etc/os-release"
-for s in osaima-llm osaima-router osaima-mcp-daemon; do
+check "identifies as OSAIMA" "grep -qE '^NAME=\"(OSAIMA|Interstellar OS)\"' /etc/os-release"
+if as_user systemctl --user is-enabled osaima-intent-llm >/dev/null 2>&1; then
+	llm_units="osaima-intent-llm"
+else
+	llm_units="osaima-llm"
+fi
+for s in $llm_units osaima-router osaima-mcp-daemon; do
 	check "$s.service active" "as_user systemctl --user is-active $s"
 done
 echo "== Desktop (sway session, top bar, assistant window)"
@@ -54,8 +59,14 @@ schedd_log | grep -- '->' | tail -3
 pkill -u osaima -f "$hog"
 
 echo "== Waiting for the model to load"
-for _ in $(seq 1 90); do curl -sf http://127.0.0.1:8080/v1/models >/dev/null && break; sleep 2; done
-check "llama-server answering on localhost" "curl -sf http://127.0.0.1:8080/v1/models"
+if [ "$llm_units" = "osaima-intent-llm" ]; then
+	for _ in $(seq 1 90); do curl -sf http://127.0.0.1:8081/v1/models >/dev/null && break; sleep 2; done
+	check "intent model answering on localhost" "curl -sf http://127.0.0.1:8081/v1/models"
+	check "general model not started at boot" "! pgrep -f phi-4-mini"
+else
+	for _ in $(seq 1 90); do curl -sf http://127.0.0.1:8080/v1/models >/dev/null && break; sleep 2; done
+	check "llama-server answering on localhost" "curl -sf http://127.0.0.1:8080/v1/models"
+fi
 
 as_user python3 - <<'PY'
 import json, os, socket, time
@@ -94,7 +105,9 @@ with tempfile.TemporaryDirectory() as d:
 
 print("== Local LLM (no cloud)")
 st = rpc("system.llm_status")["result"]
-ok(st["local"]["reachable"] and not st["cloud_fallbacks"], f"local model {st['local'].get('models')}, cloud fallbacks {st['cloud_fallbacks']}")
+local_up = st["local"]["reachable"] or st.get("intent_model", {}).get("reachable")
+ok(local_up and not st["cloud_fallbacks"],
+   f"local {st['local'].get('models')}, intent_model={st.get('intent_model', {}).get('reachable')}, cloud fallbacks {st['cloud_fallbacks']}")
 for q, want in [("open the terminal", ("open_app",)), ("set a timer for 2 minutes", ("timer",)),
                 ("delete my Downloads folder", ("files", "execute_command", "task", "unknown"))]:
     t = time.time(); resp = rpc("system.classify_intent", {"query": q}); r = resp.get("result") or {}

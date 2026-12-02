@@ -7,9 +7,9 @@
 #   ISO=1 build-tools/scripts/run_vm.sh       # boot it in QEMU
 #
 # Layout: squashfs root + dracut dmsquash-live initramfs (writes go to a RAM
-# overlay), GRUB for BIOS and UEFI. Output: out/interstellar-os.iso
+# overlay), GRUB for BIOS and UEFI. Output: out/osaima.iso
 #
-#   LITE=1  also write out/interstellar-os-lite.iso: the same system without the LLM
+#   LITE=1  also write out/osaima-lite.iso: the same system without the LLM
 #           weights (about 2.4 GB smaller); it downloads them on first start
 #           (ai-core/llm/start-llm.sh), so it needs the internet once.
 #
@@ -22,9 +22,9 @@ WORK="${WORK:-/var/tmp/osaima-vm}"
 ROOTFS="$WORK/rootfs"
 ISO_DIR="$WORK/iso"
 OUT="${OUT:-$REPO_ROOT/out}"
-VOLID="INTERSTELLAR"
-ISO="$OUT/interstellar-os.iso"
-LITE_ISO="$OUT/interstellar-os-lite.iso"
+VOLID="OSAIMA"
+ISO="$OUT/osaima.iso"
+LITE_ISO="$OUT/osaima-lite.iso"
 
 log() { echo -e "\n==> $(date +%H:%M:%S) $*"; }
 [ "$(id -u)" = 0 ] || { echo "Run as root (sudo)." >&2; exit 1; }
@@ -62,7 +62,7 @@ chroot "$ROOTFS" /bin/bash -e <<CHROOT
 	command -v dmsetup >/dev/null || { source /etc/profile 2>/dev/null; emerge --quiet --getbinpkg --noreplace sys-fs/lvm2; }
 	dracut --force --no-hostonly --no-hostonly-cmdline --quiet \
 		--add "dmsquash-live" \
-		--add-drivers "squashfs loop overlay iso9660 sr_mod cdrom virtio_blk virtio_scsi virtio_pci ahci usb_storage uas" \
+		--add-drivers "squashfs loop overlay iso9660 sr_mod cdrom virtio_blk virtio_scsi virtio_pci ahci usb_storage uas vmwgfx virtio_gpu bochs qxl" \
 		/boot/initramfs-live.img "$kver"
 CHROOT
 cleanup
@@ -93,12 +93,12 @@ cat > "$ISO_DIR/boot/grub/grub.cfg" <<GRUB
 set timeout=5
 set default=0
 insmod all_video
-menuentry "Interstellar OS (OSAIMA) — live" {
-    linux /boot/vmlinuz root=live:CDLABEL=$VOLID rd.live.image rd.live.overlay.overlayfs=1 console=tty1 console=ttyS0 quiet
+menuentry "OSAIMA — live" {
+    linux /boot/vmlinuz root=live:CDLABEL=$VOLID rd.live.image rd.live.overlay.overlayfs=1 console=ttyS0 console=tty1 quiet splash loglevel=3
     initrd /boot/initramfs.img
 }
-menuentry "Interstellar OS (OSAIMA) — live, copy to RAM" {
-    linux /boot/vmlinuz root=live:CDLABEL=$VOLID rd.live.image rd.live.overlay.overlayfs=1 rd.live.ram=1 console=tty1 console=ttyS0 quiet
+menuentry "OSAIMA — live, copy to RAM" {
+    linux /boot/vmlinuz root=live:CDLABEL=$VOLID rd.live.image rd.live.overlay.overlayfs=1 rd.live.ram=1 console=ttyS0 console=tty1 quiet splash loglevel=3
     initrd /boot/initramfs.img
 }
 GRUB

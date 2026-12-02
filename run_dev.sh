@@ -38,7 +38,7 @@ elif command -v firefox >/dev/null 2>&1; then
 fi
 
 echo "============================================================"
-echo "  ✦ OSAIMA - Interstellar OS Desktop Shell is running!"
+echo "  ✦ OSAIMA Desktop Shell is running!"
 echo "  ✦ URL: $URL"
 echo "  ✦ Press Ctrl+C to stop."
 echo "============================================================"

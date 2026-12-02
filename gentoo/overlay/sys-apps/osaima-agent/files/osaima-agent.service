@@ -1,6 +1,6 @@
 [Unit]
 Description=OSAIMA assistant
-Documentation=https://github.com/Blehh13/osaima
+Documentation=https://github.com/akashmanjunath2505/osaima
 After=osaima-mcp-daemon.service
 Wants=osaima-mcp-daemon.service
 

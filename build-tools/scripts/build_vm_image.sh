@@ -107,6 +107,8 @@ done
 echo "sys-kernel/installkernel dracut" > "$ROOTFS/etc/portage/package.use/kernel"
 # night light: gammastep's Wayland (wlr gamma) backend, without the GTK tray or location service
 echo "x11-misc/gammastep wayland -gtk -geoclue" > "$ROOTFS/etc/portage/package.use/gammastep"
+# NetworkManager drives Wi-Fi through wpa_supplicant's D-Bus interface
+echo "net-wireless/wpa_supplicant dbus" > "$ROOTFS/etc/portage/package.use/networkmanager"
 # Our own overlay is ~amd64; everything else stays on stable (binhost) packages.
 install -d "$ROOTFS/etc/portage/package.accept_keywords"
 echo "*/*::interstellar ~amd64" > "$ROOTFS/etc/portage/package.accept_keywords/interstellar"
@@ -129,16 +131,18 @@ chroot "$ROOTFS" /bin/bash -e <<CHROOT
 	eselect profile set "$PROFILE"
 	emerge --noreplace --update \
 		sys-kernel/gentoo-kernel-bin \
-		sys-apps/bubblewrap 		dev-util/bpftool 		media-sound/alsa-utils \
+		sys-apps/bubblewrap dev-util/bpftool media-sound/alsa-utils \
 		net-misc/openssh \
 		gui-wm/sway gui-apps/swaybg gui-apps/foot media-fonts/dejavu \
 		gui-apps/waybar gui-apps/mako gui-apps/wl-clipboard gui-apps/grim x11-libs/libnotify \
-		gui-apps/swaylock gui-apps/swayidle x11-misc/gammastep media-sound/alsa-utils sys-apps/flatpak sys-apps/xdg-desktop-portal-gtk net-wireless/wireless-tools \
+		gui-apps/swaylock gui-apps/swayidle x11-misc/gammastep sys-apps/flatpak app-admin/sudo sys-apps/xdg-desktop-portal-gtk net-wireless/wireless-tools \
 		net-libs/webkit-gtk:4.1 \
 		xfce-base/thunar app-editors/mousepad media-gfx/imv \
 		app-text/zathura app-text/zathura-pdf-poppler app-text/poppler x11-misc/xdg-utils sys-process/htop \
 		app-office/libreoffice-bin media-video/mpv app-arch/xarchiver \
 		www-client/firefox-bin \
+		media-sound/pavucontrol net-wireless/blueman media-sound/playerctl \
+		net-misc/networkmanager gnome-extra/nm-applet \
 		app-misc/interstellar-release
 	# A previous interrupted run can leave the kernel merged but not deployed.
 	ls /boot/vmlinuz-* >/dev/null 2>&1 || emerge --config sys-kernel/gentoo-kernel-bin
@@ -173,8 +177,20 @@ ln -sf /usr/lib/osaima/llama/llama-server "$ROOTFS/usr/bin/llama-server"
 # 1-2B ones were not accurate enough). Extra models also push the live ISO's
 # squashfs past ISO-9660's 4 GiB per-file limit.
 rm -f "$ROOTFS"/usr/share/osaima/models/*.gguf
-for m in ${IMAGE_MODELS:-phi-4-mini*.gguf}; do cp "$MODELS_DIR"/$m "$ROOTFS/usr/share/osaima/models/"; done
+for m in ${IMAGE_MODELS:-phi-4-mini*.gguf osaima-intent-qwen0.5b*.gguf}; do
+	for f in "$MODELS_DIR"/$m; do
+		if [ -f "$f" ]; then cp "$f" "$ROOTFS/usr/share/osaima/models/"; else echo "note: no $m in $MODELS_DIR"; fi
+	done
+done
 install -m755 "$REPO_ROOT/ai-core/llm/start-llm.sh" "$ROOTFS/usr/libexec/osaima/start-llm.sh"
+# the system's name: emerge --noreplace keeps an old interstellar-release's files
+rel="$REPO_ROOT/gentoo/overlay/app-misc/interstellar-release/files"
+install -m644 "$rel/os-release" "$ROOTFS/usr/lib/os-release"
+ln -sf ../usr/lib/os-release "$ROOTFS/etc/os-release"
+install -m644 "$rel/issue" "$ROOTFS/etc/issue"
+rm -f "$ROOTFS"/etc/._cfg[0-9]*_issue "$ROOTFS"/etc/._cfg[0-9]*_os-release
+install -m755 "$REPO_ROOT/ai-core/llm/start-intent-llm.sh" "$ROOTFS/usr/libexec/osaima/start-intent-llm.sh"
+install -m755 "$REPO_ROOT/ai-core/llm/warm-intent.sh" "$ROOTFS/usr/libexec/osaima/warm-intent.sh"
 # Voice, fully on-device: whisper.cpp (speech to text) and Piper (text to speech),
 # where voice.rs looks for them. Skipped with a note when the host hasn't built them
 # (REQUIRE_VOICE=1, as in CI, makes that an error instead).
@@ -237,6 +253,27 @@ ConditionUser=!root
 ExecStart=/usr/libexec/osaima/start-llm.sh
 Restart=on-failure
 RestartSec=10
+# The general model (Phi-4-mini, ~2.5 GB) is heavy at boot; when the intent model
+# is present, the daemon starts this service on demand at low priority.
+Nice=10
+CPUWeight=40
+
+[Install]
+WantedBy=default.target
+EOF
+cat > "$units/osaima-intent-llm.service" <<'EOF'
+[Unit]
+Description=OSAIMA intent model (distilled Qwen2.5-0.5B, llama.cpp)
+ConditionUser=!root
+ConditionPathExistsGlob=/run/initramfs/live/osaima/models/osaima-intent*.gguf
+
+[Service]
+ExecStart=/usr/libexec/osaima/start-intent-llm.sh
+ExecStartPost=-/usr/libexec/osaima/warm-intent.sh
+TimeoutStartSec=360
+Restart=on-failure
+RestartSec=10
+Nice=5
 
 [Install]
 WantedBy=default.target
@@ -312,9 +349,14 @@ hash="$(openssl passwd -6 osaima)"  # test-image password for osaima and root
 ssh-keygen -q -t ed25519 -N '' -f "$OUT/id_osaima" <<<y >/dev/null 2>&1 || true
 chown "${SUDO_USER:-root}" "$OUT/id_osaima" "$OUT/id_osaima.pub"
 chroot "$ROOTFS" /bin/bash -eu <<CHROOT
-	echo interstellar > /etc/hostname
+	echo osaima > /etc/hostname
 	echo '/dev/vda / ext4 defaults,noatime 0 1' > /etc/fstab
 	id osaima >/dev/null 2>&1 || useradd -m -G wheel,video,input,audio -s /bin/bash osaima
+	# sudo for the person (wheel, with their password). Commands the AI runs can't use
+	# it: osaima-jail sets no_new_privs, so the kernel refuses the privilege change.
+	install -d -m 750 /etc/sudoers.d
+	echo '%wheel ALL=(ALL:ALL) ALL' > /etc/sudoers.d/10-wheel
+	chmod 440 /etc/sudoers.d/10-wheel
 	# Pre-hashed: Gentoo's passwdqc rejects the short test password otherwise.
 	echo 'osaima:$hash' | chpasswd -e
 	echo 'root:$hash' | chpasswd -e
@@ -322,7 +364,14 @@ chroot "$ROOTFS" /bin/bash -eu <<CHROOT
 	cat > /root/.ssh/authorized_keys <<KEY
 $(cat "$OUT/id_osaima.pub")
 KEY
-	systemctl enable sshd systemd-networkd systemd-resolved >/dev/null 2>&1
+	# NetworkManager (what nm-connection-editor and the top bar talk to) replaces
+	# systemd-networkd/resolved and brings up wired NICs with DHCP automatically.
+	systemctl disable systemd-networkd systemd-networkd-wait-online systemd-resolved >/dev/null 2>&1 || true
+	systemctl mask systemd-networkd-wait-online >/dev/null 2>&1 || true
+	rm -f /etc/systemd/network/20-wired.network
+	install -d /etc/NetworkManager/conf.d
+	printf '[main]\ndns=default\nrc-manager=file\n' > /etc/NetworkManager/conf.d/10-osaima.conf
+	for u in sshd NetworkManager bluetooth; do systemctl enable "\$u" >/dev/null 2>&1 || echo "note: could not enable \$u"; done
 	systemctl enable osaima-live-space.service >/dev/null 2>&1
 	# SSH: keys only. The test key never leaves the build machine; with passwords allowed,
 	# anyone on the same network could log in as osaima with the published password.
@@ -335,9 +384,13 @@ KEY
 	[ -s /etc/ssh/sshd_config.new ] && mv /etc/ssh/sshd_config.new /etc/ssh/sshd_config
 	rm -f /etc/ssh/sshd_config.new
 	[ -f /usr/lib/systemd/system/osaima-schedd.service ] && systemctl enable osaima-schedd.service >/dev/null 2>&1 || true
-	printf '[Match]\nName=en*\n[Network]\nDHCP=yes\n' > /etc/systemd/network/20-wired.network
 	# the web backend is only for browser-based development; the desktop apps talk to the daemon directly
-	systemctl --global enable osaima-llm.service osaima-router.service osaima-mcp-daemon.service
+	if ls /usr/share/osaima/models/osaima-intent*.gguf >/dev/null 2>&1; then
+		systemctl --global disable osaima-llm.service >/dev/null 2>&1 || true
+		systemctl --global enable osaima-intent-llm.service osaima-router.service osaima-mcp-daemon.service
+	else
+		systemctl --global enable osaima-llm.service osaima-router.service osaima-mcp-daemon.service
+	fi
 	systemctl --global disable osaima-shell-web.service >/dev/null 2>&1 || true
 	# Autologin on tty1 straight into the OSAIMA desktop.
 	install -d /etc/systemd/system/getty@tty1.service.d
@@ -354,6 +407,11 @@ install -Dm644 "$REPO_ROOT/build-tools/files/firefox-policies.json" "$ROOTFS/opt
 rm -f "$ROOTFS"/etc/systemd/user/xdg-desktop-portal*.service
 install -d "$ROOTFS/etc/xdg/xdg-desktop-portal"
 printf '[preferred]\ndefault=gtk\n' > "$ROOTFS/etc/xdg/xdg-desktop-portal/sway-portals.conf"
+# The live image resets the home folder every boot: mark the welcome tour as seen
+# so it doesn't open at every login (it stays in Settings -> AI -> Welcome tour).
+install -d -o 1000 -g 1000 "$ROOTFS/home/osaima/.config/osaima"
+[ -f "$ROOTFS/home/osaima/.config/osaima/ui.json" ] || echo '{"onboarded":true}' > "$ROOTFS/home/osaima/.config/osaima/ui.json"
+chown 1000:1000 "$ROOTFS/home/osaima/.config/osaima/ui.json"
 # The OSAIMA desktop session. Image-only settings go in a sway include so the
 # shared config (desktop/sway/config) stays the same for development.
 rm -f "$ROOTFS/home/osaima/.config/sway/config"
@@ -378,9 +436,23 @@ if [ "$(tty)" = /dev/tty1 ] && [ -z "$WAYLAND_DISPLAY" ]; then
 		# Software rendering works on any VM GPU; WebKit's GPU paths do not.
 		export WLR_RENDERER=pixman WLR_NO_HARDWARE_CURSORS=1
 		export WEBKIT_DISABLE_DMABUF_RENDERER=1 WEBKIT_DISABLE_COMPOSITING_MODE=1
+		mkdir -p ~/.config/gtk-3.0
+		grep -q gtk-enable-animations ~/.config/gtk-3.0/settings.ini 2>/dev/null || {
+			[ -f ~/.config/gtk-3.0/settings.ini ] || cp /etc/gtk-3.0/settings.ini ~/.config/gtk-3.0/settings.ini
+			echo 'gtk-enable-animations=0' >> ~/.config/gtk-3.0/settings.ini
+		}
 	fi
 	cd ~
-	exec sway -c "$OSAIMA_DESKTOP/sway/config"
+	# the graphics driver can still be loading when auto-login is this fast
+	for _ in $(seq 1 40); do ls /dev/dri/card* >/dev/null 2>&1 && break; sleep 0.5; done
+	sway -c "$OSAIMA_DESKTOP/sway/config" 2>/tmp/sway.log
+	if ! ls /dev/dri/card* >/dev/null 2>&1; then
+		printf '\n  OSAIMA could not start its desktop: this computer has no supported graphics driver.\n'
+		printf '  In VirtualBox: Settings > Display > Graphics Controller = VMSVGA (3D off), then restart.\n\n'
+	else
+		printf '\n  OSAIMA could not start its desktop. Last lines of /tmp/sway.log:\n\n'; tail -n 8 /tmp/sway.log
+	fi
+	printf '\n  Type "sway" to try again.\n\n'
 fi
 EOF
 chroot "$ROOTFS" chown -R osaima:osaima /home/osaima

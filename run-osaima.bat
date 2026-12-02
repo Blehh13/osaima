@@ -9,7 +9,7 @@ REM  auto-falls back to built-in mock system data, so the full UI, window
 REM  manager, apps, RAG and behavior learning all work for the demo.
 REM =====================================================================
 
-title OSAIMA - Interstellar OS Shell
+title OSAIMA Shell
 cd /d "%~dp0ui\osaima-shell"
 
 set "PORT=8777"
@@ -17,7 +17,7 @@ set "URL=http://localhost:%PORT%/index.html"
 
 echo(
 echo  ============================================================
-echo    OSAIMA  /  Interstellar OS  -  Desktop Shell
+echo    OSAIMA  -  Desktop Shell
 echo  ============================================================
 echo(
 echo    Frontend : ui\osaima-shell  (Lua window manager + apps)

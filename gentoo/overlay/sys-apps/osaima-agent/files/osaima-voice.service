@@ -1,6 +1,6 @@
 [Unit]
 Description=OSAIMA voice (push-to-talk speech, on this computer)
-Documentation=https://github.com/Blehh13/osaima
+Documentation=https://github.com/akashmanjunath2505/osaima
 # The desktop user only: root's user manager (e.g. an SSH login) must not start a second copy.
 ConditionUser=!root
 

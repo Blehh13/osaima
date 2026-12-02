@@ -4,7 +4,7 @@
 #
 #   build-tools/scripts/run_vm.sh            # window (GTK) for the desktop
 #   HEADLESS=1 build-tools/scripts/run_vm.sh # no window; serial log + QMP for screenshots
-#   ISO=1 build-tools/scripts/run_vm.sh      # boot out/interstellar-os.iso instead of the disk image
+#   ISO=1 build-tools/scripts/run_vm.sh      # boot out/osaima.iso instead of the disk image
 #   RES=1920x1080 build-tools/scripts/run_vm.sh  # guest screen size (default 1600x900)
 #
 # Port forwards: ssh root@localhost -p 2222 -i out/vm/id_osaima
@@ -27,7 +27,7 @@ fi
 
 if [ -n "${ISO:-}" ]; then
 	# boot the live ISO from build_iso.sh, as a real machine would from USB/DVD
-	boot=(-cdrom "${ISO_PATH:-$(dirname "$OUT")/interstellar-os.iso}" -boot d)
+	boot=(-cdrom "${ISO_PATH:-$(dirname "$OUT")/osaima.iso}" -boot d)
 else
 	boot=(-kernel "$OUT/vmlinuz" -initrd "$OUT/initramfs.img"
 	      -append "root=/dev/vda rw console=tty1 console=ttyS0 quiet"

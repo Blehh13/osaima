@@ -1,4 +1,4 @@
-# Dockerfile for Interstellar OS build environment
+# Dockerfile for OSAIMA build environment
 # Using Ubuntu as base to avoid Gentoo masked package issues
 FROM ubuntu:22.04
 

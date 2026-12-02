@@ -1,6 +1,6 @@
 [Unit]
 Description=OSAIMA scheduler (sets CPU priorities from what each program is doing)
-Documentation=https://github.com/Blehh13/osaima
+Documentation=https://github.com/akashmanjunath2505/osaima
 After=local-fs.target sys-fs-bpf.mount
 
 [Service]

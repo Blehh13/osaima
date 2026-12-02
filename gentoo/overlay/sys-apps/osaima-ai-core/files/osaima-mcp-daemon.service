@@ -9,7 +9,9 @@ ExecStart=/usr/bin/osaima-mcp-daemon
 Restart=on-failure
 # Sandbox per the OSAIMA PDR security model (§4).
 NoNewPrivileges=yes
-PrivateTmp=yes
+# No PrivateTmp: in a user unit it puts the daemon in its own user namespace, where
+# it can't see which of the user's programs holds a port ("kill port 3000").
+# Commands the AI runs still get a private /tmp from bubblewrap.
 
 [Install]
 WantedBy=default.target

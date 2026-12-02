@@ -1,7 +1,7 @@
 name: Boot a built ISO (debug)
 
-# Boots an ISO that an earlier "Build the OS image" run kept (its interstellar-os-lite-iso
-# or interstellar-os-iso artifact), with every log line of the system forwarded to the
+# Boots an ISO that an earlier "Build the OS image" run kept (its osaima-lite-iso
+# or osaima-iso artifact), with every log line of the system forwarded to the
 # serial console, so a problem after boot can be seen without rebuilding the image
 # (minutes instead of hours). The serial log is uploaded.
 
@@ -12,8 +12,8 @@ on:
         description: "Run id of the image build that kept the ISO"
         required: true
       artifact:
-        description: "interstellar-os-lite-iso or interstellar-os-iso"
-        default: "interstellar-os-lite-iso"
+        description: "osaima-lite-iso or osaima-iso"
+        default: "osaima-lite-iso"
       minutes:
         description: "How long to watch the system after boot"
         default: "25"
@@ -55,7 +55,7 @@ jobs:
           # the ISO's own boot line, plus: every journal line (system and user services) to the serial console
           qemu-system-x86_64 -enable-kvm -cpu host -m 8G -smp 2 \
             -kernel vmlinuz -initrd initramfs.img \
-            -append "root=live:CDLABEL=INTERSTELLAR rd.live.image rd.live.overlay.overlayfs=1 console=ttyS0 systemd.journald.forward_to_console=1 systemd.log_level=info" \
+            -append "root=live:CDLABEL=OSAIMA rd.live.image rd.live.overlay.overlayfs=1 console=ttyS0 systemd.journald.forward_to_console=1 systemd.log_level=info" \
             -cdrom "$iso" -device virtio-vga -display none \
             -nic user,model=virtio-net-pci \
             -serial file:../serial.log > ../qemu.log 2>&1 &

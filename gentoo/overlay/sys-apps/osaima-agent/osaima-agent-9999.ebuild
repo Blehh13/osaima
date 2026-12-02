@@ -8,8 +8,8 @@ PYTHON_COMPAT=( python3_{12..14} )
 inherit git-r3 python-single-r1 systemd
 
 DESCRIPTION="OSAIMA assistant: turns requests into safe system actions through the AI core"
-HOMEPAGE="https://github.com/Blehh13/osaima"
-EGIT_REPO_URI="https://github.com/Blehh13/osaima.git"
+HOMEPAGE="https://github.com/akashmanjunath2505/osaima"
+EGIT_REPO_URI="https://github.com/akashmanjunath2505/osaima.git"
 EGIT_CLONE_TYPE="shallow"
 # Only our code is needed: never fetch the kernel / portage submodules.
 EGIT_SUBMODULES=()

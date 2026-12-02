@@ -170,8 +170,8 @@ jobs:
         continue-on-error: true
         uses: actions/upload-artifact@v4
         with:
-          name: interstellar-os-lite-iso
-          path: out/interstellar-os-lite.iso
+          name: osaima-lite-iso
+          path: out/osaima-lite.iso
           compression-level: 0
           retention-days: 7
       - name: Keep the full ISO (7 days)
@@ -179,8 +179,8 @@ jobs:
         continue-on-error: true
         uses: actions/upload-artifact@v4
         with:
-          name: interstellar-os-iso
-          path: out/interstellar-os.iso
+          name: osaima-iso
+          path: out/osaima.iso
           compression-level: 0
           retention-days: 7
 
@@ -190,7 +190,7 @@ jobs:
         run: |
           sudo chmod a+rw /dev/kvm
           sudo chown -R "$USER" out
-          ISO=1 HEADLESS=1 ISO_PATH="$PWD/out/interstellar-os.iso" OUT="$OUT_VM" MEM=8G \
+          ISO=1 HEADLESS=1 ISO_PATH="$PWD/out/osaima.iso" OUT="$OUT_VM" MEM=8G \
             nohup bash build-tools/scripts/run_vm.sh > out/run_vm.log 2>&1 &
           # wait for the login prompt on the serial console
           for i in $(seq 1 120); do
@@ -211,10 +211,11 @@ jobs:
           pkill -f qemu-system-x86_64 || true
           while pgrep -f qemu-system-x86_64 > /dev/null; do sleep 1; done
           : > "$OUT_VM/serial.log"
-          ISO=1 HEADLESS=1 ISO_PATH="$PWD/out/interstellar-os-lite.iso" OUT="$OUT_VM" MEM=8G \
+          ISO=1 HEADLESS=1 ISO_PATH="$PWD/out/osaima-lite.iso" OUT="$OUT_VM" MEM=8G \
             nohup bash build-tools/scripts/run_vm.sh > out/run_vm_lite.log 2>&1 &
           ssh_vm() { ssh -q -p 2222 -i "$OUT_VM/id_osaima" -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null root@127.0.0.1 "$@"; }
           for _ in $(seq 1 120); do ssh_vm true 2> /dev/null && break; sleep 5; done
+          ssh_vm 'uid=$(id -u osaima); runuser -u osaima -- env XDG_RUNTIME_DIR=/run/user/$uid systemctl --user start osaima-llm.service' || true
           echo "booted; waiting for the model download and llama-server (up to 25 minutes)"
           start=$(date +%s)
           for _ in $(seq 1 300); do
@@ -237,11 +238,11 @@ jobs:
         run: |
           cd out
           rm -rf release && mkdir release
-          sha256sum interstellar-os.iso interstellar-os-lite.iso > release/SHA256SUMS
-          full_size=$(numfmt --to=si --suffix=B "$(stat -c %s interstellar-os.iso)")
-          lite_size=$(numfmt --to=si --suffix=B "$(stat -c %s interstellar-os-lite.iso)")
+          sha256sum osaima.iso osaima-lite.iso > release/SHA256SUMS
+          full_size=$(numfmt --to=si --suffix=B "$(stat -c %s osaima.iso)")
+          lite_size=$(numfmt --to=si --suffix=B "$(stat -c %s osaima-lite.iso)")
           # a release file may be at most 2 GiB: split what is bigger, into parts to join
-          for iso in interstellar-os.iso interstellar-os-lite.iso; do
+          for iso in osaima.iso osaima-lite.iso; do
             if [ "$(stat -c %s "$iso")" -gt 2000000000 ]; then
               split -b 1900M -d -a 2 "$iso" "release/$iso.part-"
             else
@@ -251,17 +252,17 @@ jobs:
           (cd release && sha256sum *.part-* >> SHA256SUMS 2> /dev/null || true)
           ls -lh release
           {
-            echo "Interstellar OS (OSAIMA), built and tested by the \`Build the OS image\` workflow (run ${{ github.run_id }}, commit ${GITHUB_SHA::7})."
+            echo "OSAIMA (Interstellar OS), built and tested by the \`Build the OS image\` workflow (run ${{ github.run_id }}, commit ${GITHUB_SHA::7})."
             echo
             echo "Every VM smoke test passed on this build: the desktop, the local LLM, voice, the eBPF scheduler, the kernel sandbox and the audit log."
             echo
             echo "### Which one"
             echo
-            echo "- **interstellar-os.iso** (full, $full_size): works with no internet."
-            echo "- **interstellar-os-lite.iso** ($lite_size): the same system without the language model; it downloads the model (about 2.4 GB, free, no account) when it first starts, so it needs the internet. On the live system the download is kept in memory, so it is fetched again after each reboot."
+            echo "- **osaima.iso** (full, $full_size): works with no internet."
+            echo "- **osaima-lite.iso** ($lite_size): the same system without the language model; it downloads the model (about 2.4 GB, free, no account) when it first starts, so it needs the internet. On the live system the download is kept in memory, so it is fetched again after each reboot."
             echo
             echo "8 GB of RAM is recommended. Boots on BIOS and UEFI; write it to a USB stick or boot it in a VM. Nothing is installed: the live system changes nothing on the computer's disk."
-            for iso in interstellar-os.iso interstellar-os-lite.iso; do
+            for iso in osaima.iso osaima-lite.iso; do
               ls "release/$iso.part-"* > /dev/null 2>&1 || continue
               win=$(cd release && echo "$iso".part-* | sed 's/ / + /g')
               echo
