@@ -1,0 +1,13 @@
+{
+  "base": "Qwen/Qwen2.5-1.5B-Instruct",
+  "examples": 2964,
+  "steps": 558,
+  "batch": 16,
+  "grad_accum": 2,
+  "answer_logits": true,
+  "lr": 0.0002,
+  "rank": 16,
+  "device": "cuda",
+  "minutes": 54.6,
+  "final_loss": 0.0722745850098146
+}

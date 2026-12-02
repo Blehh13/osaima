@@ -70,7 +70,7 @@ fn resolve(want: &str, among_installed: bool) -> Result<(String, String), String
     if w.is_empty() { return Err("say which app".into()); }
     let pool = if among_installed { installed()? } else { search(w)? };
     best(&pool, w, among_installed).map(|a| (a["id"].as_str().unwrap_or("").to_string(), a["name"].as_str().unwrap_or(w).to_string()))
-        .ok_or_else(|| if among_installed { format!("'{}' isn't installed", w) } else { format!("no app called '{}' on Flathub", w) })
+        .ok_or_else(|| if among_installed { format!("'{}' isn't installed", w) } else { not_on_flathub(w) })
 }
 
 /// The app itself before its add-ons: an exact id, then an id whose last part is
@@ -89,8 +89,52 @@ fn best<'a>(pool: &'a [Value], w: &str, strict: bool) -> Option<&'a Value> {
         .or_else(|| if strict { None } else { pool.iter().find(|a| main(a)).or(pool.first()) })
 }
 
+/// Why an app isn't available, and what the user can do instead: a terminal
+/// tool already on the system, or the similar tools OSAIMA ships.
+fn not_on_flathub(name: &str) -> String {
+    let n = name.trim().to_lowercase();
+    let have = std::process::Command::new("sh").args(["-c", &format!("command -v {}", n.replace(|c: char| !c.is_ascii_alphanumeric() && c != '-', ""))])
+        .output().map(|o| o.status.success()).unwrap_or(false);
+    if have {
+        return format!("{} is already installed: open a terminal and type {}.", name, n);
+    }
+    let similar = match n.as_str() {
+        "btop" | "bpytop" | "gotop" | "glances" | "top" => Some("htop is already installed (type htop in a terminal), and the Task manager and Monitor apps show the same"),
+        "neofetch" | "fastfetch" => Some("Settings > About shows this computer's details"),
+        "vim" | "nano" | "gedit" => Some("the Text editor (Mousepad) is installed"),
+        "vlc" => Some("the video player (mpv) is installed"),
+        _ => None,
+    };
+    let base = format!("{} isn't on Flathub. OSAIMA installs desktop apps from Flathub for you without admin rights; command-line system tools need an administrator", name);
+    match similar { Some(s) => format!("{}. Instead: {}.", base, s), None => format!("{}.", base) }
+}
+
+fn app_name(params: &Value) -> String {
+    let raw = params["value"].as_str().or(params["app"].as_str()).or(params["query"].as_str()).unwrap_or("");
+    // a Gentoo-style name ("sys-process/btop", "dev-btop") is still the app's name
+    let raw = raw.rsplit('/').next().unwrap_or(raw);
+    raw.strip_prefix("dev-").unwrap_or(raw).to_string()
+}
+
+/// An install of something not on Flathub fails before the approval card, not after.
+pub fn check(op: &str, params: &Value) -> Result<(), String> {
+    if op != "install" {
+        return Ok(());
+    }
+    // apps and their runtimes need room; a live system runs from memory and has little
+    let home = std::env::var("HOME").unwrap_or_else(|_| "/".into());
+    let free_kb = std::process::Command::new("df").args(["-Pk", &home]).output().ok()
+        .and_then(|o| String::from_utf8_lossy(&o.stdout).lines().nth(1).and_then(|l| l.split_whitespace().nth(3).and_then(|v| v.parse::<u64>().ok())));
+    if let Some(kb) = free_kb {
+        if kb < 2 * 1024 * 1024 {
+            return Err(format!("There isn't enough free space to install apps ({:.1} GB free; apps from Flathub usually need 1-2 GB with their runtime). On the live system everything runs from memory; installed OSAIMA has room.", kb as f64 / 1048576.0));
+        }
+    }
+    resolve(&app_name(params), false).map(|_| ())
+}
+
 pub fn perform(op: &str, params: &Value) -> Result<Value, String> {
-    let value = params["value"].as_str().or(params["app"].as_str()).or(params["query"].as_str()).unwrap_or("").to_string();
+    let value = app_name(params);
     match op {
         "search" => Ok(json!({ "apps": search(&value)? })),
         "list" => Ok(json!({ "apps": installed()? })),

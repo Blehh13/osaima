@@ -55,6 +55,12 @@ impl ProactiveAgent {
                 if last_llm_call.map_or(false, |t| t.elapsed() < min_gap) {
                     continue;
                 }
+                // On-device, high CPU is exactly when not to load the general model
+                // for a tip (it fed back into the load); the health watch's alerts
+                // already give that advice. Cloud mode only.
+                if !matches!(client.mode().await, crate::llm::Mode::Cloud) {
+                    continue;
+                }
                 last_llm_call = Some(tokio::time::Instant::now());
                 let recent_memory = {
                     let mem = self.memory.read().await;

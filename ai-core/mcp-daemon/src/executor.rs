@@ -120,7 +120,12 @@ fn sandbox(scope: &Scope, command: &str, extra: &[(&str, &str, &str)]) -> Comman
         c.arg("--share-net");
     }
     c.args(["--die-with-parent", "--new-session", "--chdir", &scope.cwd, "--clearenv"]);
-    let path = std::env::var("PATH").unwrap_or_else(|_| "/usr/local/bin:/usr/bin:/bin".into());
+    let raw_path = std::env::var("PATH").unwrap_or_else(|_| "/usr/local/bin:/usr/bin:/bin".into());
+    let path = raw_path
+        .split(':')
+        .filter(|p| !p.contains(".gemini") && !p.contains("Antigravity"))
+        .collect::<Vec<_>>()
+        .join(":");
     let lang = std::env::var("LANG").unwrap_or_else(|_| "C.UTF-8".into());
     let user = std::env::var("USER").unwrap_or_default();
     for (k, v) in [("PATH", path.as_str()), ("HOME", home.as_str()), ("USER", user.as_str()), ("LOGNAME", user.as_str()),

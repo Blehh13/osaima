@@ -1,0 +1,104 @@
+[
+  {
+    "model": "microsoft_Phi-4-mini-instruct-Q4_K_M.gguf",
+    "ngl": 0,
+    "server_args": "--device none",
+    "load_s": 3.6,
+    "prompt_tokens": 3701,
+    "gen_tokens": [
+      40,
+      40,
+      40
+    ],
+    "valid_json": true,
+    "median": {
+      "ttft_s": 58.53030919999583,
+      "total_s": 62.846436599997105,
+      "prompt_tps": 63.298759884765815,
+      "gen_tps": 9.037645966672404
+    },
+    "runs": [
+      {
+        "ttft_s": 58.53030919999583,
+        "total_s": 62.846436599997105,
+        "prompt_tokens": 3701,
+        "prompt_tps": 63.298759884765815,
+        "gen_tokens": 40,
+        "gen_tps": 9.037645966672404,
+        "valid_json": true,
+        "output": "{\"intent\":\"files\",\"params\":{\"op\":\"search\",\"query\":\"\",\"kind\":\"pdf\",\"min_size_mb\":10},\"reply\":\"Searching for PDFs bigger than 10 MB in your Downloads folder.\"}"
+      },
+      {
+        "ttft_s": 58.83331870002439,
+        "total_s": 63.53397530000075,
+        "prompt_tokens": 3701,
+        "prompt_tps": 62.98578810188763,
+        "gen_tokens": 40,
+        "gen_tps": 8.297042636161915,
+        "valid_json": true,
+        "output": "{\"intent\":\"files\",\"params\":{\"op\":\"search\",\"query\":\"\",\"kind\":\"pdf\",\"min_size_mb\":10},\"reply\":\"Searching for PDFs bigger than 10 MB in your Downloads folder.\"}"
+      },
+      {
+        "ttft_s": 56.888621899997815,
+        "total_s": 60.98018489999231,
+        "prompt_tokens": 3701,
+        "prompt_tps": 65.10710664387503,
+        "gen_tokens": 40,
+        "gen_tps": 9.53354328314208,
+        "valid_json": true,
+        "output": "{\"intent\":\"files\",\"params\":{\"op\":\"search\",\"query\":\"\",\"kind\":\"pdf\",\"min_size_mb\":10},\"reply\":\"Searching for PDFs bigger than 10 MB in your Downloads folder.\"}"
+      }
+    ]
+  },
+  {
+    "model": "Qwen2.5-7B-Instruct-Q4_K_M.gguf",
+    "ngl": 0,
+    "server_args": "--device none",
+    "load_s": 10.1,
+    "prompt_tokens": 3741,
+    "gen_tokens": [
+      52,
+      52,
+      52
+    ],
+    "valid_json": true,
+    "median": {
+      "ttft_s": 96.46292569997604,
+      "total_s": 103.21595969999908,
+      "prompt_tps": 38.793324565827675,
+      "gen_tps": 7.552526712620582
+    },
+    "runs": [
+      {
+        "ttft_s": 96.46292569997604,
+        "total_s": 103.21595969999908,
+        "prompt_tokens": 3741,
+        "prompt_tps": 38.793324565827675,
+        "gen_tokens": 52,
+        "gen_tps": 7.552526712620582,
+        "valid_json": true,
+        "output": "{\"intent\":\"files\",\"params\":{\"op\":\"move\",\"paths\":[\"~/Downloads/*\",\"min_size_mb:10\"],\"to\":\"~/Documents\"},\"reply\":\"I'll move all PDFs bigger than 10 MB from your Downloads folder to Documents.\"}"
+      },
+      {
+        "ttft_s": 97.37372120001237,
+        "total_s": 104.18568999998388,
+        "prompt_tokens": 3741,
+        "prompt_tps": 38.432437741788036,
+        "gen_tokens": 52,
+        "gen_tps": 7.487767410564124,
+        "valid_json": true,
+        "output": "{\"intent\":\"files\",\"params\":{\"op\":\"move\",\"paths\":[\"~/Downloads/*\",\"min_size_mb:10\"],\"to\":\"~/Documents\"},\"reply\":\"I'll move all PDFs bigger than 10 MB from your Downloads folder to Documents.\"}"
+      },
+      {
+        "ttft_s": 96.11524499999359,
+        "total_s": 102.85794430001988,
+        "prompt_tokens": 3741,
+        "prompt_tps": 38.92733293972434,
+        "gen_tokens": 52,
+        "gen_tps": 7.5648541622198415,
+        "valid_json": true,
+        "output": "{\"intent\":\"files\",\"params\":{\"op\":\"move\",\"paths\":[\"~/Downloads/*\",\"min_size_mb:10\"],\"to\":\"~/Documents\"},\"reply\":\"I'll move all PDFs bigger than 10 MB from your Downloads folder to Documents.\"}"
+      }
+    ]
+  }
+]

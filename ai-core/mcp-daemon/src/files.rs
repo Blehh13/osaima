@@ -381,9 +381,25 @@ pub fn check(op: &str, params: &Value) -> Result<(), String> {
             }
             Ok(())
         }
+        "trash" | "move" | "rename" if is_whole_home(params) =>
+            Err("I won't move or delete your whole home folder. Name the files or folders inside it instead.".into()),
         "rename" | "trash" | "open" | "reveal" => paths(params).map(|_| ()),
         _ => Ok(()),
     }
+}
+
+/// "everything in my home folder": the home folder itself, or a wildcard over it
+fn is_whole_home(params: &Value) -> bool {
+    let list: Vec<String> = match &params["paths"] {
+        Value::Array(a) => a.iter().filter_map(|v| v.as_str().map(str::to_string)).collect(),
+        _ => params["path"].as_str().map(|s| vec![s.to_string()]).unwrap_or_default(),
+    };
+    let home = home();
+    list.iter().any(|p| {
+        let t = p.trim().trim_end_matches('/');
+        t.is_empty() || t == "~" || t.starts_with("~/*") || t.starts_with("~/.*") || t == "*" || t == ".*"
+            || Path::new(t) == home
+    })
 }
 
 pub fn perform(op: &str, params: &Value) -> Result<Value, String> {
@@ -517,6 +533,14 @@ pub fn perform(op: &str, params: &Value) -> Result<Value, String> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn never_the_whole_home() {
+        use serde_json::json;
+        assert!(check("trash", &json!({ "paths": ["~/.*"] })).is_err());
+        assert!(check("trash", &json!({ "path": "~" })).is_err());
+        assert!(check("trash", &json!({ "paths": ["~/*"] })).is_err());
+    }
 
     #[test]
     fn paths_must_stay_in_home() {

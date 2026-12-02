@@ -74,7 +74,9 @@ pub fn policy(action: &str, op: &str) -> (Tier, bool) {
         // closing every window can lose unsaved work in several apps at once
         ("window", "close_all") => (Tier::Reversible, true),
         ("files", "search") | ("files", "list") | ("files", "open") | ("files", "reveal") => (Tier::ReadOnly, false),
-        ("settings", "get") | ("settings", "network") => (Tier::ReadOnly, false),
+        ("settings", "get") | ("settings", "network") | ("settings", "about") | ("settings", "storage") | ("settings", "power") => (Tier::ReadOnly, false),
+        // deletes the user's files (the Trash, app caches): ask first
+        ("settings", "empty_trash") | ("settings", "clear_cache") => (Tier::Reversible, true),
         ("apps", "search") | ("apps", "list") => (Tier::ReadOnly, false),
         // new software from Flathub, user-only and sandboxed; removing it undoes it
         ("apps", "install") | ("apps", "remove") => (Tier::Reversible, true),
@@ -88,6 +90,8 @@ pub fn policy(action: &str, op: &str) -> (Tier, bool) {
         // existing files change place: one click, and undo puts them back
         ("files", _) => (Tier::Reversible, true),
         ("power", _) => (Tier::Irreversible, true),
+        // writes a new project folder / stops one of the user's programs: ask first
+        ("dev", _) | ("process", _) => (Tier::Reversible, true),
         // Turning radios off can cut the user (or a remote session) off.
         ("wifi", "off") | ("bluetooth", "off") => (Tier::Reversible, true),
         _ => (Tier::Reversible, false),
@@ -151,6 +155,11 @@ impl OsControl {
             "files" => {
                 let params = params.clone();
                 tokio::task::spawn_blocking(move || crate::files::perform(op_of(&params), &params))
+                    .await.map_err(|e| e.to_string())?
+            }
+            "dev" | "process" => {
+                let (action, params) = (action.to_string(), params.clone());
+                tokio::task::spawn_blocking(move || crate::devtools::perform(&action, op_of(&params), &params))
                     .await.map_err(|e| e.to_string())?
             }
             "window" | "app" | "layout" | "workspace" | "browser" => {
@@ -239,6 +248,12 @@ impl OsControl {
     }
 
     async fn bluetooth(&self, op: &str) -> Result<Value, String> {
+        // no adapter (most VMs): say so at once; asking BlueZ waits 25 s for a
+        // D-Bus activation timeout, which kept the control center blank
+        let adapters = std::fs::read_dir("/sys/class/bluetooth").map(|d| d.count()).unwrap_or(0);
+        if adapters == 0 {
+            return Err("no Bluetooth adapter on this computer".into());
+        }
         let bt = BluezAdapterProxy::new(self.system()?).await.map_err(|e| e.to_string())?;
         match op {
             "on" => bt.set_powered(true).await.map_err(|e| e.to_string())?,
@@ -288,5 +303,8 @@ mod tests {
         assert_eq!(policy("volume", "up"), (Tier::Reversible, false));
         assert_eq!(policy("wifi", "off"), (Tier::Reversible, true));
         assert_eq!(policy("power", "reboot"), (Tier::Irreversible, true));
+        assert_eq!(policy("settings", "about"), (Tier::ReadOnly, false));
+        assert_eq!(policy("settings", "empty_trash"), (Tier::Reversible, true));
+        assert_eq!(policy("settings", "reduce_motion"), (Tier::Reversible, false));
     }
 }

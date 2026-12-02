@@ -1,0 +1,26 @@
+{
+  "backend": "qwen0.5b-cpu4t",
+  "n": 510,
+  "intent_acc": 80.2,
+  "exact_acc": 64.5,
+  "valid_json": 100.0,
+  "p50_ms": 741.7,
+  "p90_ms": 1088.7,
+  "by_source": {
+    "rule": {
+      "n": 177,
+      "intent_acc": 79.1,
+      "exact_acc": 69.5
+    },
+    "synthetic": {
+      "n": 114,
+      "intent_acc": 94.7,
+      "exact_acc": 63.2
+    },
+    "teacher": {
+      "n": 219,
+      "intent_acc": 73.5,
+      "exact_acc": 61.2
+    }
+  }
+}

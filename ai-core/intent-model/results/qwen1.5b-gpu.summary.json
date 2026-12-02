@@ -1,0 +1,26 @@
+{
+  "backend": "qwen1.5b-gpu",
+  "n": 510,
+  "intent_acc": 82.2,
+  "exact_acc": 69.6,
+  "valid_json": 100.0,
+  "p50_ms": 197.4,
+  "p90_ms": 322.5,
+  "by_source": {
+    "rule": {
+      "n": 177,
+      "intent_acc": 81.9,
+      "exact_acc": 75.7
+    },
+    "synthetic": {
+      "n": 114,
+      "intent_acc": 94.7,
+      "exact_acc": 68.4
+    },
+    "teacher": {
+      "n": 219,
+      "intent_acc": 75.8,
+      "exact_acc": 65.3
+    }
+  }
+}

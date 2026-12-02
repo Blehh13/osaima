@@ -40,7 +40,7 @@ def encode(tok, row, max_len):
     return ids, labels
 
 
-def batches(examples, size, pad_id, shuffle, rng):
+def batches(examples, size, pad_id, shuffle, rng, left=False):
     order = list(range(len(examples)))
     if shuffle:
         rng.shuffle(order)
@@ -51,10 +51,21 @@ def batches(examples, size, pad_id, shuffle, rng):
         labels = torch.full((len(chunk), n), -100)
         mask = torch.zeros((len(chunk), n), dtype=torch.long)
         for k, (x, y) in enumerate(chunk):
-            ids[k, :len(x)] = torch.tensor(x)
-            labels[k, :len(y)] = torch.tensor(y)
-            mask[k, :len(x)] = 1
+            span = slice(n - len(x), n) if left else slice(0, len(x))
+            ids[k, span] = torch.tensor(x)
+            labels[k, span] = torch.tensor(y)
+            mask[k, span] = 1
         yield ids, labels, mask
+
+
+def answer_loss(model, ids, labels, mask):
+    """Loss from logits over the answer span only (batch padded on the left, so every answer ends at the
+    last position). Same tokens and mean as the full loss, without a vocab-sized logit row for each prompt token."""
+    keep = int((labels != -100).sum(1).max()) + 1
+    pos = (mask.cumsum(1) - 1).clamp(min=0)
+    logits = model(input_ids=ids, attention_mask=mask, position_ids=pos, logits_to_keep=keep).logits
+    return torch.nn.functional.cross_entropy(logits[:, :-1].float().flatten(0, 1), labels[:, -keep + 1:].flatten(),
+                                             ignore_index=-100)
 
 
 def main():
@@ -65,6 +76,10 @@ def main():
     ap.add_argument("--epochs", type=float, default=3)
     ap.add_argument("--max-steps", type=int, default=0, help="stop after this many optimizer steps (0 = all epochs)")
     ap.add_argument("--batch", type=int, default=0, help="examples per step (default 16 on GPU, 8 on CPU)")
+    ap.add_argument("--grad-accum", type=int, default=1,
+                    help="split each step's batch into this many micro-batches (same effective batch, less VRAM: 4 on an 8 GB GPU)")
+    ap.add_argument("--answer-logits", action="store_true",
+                    help="compute logits for the answer tokens only (much less VRAM with Qwen's 152k vocab)")
     ap.add_argument("--lr", type=float, default=2e-4)
     ap.add_argument("--rank", type=int, default=16)
     ap.add_argument("--max-len", type=int, default=640)
@@ -128,18 +143,24 @@ def main():
     model.train()
     step, start, run_loss = 0, time.time(), 0.0
     while step < total:
-        for ids, labels, mask in batches(examples, batch, tok.pad_token_id or 0, True, rng):
+        for ids, labels, mask in batches(examples, batch, tok.pad_token_id or 0, True, rng, left=args.answer_logits):
             ids, labels, mask = ids.to(device), labels.to(device), mask.to(device)
-            with torch.autocast(device_type=device, dtype=dtype, enabled=cuda):
-                loss = model(input_ids=ids, attention_mask=mask, labels=labels).loss
+            loss = 0.0
+            for mids, mlabels, mmask in zip(ids.chunk(args.grad_accum), labels.chunk(args.grad_accum),
+                                            mask.chunk(args.grad_accum)):
+                with torch.autocast(device_type=device, dtype=dtype, enabled=cuda):
+                    if args.answer_logits:
+                        mloss = answer_loss(model, mids, mlabels, mmask) / args.grad_accum
+                    else:
+                        mloss = model(input_ids=mids, attention_mask=mmask, labels=mlabels).loss / args.grad_accum
+                (scaler.scale(mloss) if scaler else mloss).backward()
+                loss += mloss.detach()
             if scaler:
-                scaler.scale(loss).backward()
                 scaler.unscale_(opt)
                 torch.nn.utils.clip_grad_norm_(params, 1.0)
                 scaler.step(opt)
                 scaler.update()
             else:
-                loss.backward()
                 torch.nn.utils.clip_grad_norm_(params, 1.0)
                 opt.step()
             opt.zero_grad(set_to_none=True)
@@ -155,7 +176,8 @@ def main():
 
     os.makedirs(args.out, exist_ok=True)
     model.save_pretrained(os.path.join(args.out, "adapter"))
-    info = {"base": args.model, "examples": len(examples), "steps": step, "batch": batch, "lr": args.lr,
+    info = {"base": args.model, "examples": len(examples), "steps": step, "batch": batch,
+            "grad_accum": args.grad_accum, "answer_logits": args.answer_logits, "lr": args.lr,
             "rank": args.rank, "device": device, "minutes": round((time.time() - start) / 60, 1), "final_loss": run_loss}
     with open(os.path.join(args.out, "train_info.json"), "w") as f:
         json.dump(info, f, indent=2)

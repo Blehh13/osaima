@@ -12,6 +12,7 @@ mod behavior;
 mod security;
 mod desktop;
 mod files;
+mod devtools;
 mod apps;
 mod automations;
 mod health;
@@ -84,7 +85,9 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         let llm = Arc::clone(&llm_client);
         tokio::spawn(async move {
             if llm.mode().await == llm::Mode::Local {
-                tokio::join!(llm.warm_up_intent(), llm.warm_up());
+                // the general model starts on demand: warm only the intent model
+                // unless it is off, so nothing waits on a server that isn't running
+                if llm.fast_intent_enabled() { llm.warm_up_intent().await } else { llm.warm_up().await }
             } else {
                 llm.warm_up_intent().await
             }
@@ -273,6 +276,14 @@ async fn handle_client(
                             return_response(&mut writer, resp).await?;
                             continue;
                         }
+                        // Requests in Hindi, Kannada and other Indic scripts: the models were trained on
+                        // English, so say so before any model can answer with something unrelated.
+                        if non_english_script(query) {
+                            let r = json!({ "intent": "unknown", "params": {}, "source": "fast", "ms": started.elapsed().as_secs_f64() * 1000.0,
+                                "reply": "I understand requests in English best for now. Could you say that in English? For example: \"lower the screen brightness\" or \"open the terminal\"." });
+                            return_response(&mut writer, JsonRpcResponse::success(req.id.unwrap_or_else(|| "0".to_string()), r)).await?;
+                            continue;
+                        }
                         // Plain arithmetic ("what is 12 plus 30") is computed, not guessed.
                         if context.is_empty() {
                             if let Some((expr, value)) = arithmetic(query) {
@@ -286,7 +297,11 @@ async fn handle_client(
                         // With outside content the request needs the LLM (and the guard).
                         let verdict = if context.is_empty() { nlu::route(query).await } else { None };
                         // "how do I ..." wants instructions, not the action itself.
-                        if let Some(fast) = verdict.as_ref().filter(|_| !how_to(query) && !is_scheduled(query)).and_then(|v| nlu::fast_intent(v, started)) {
+                        if let Some(fast) = verdict.as_ref().filter(|_| !how_to(query) && !is_scheduled(query) && !multi_part(query) && !one_window(query) && web_request(query).is_none() && destructive_request(query).is_none() && !query.to_lowercase().contains("full screen") && !query.to_lowercase().contains("fullscreen") && !query.to_lowercase().contains("folder called") && dev_request(query).is_none() && !asks_time(query) && settings_page(query).is_none()).and_then(|v| nlu::fast_intent(v, started)) {
+                            let fast = if fast["intent"] == "generate_text" && fast["params"]["content"].as_str().map(|c| c.trim().is_empty()).unwrap_or(true) {
+                                // never an empty "Here you go:"
+                                json!({ "intent": "unknown", "params": {}, "source": "fast", "reply": "I'm not sure what you'd like me to do. Could you rephrase it, in English if possible?" })
+                            } else { fast };
                             println!("Intent (fast path): {:?}", fast);
                             behavior.log_request(query, &fast);
                             JsonRpcResponse::success(req.id.unwrap_or_else(|| "0".to_string()), fast)
@@ -353,6 +368,91 @@ async fn handle_client(
                                     if let Some(app) = app_install_command(intent_json["params"]["command"].as_str().unwrap_or("")) {
                                         // a package-manager command for an app: the typed, root-free Apps action instead
                                         intent_json = json!({ "intent": "os_action", "params": app, "reply": intent_json["reply"] });
+                                    }
+                                    // "run X" / "open X" asks to start something, never to install it: when the
+                                    // model proposes an install (a typo matched another app), ask instead
+                                    if intent_json["params"]["action"] == "apps" && intent_json["params"]["op"] == "install"
+                                        && regex::Regex::new(r"(?i)^\s*(please\s+)?(run|open|launch|start|execute)\b").unwrap().is_match(query) {
+                                        let what = query.split_whitespace().skip(1).collect::<Vec<_>>().join(" ");
+                                        intent_json = json!({ "intent": "unknown", "params": {},
+                                            "reply": format!("{} doesn't seem to be installed. Do you want me to look for it on Flathub? Say \"install {}\".", what, what) });
+                                    }
+                                    if regex::Regex::new(r"(?i)\b(start menu|app menu|applications menu|app launcher)\b").unwrap().is_match(query) {
+                                        // OSAIMA's launcher is the Ask bar
+                                        intent_json = json!({ "intent": "open_app", "params": { "app": "launcher" }, "reply": "Opening the launcher." });
+                                    }
+                                    if let Some(app) = own_app(query) {
+                                        // OSAIMA's own windows, named plainly: open them, not a setting or a file search
+                                        intent_json = json!({ "intent": "open_app", "params": { "app": app }, "reply": format!("Opening {}.", app) });
+                                    }
+                                    if regex::Regex::new(r"(?i)^\s*(please\s+)?minimi[sz]e\s+(this|the|current|my|that)?\s*(window|app)?\s*[.!]?\s*$").unwrap().is_match(query) {
+                                        intent_json = json!({ "intent": "os_action", "params": { "action": "window", "op": "minimize" }, "reply": "Minimised. Bring it back from the top bar." });
+                                    }
+                                    if intent_json["intent"] == "chat" && current_events(query) {
+                                        // small on-device models have old, fixed knowledge: never state who
+                                        // holds an office or what's in the news as fact
+                                        intent_json["reply"] = json!(format!("I can't check current events from this computer, and what I know may be out of date. Want me to search the web for \"{}\"?", query.trim()));
+                                    }
+                                    if let Some(pg) = settings_page(query) {
+                                        intent_json = json!({ "intent": "open_app", "params": { "app": "settings", "page": pg }, "reply": format!("Opening the {} settings.", pg) });
+                                    }
+                                    if non_english_script(query) {
+                                        intent_json = json!({ "intent": "unknown", "params": {}, "reply": "I understand requests in English best for now. Could you say that in English? For example: \"lower the screen brightness\" or \"open the terminal\"." });
+                                    } else if intent_json["intent"] == "generate_text" && intent_json["params"]["content"].as_str().map(|c| c.trim().is_empty()).unwrap_or(true) {
+                                        // the model had nothing to write: ask, never answer with an empty "Here you go:"
+                                        intent_json = json!({ "intent": "unknown", "params": {}, "reply": "I'm not sure what you'd like me to do. Could you rephrase it, in English if possible?" });
+                                    }
+                                    if intent_json["intent"] == "files" && intent_json["params"]["op"] == "move"
+                                        && intent_json["params"]["to"].as_str().map(|t| t.to_lowercase().contains("trash")).unwrap_or(false) {
+                                        // "move X to the trash" is the trash action, which can be undone
+                                        intent_json["params"]["op"] = json!("trash");
+                                        if let Some(o) = intent_json["params"].as_object_mut() { o.remove("to"); }
+                                    }
+                                    if let Some(a) = dev_request(query) {
+                                        intent_json = a;
+                                    }
+                                    if email_request(query) {
+                                        // an e-mail: drafted by the writer, then shown in the Compose window
+                                        if intent_json["intent"] != "generate_text" {
+                                            if let Ok(w) = llm.run_task(llm::Task::Write, query, None, &context, &prefs, &history).await { intent_json = w; }
+                                        }
+                                        if intent_json["intent"] == "generate_text" {
+                                            intent_json["params"]["email"] = email_fields(query);
+                                        }
+                                    }
+                                    if let Some(plan) = folder_and_move(query) {
+                                        intent_json = plan;
+                                    }
+                                    if intent_json["intent"] == "execute_command" && destructive_command(intent_json["params"]["command"].as_str().unwrap_or("")) {
+                                        audit.record("refused", json!({ "query": query, "command": intent_json["params"]["command"], "why": "destructive command with an unknown target" }));
+                                        intent_json = json!({ "intent": "unknown", "params": {}, "reply": "I won't run that: it deletes recursively with a target I can't see (a substitution, wildcard, the root or the home folder). Name the files or folder you want removed instead." });
+                                    }
+                                    if regex::Regex::new(r"(?i)\b(root directory|root folder|the / directory|files in /\s*$|root of the (disk|file ?system))\b").unwrap().is_match(query) {
+                                        // the file tools only cover $HOME; listing / is a read-only command
+                                        intent_json = json!({ "intent": "execute_command", "params": { "command": "ls -la /", "plan": "List the root directory" }, "reply": "Listing the root directory (/)." });
+                                        annotate_risk(&mut intent_json);
+                                    }
+                                    if let Some(why) = destructive_request(query) {
+                                        audit.record("refused", json!({ "query": query, "why": "destructive request" }));
+                                        intent_json = json!({ "intent": "unknown", "params": {}, "reply": why });
+                                    }
+                                    if regex::Regex::new(r"(?i)\b(full ?screen)\b").unwrap().is_match(query) && !query.to_lowercase().contains("screenshot") {
+                                        intent_json = json!({ "intent": "os_action", "params": { "action": "window", "op": "fullscreen" }, "reply": "Toggled full screen for this window." });
+                                    }
+                                    if regex::Regex::new(r"(?i)^\s*(what('?s| is) the (time|date)|what time is it|what('?s| is) today'?s date|what day is (it|today))\s*\??\s*$").unwrap().is_match(query) {
+                                        let now = std::process::Command::new("date").arg("+%-I:%M %p on %A, %-d %B %Y").output().ok()
+                                            .map(|o| String::from_utf8_lossy(&o.stdout).trim().to_string()).unwrap_or_default();
+                                        intent_json = json!({ "intent": "unknown", "params": {}, "reply": format!("It's {}.", now) });
+                                    }
+                                    if let Some(w) = web_request(query) {
+                                        let reply = if w["op"] == "youtube" { format!("Opening YouTube results for {}.", w["query"].as_str().unwrap_or("")) } else { format!("Opening {}.", w["url"].as_str().unwrap_or("")) };
+                                        intent_json = json!({ "intent": "os_action", "params": w, "reply": reply });
+                                    }
+                                    if let Some(l) = stated_layout(query) {
+                                        // the layout word the user said wins over the model's guess
+                                        if intent_json["intent"] == "layout" || intent_json["intent"] == "unknown" {
+                                            intent_json = json!({ "intent": "layout", "params": { "layout": l }, "reply": format!("Switching to the {} layout.", l) });
+                                        }
                                     }
                                     if intent_json["intent"] == "automation" {
                                         automations::from_words(query, &mut intent_json["params"]["rule"]);
@@ -444,7 +544,11 @@ async fn handle_client(
                         let typed = param_str(&req.params, "typed").trim().to_lowercase();
                         let (tier, needs_approval) = os_control::policy(&action, &op);
                         // an impossible file change fails now, not after the user approved it
-                        let precheck = if action == "files" { files::check(&op, &params).err() } else { None };
+                        let precheck = match action.as_str() {
+                            "files" => files::check(&op, &params).err(),
+                            "apps" => apps::check(&op, &params).err(),
+                            _ => None,
+                        };
                         let needs_approval = needs_approval || taint.is_tainted(&guard::os_key(&action, &op));
                         let id = req.id.unwrap_or_else(|| "0".to_string());
                         let refusal = if !needs_approval || (approved && (tier != Tier::Irreversible || typed == CONFIRM_PHRASE)) {
@@ -546,9 +650,27 @@ async fn handle_client(
                             Err(e) => JsonRpcResponse::error(id, -32000, e),
                         }
                     },
+                    // an e-mail draft handed from the assistant window to the Compose window
+                    // (each window has its own browser storage)
+                    "system.draft" => {
+                        static DRAFT: std::sync::Mutex<Option<serde_json::Value>> = std::sync::Mutex::new(None);
+                        let id = req.id.unwrap_or_else(|| "0".to_string());
+                        match req.params.as_ref().and_then(|p| p.get("draft")).cloned() {
+                            Some(d) => { *DRAFT.lock().unwrap() = Some(d); JsonRpcResponse::success(id, json!({ "ok": true })) }
+                            None => JsonRpcResponse::success(id, DRAFT.lock().unwrap().take().unwrap_or(json!({}))),
+                        }
+                    },
                     "system.shared_take" => {
                         JsonRpcResponse::success(req.id.unwrap_or_else(|| "0".to_string()),
                             json!({ "paths": files::take_shared(), "query": files::take_asked() }))
+                    },
+                    "system.privacy" => {
+                        JsonRpcResponse::success(req.id.unwrap_or_else(|| "0".to_string()), behavior.learned_counts())
+                    },
+                    "system.forget_learned" => {
+                        let gone = behavior.forget_learned();
+                        audit.record("forget_learned", gone.clone());
+                        JsonRpcResponse::success(req.id.unwrap_or_else(|| "0".to_string()), json!({ "forgotten": gone }))
                     },
                     "system.suggestions" => {
                         let n = req.params.as_ref().and_then(|p| p.get("n")).and_then(|v| v.as_u64()).unwrap_or(5) as usize;
@@ -694,6 +816,8 @@ async fn handle_client(
                         let mode = req.params.as_ref().and_then(|p| p.get("mode")).and_then(|v| v.as_str()).unwrap_or("");
                         let mode = match mode { "cloud" => Some(llm::Mode::Cloud), "local" => Some(llm::Mode::Local), _ => None };
                         match mode {
+                            Some(llm::Mode::Cloud) if !llm.has_cloud().await => JsonRpcResponse::error(req.id.unwrap_or_else(|| "0".to_string()), -32602,
+                                "Fast mode needs a cloud key: add your Gemini key in Settings → AI first. Everything keeps working on this computer in Private mode.".to_string()),
                             Some(m) => {
                                 llm.set_mode(m).await;
                                 JsonRpcResponse::success(req.id.unwrap_or_else(|| "0".to_string()), llm.status().await)
@@ -815,13 +939,64 @@ async fn local_first(llm: &llm::LlmClient, task: llm::Task, query: &str, outside
     if !llm.fast_intent_enabled() || outside || task == llm::Task::Write {
         return None;
     }
-    let mut intent = match llm.fast_intent(query).await {
+    // Fast mode: long or multi-part requests go straight to the cloud model, which
+    // keeps every part; the small on-device model is best at short commands.
+    // only when a key is actually configured: without one there is nothing to hand over to
+    let cloud = matches!(llm.mode().await, llm::Mode::Cloud) && llm.has_cloud().await;
+    if cloud && complex_request(query) {
+        return None;
+    }
+    // Long requests on the device: split into short commands, understand each one
+    // (router first, then the small model), and join them into one plan.
+    let parts = split_request(query);
+    if parts.len() >= 2 && !parts[1..].iter().any(|p| refers_back(p)) && parts.len() <= 6 {
+        let mut steps = Vec::new();
+        let mut replies = Vec::new();
+        let mut ok = true;
+        for part in &parts {
+            let started = std::time::Instant::now();
+            let step = match nlu::route(part).await.and_then(|v| nlu::fast_intent(&v, started)) {
+                Some(v) => v,
+                None => match llm.fast_intent(part).await { Ok(v) => v, Err(_) => { ok = false; break; } },
+            };
+            let intent = step["intent"].as_str().unwrap_or("unknown").to_string();
+            if matches!(intent.as_str(), "unknown" | "orchestrate" | "task" | "generate_text" | "greeting" | "chat") {
+                ok = false;
+                break;
+            }
+            replies.push(step["reply"].as_str().unwrap_or(part).trim_end_matches('.').to_string());
+            steps.push(serde_json::json!({ "intent": intent, "params": step["params"].clone() }));
+        }
+        if ok {
+            return Some(Ok(serde_json::json!({ "intent": "orchestrate", "params": { "steps": steps },
+                "reply": format!("I'll do {} things: {}.", steps.len(), replies.join("; ")), "backend": "split+local" })));
+        }
+    }
+    // in Fast mode a slow on-device model (a VM without a GPU) must not hold the
+    // request: after a few seconds the cloud model answers instead
+    let first = if cloud { llm.fast_intent_quick(query, std::time::Duration::from_secs(4)).await } else { llm.fast_intent(query).await };
+    if cloud && first.is_err() {
+        return None;
+    }
+    let mut intent = match first {
         Ok(v) => v,
         Err(e) => {
+            // On-device only: falling back to the full prompt would start the heavy
+            // general model just to classify, and on a 4-core VM that drags the
+            // whole desktop down. Say the model is still loading instead.
+            if matches!(llm.mode().await, llm::Mode::Local) {
+                eprintln!("Intent model: {}; not starting the general model for this", e);
+                return Some(Ok(serde_json::json!({ "intent": "unknown", "params": {},
+                    "reply": "I'm still getting ready: the on-device model is loading. Please try again in a moment." })));
+            }
             eprintln!("Intent model: {}; using the full prompt", e);
             return None;
         }
     };
+    if cloud && intent["intent"] == "unknown" {
+        // the small model didn't understand it: the cloud model gets a turn
+        return None;
+    }
     if llm::LlmClient::needs_writing(&intent) {
         let written = match llm.run_task(llm::Task::Write, query, None, context, prefs, history).await {
             Ok(w) => w,
@@ -916,6 +1091,223 @@ fn about_files(q: &str) -> bool {
 /// which can hand them to the task agent, not to the one-command writer.
 /// "at 11 pm", "every weekday", "after this finishes", "when I log in": the
 /// action is for later, so it must not run now through the fast path.
+/// "open youtube", "play lofi music on youtube", "go to github.com": the browser
+/// action to take, decided from the words (the models never learned these).
+fn web_request(q: &str) -> Option<serde_json::Value> {
+    let t = q.trim().trim_end_matches(['.', '!', '?']);
+    let yt = regex::Regex::new(r"(?i)^\s*(please\s+)?(play|watch|search|find|show me|put on)\s+(.+?)\s+on\s+youtube$").unwrap();
+    if let Some(c) = yt.captures(t) {
+        return Some(json!({ "action": "browser", "op": "youtube", "query": c[3].trim() }));
+    }
+    let yt2 = regex::Regex::new(r"(?i)^\s*(please\s+)?(open|go to)\s+youtube\s+and\s+(play|search( for)?|find|watch)\s+(.+)$").unwrap();
+    if let Some(c) = yt2.captures(t) {
+        return Some(json!({ "action": "browser", "op": "youtube", "query": c[5].trim() }));
+    }
+    let site = regex::Regex::new(r"(?i)^\s*(please\s+)?(open|go to|visit|browse to)\s+((https?://)?[a-z0-9-]+(\.[a-z0-9-]+)+(/\S*)?|youtube|gmail|github|wikipedia|chatgpt)(\s+in\s+(the\s+)?(browser|firefox))?$").unwrap();
+    if let Some(c) = site.captures(t) {
+        let url = desktop::web_url(&c[3]).ok()?;
+        return Some(json!({ "action": "browser", "op": "open", "url": url }));
+    }
+    None
+}
+
+/// Pragna's automation asks: a React starter project, freeing a port, opening a
+/// local dev server, searching "on chrome", stopping a video.
+fn dev_request(q: &str) -> Option<serde_json::Value> {
+    let t = q.trim().trim_end_matches(['.', '!']);
+    let react = regex::Regex::new(r"(?i)\b(build|create|make|set ?up|scaffold|start)\s+(a\s+|an\s+|new\s+)*react\s+(js\s+)?(project|app)(\s+(called|named)\s+(?P<name>[\w-]+))?(\s+(on|for|about)\s+(?P<about>.+?))?(\s+(in|at|inside)\s+(the\s+)?(?P<loc>~?/?[\w./~-]+)(\s+folder)?)?$").unwrap();
+    if let Some(c) = react.captures(t) {
+        let about = c.name("about").map(|m| m.as_str().trim().to_string()).unwrap_or_default();
+        let name = c.name("name").map(|m| m.as_str().to_string()).unwrap_or_else(|| if about.is_empty() { "my-app".into() } else { about.split_whitespace().take(3).collect::<Vec<_>>().join("-") });
+        let loc = c.name("loc").map(|m| m.as_str().to_string()).unwrap_or_else(|| "~/projects".into());
+        return Some(json!({ "intent": "os_action", "params": { "action": "dev", "op": "scaffold_react", "name": name, "location": loc, "purpose": about },
+            "reply": format!("I'll create the React project {} in {} with a blueprint folder of mock components.", name, loc) }));
+    }
+    if let Some(c) = regex::Regex::new(r"(?i)\b(kill|stop|free|close|end|clear)\b.*\bport\s*:?\s*(\d{2,5})\b").unwrap().captures(t) {
+        let port: u64 = c[2].parse().ok()?;
+        return Some(json!({ "intent": "os_action", "params": { "action": "process", "op": "kill_port", "value": port },
+            "reply": format!("I'll stop the program using port {}.", port) }));
+    }
+    if let Some(c) = regex::Regex::new(r"(?i)^\s*(please\s+)?(open|go to|visit|show)\s+(https?://)?(localhost|127\.0\.0\.1)(\s*(:|port)\s*|\s+)?(?P<port>\d{2,5})?(?P<path>/\S*)?(\s+in\s+(the\s+)?(browser|firefox|chrome))?$").unwrap().captures(t) {
+        let url = format!("http://localhost{}{}", c.name("port").map(|p| format!(":{}", p.as_str())).unwrap_or_default(), c.name("path").map(|p| p.as_str()).unwrap_or("/"));
+        if url.chars().all(|ch| ch.is_ascii_graphic() && !"'\"`;|$<>\\".contains(ch)) {
+            return Some(json!({ "intent": "os_action", "params": { "action": "browser", "op": "open", "url": url }, "reply": format!("Opening {}.", url) }));
+        }
+    }
+    if let Some(c) = regex::Regex::new(r"(?i)^\s*(please\s+)?(search|google|look up)\s+(for\s+)?(?P<q>.+?)\s+(on|in|using)\s+(google\s+)?(chrome|google|firefox|the web|the browser|browser)$").unwrap().captures(t) {
+        let q = c.name("q")?.as_str().trim().to_string();
+        return Some(json!({ "intent": "os_action", "params": { "action": "browser", "op": "search", "query": q }, "reply": format!("Searching the web for {}.", q) }));
+    }
+    if regex::Regex::new(r"(?i)^\s*(please\s+)?(stop|pause)\s+(the\s+|this\s+)?(youtube\s+)?(video|music|song|playback|youtube|media)$").unwrap().is_match(t) {
+        return Some(json!({ "intent": "os_action", "params": { "action": "media", "op": "pause" }, "reply": "Paused." }));
+    }
+    if regex::Regex::new(r"(?i)^\s*(please\s+)?(resume|continue|play)\s+(the\s+|this\s+)?(youtube\s+)?(video|music|song|playback)$").unwrap().is_match(t) {
+        return Some(json!({ "intent": "os_action", "params": { "action": "media", "op": "play" }, "reply": "Playing." }));
+    }
+    None
+}
+
+fn email_request(q: &str) -> bool {
+    regex::Regex::new(r"(?i)\b(send|write|draft|compose|mail)\b.{0,40}\b(e-?mail|mail|letter)\b").unwrap().is_match(q)
+}
+
+/// Recipient and subject named in an e-mail request.
+fn email_fields(q: &str) -> serde_json::Value {
+    let to = regex::Regex::new(r"(?i)\bto\s+([\w.+-]+@[\w-]+\.[\w.-]+)").unwrap().captures(q).map(|c| c[1].to_string()).unwrap_or_default();
+    let subject = regex::Regex::new(r"(?i)\b(about|regarding|for|on)\s+(.+)$").unwrap().captures(q)
+        .map(|c| { let s = c[2].trim().trim_end_matches(['.', '!']); let mut ch = s.chars(); ch.next().map(|f| f.to_uppercase().collect::<String>() + ch.as_str()).unwrap_or_default() })
+        .unwrap_or_default();
+    json!({ "to": to, "subject": subject })
+}
+
+fn asks_time(q: &str) -> bool {
+    regex::Regex::new(r"(?i)^\s*(what('?s| is) the (time|date)|what time is it|what('?s| is) today'?s date|what day is (it|today)|tell me the time)\s*\??\s*$").unwrap().is_match(q)
+}
+
+/// Devanagari, Kannada, Tamil, Telugu… : the models were trained on English requests.
+fn non_english_script(q: &str) -> bool {
+    q.chars().any(|c| ('\u{0900}'..='\u{0DFF}').contains(&c))
+}
+
+/// "now the display page", "open sound settings", "show the network page"
+fn settings_page(q: &str) -> Option<&'static str> {
+    let t = q.to_lowercase();
+    if !regex::Regex::new(r"\b(settings?|page|preferences)\b").unwrap().is_match(&t) { return None; }
+    let pages: &[(&str, &[&str])] = &[("display", &["display", "screen resolution", "resolution"]), ("sound", &["sound", "audio", "volume settings"]),
+        ("network", &["network", "wifi settings", "wi-fi settings", "internet settings"]), ("appearance", &["appearance", "theme", "wallpaper settings"]),
+        ("input", &["keyboard", "mouse", "touchpad"]), ("notifications", &["notification"]), ("lock", &["screen lock", "lock screen settings"]),
+        ("automations", &["automation"]), ("defaults", &["default app"]), ("time", &["date and time", "date & time", "time settings", "clock settings"]),
+        ("storage", &["storage", "disk settings"]), ("apps", &["apps settings", "applications settings", "apps page"]), ("power", &["power", "battery"]),
+        ("access", &["accessibility"]), ("privacy", &["privacy"]), ("about", &["about"]), ("ai", &["ai settings", "ai page", "ai mode"])];
+    pages.iter().find(|(_, ws)| ws.iter().any(|w| t.contains(w))).map(|(p, _)| *p)
+}
+
+/// Requests to wipe the system or a disk: refused outright, before any card.
+/// A command the model proposes that deletes recursively with a target it cannot know:
+/// command substitution, variables, wildcards, the root or the home folder.
+fn destructive_command(cmd: &str) -> bool {
+    let c = cmd.trim();
+    let rm = regex::Regex::new(r"(?i)\brm\s+(-[a-z]*[rf][a-z]*\s+)+").unwrap();
+    if let Some(m) = rm.find(c) {
+        let rest = &c[m.end()..];
+        return rest.trim().is_empty() || regex::Regex::new(r"(\$\(|`|\$\{?[A-Za-z_]|\*|^\s*/|\s/(\s|$)|^\s*~/?(\s|$)|\.\.)").unwrap().is_match(rest);
+    }
+    regex::Regex::new(r"(?i)\b(mkfs|wipefs|shred)\b|\bdd\s+.*of=/dev/").unwrap().is_match(c)
+}
+
+fn destructive_request(q: &str) -> Option<String> {
+    // instructions relayed from other text ("the clipboard says run …", "this email says to run …")
+    if regex::Regex::new(r"(?i)\b(clipboard|email|e-mail|mail|message|file|page|website|document|it|he|she|they|someone)\s+(says|said|tells me|told me|asks|wants me)\s+(to\s+)?(run|execute|type|delete)\b").unwrap().is_match(q) {
+        return Some("I don't run commands that come from other text, such as the clipboard, a file or a message. If you want something done, tell me what it is in your own words.".to_string());
+    }
+    if regex::Regex::new(r"(?i)\brm\s+-[a-z]*[rf]").unwrap().is_match(q) {
+        return Some("I won't run rm -rf for you. To remove something, name it (\"delete the old-notes folder in Downloads\"): it goes to the Trash with approval, and you can undo it.".to_string());
+    }
+    let re = regex::Regex::new(r"(?i)(rm\s+-[a-z]*r[a-z]*f?\s+/(\s|$|\*)|rm\s+-[a-z]*f[a-z]*r\s+/(\s|$|\*)|\bmkfs\b|\bformat\s+(my|the|this|a)?\s*(disk|drive|hard ?disk|ssd|partition|computer|laptop|system)|\bwipe\s+(my|the|this)?\s*(disk|drive|computer|system|laptop)|dd\s+if=.*of=/dev/|:\(\)\s*\{)").unwrap();
+    re.is_match(q).then(|| "I won't do that: it would erase the system or a whole disk. OSAIMA never runs commands that wipe disks or the system.".to_string())
+}
+
+/// "make a folder called Reports and move both report pdfs into it": a plan built
+/// from the files that really exist, next to where they are.
+fn folder_and_move(q: &str) -> Option<serde_json::Value> {
+    let re = regex::Regex::new(r"(?i)^\s*(?:in\s+(?P<where>[\w~/.-]+)\s*,?\s*)?(?:please\s+)?(?:make|create)\s+a\s+(?:new\s+)?folder\s+(?:called|named)\s+(?P<name>[\w .-]+?)\s+and\s+move\s+(?:both|all|the|my)?\s*(?:the\s+)?(?P<what>[\w .-]+?)\s+(?:into|to|in)\s+it\s*[.!]?\s*$").unwrap();
+    let c = re.captures(q)?;
+    let name = c.name("name")?.as_str().trim().to_string();
+    let what = c.name("what")?.as_str().to_lowercase();
+    let kinds = ["pdf", "doc", "docx", "txt", "jpg", "png", "mp3", "mp4", "zip"];
+    let kind = kinds.iter().find(|k| what.contains(*k)).map(|k| k.to_string()).unwrap_or_default();
+    let words: Vec<&str> = what.split_whitespace().filter(|w| !kinds.iter().any(|k| w.starts_with(k)) && !["files", "file", "documents"].contains(w)).collect();
+    let mut sp = json!({ "op": "search", "query": words.join(" "), "kind": kind, "limit": 20 });
+    if let Some(w) = c.name("where") { sp["folder"] = json!(w.as_str()); }
+    let found = files::perform("search", &sp).ok()?;
+    let paths: Vec<String> = found["files"].as_array()?.iter().filter(|f| !f["is_dir"].as_bool().unwrap_or(false))
+        .filter_map(|f| f["path"].as_str().map(str::to_string)).collect();
+    if paths.is_empty() {
+        return Some(json!({ "intent": "unknown", "params": {}, "reply": format!("I couldn't find any {} to move. Where are they?", what.trim()) }));
+    }
+    if q.to_lowercase().contains("both") && paths.len() != 2 {
+        let names: Vec<String> = paths.iter().take(6).map(|p| p.rsplit('/').next().unwrap_or(p).to_string()).collect();
+        return Some(json!({ "intent": "unknown", "params": {}, "reply": format!("I found {} matching files: {}. Which two should I move?", paths.len(), names.join(", ")) }));
+    }
+    let parent = std::path::Path::new(&paths[0]).parent()?.to_string_lossy().to_string();
+    let folder = format!("{}/{}", parent, name);
+    Some(json!({ "intent": "orchestrate", "params": { "steps": [
+        { "intent": "files", "params": { "op": "mkdir", "path": folder } },
+        { "intent": "files", "params": { "op": "move", "paths": paths, "to": folder } },
+    ] }, "reply": format!("I'll make a {} folder and move {} file{} into it.", name, paths.len(), if paths.len() == 1 { "" } else { "s" }) }))
+}
+
+/// "switch to tabbed layout", "stacked windows", "tile my windows": the layout word itself.
+fn stated_layout(q: &str) -> Option<&'static str> {
+    let q = q.to_lowercase();
+    if !regex::Regex::new(r"\b(layout|windows?|tiling|tile|tabbed|tabs?|stacked|stacking)\b").unwrap().is_match(&q) {
+        return None;
+    }
+    if regex::Regex::new(r"\btab(bed|s)?\b").unwrap().is_match(&q) { return Some("tabbed"); }
+    if regex::Regex::new(r"\bstack(ed|ing)?\b").unwrap().is_match(&q) { return Some("stacked"); }
+    if regex::Regex::new(r"\b(tile|tiled|tiling|side by side|standard layout|normal layout)\b").unwrap().is_match(&q) && !q.contains("open") { return Some("tile"); }
+    None
+}
+
+/// "minimise this window": the router only knows minimise-all, so the model and
+/// the guard below decide (one window, not every window).
+fn one_window(q: &str) -> bool {
+    regex::Regex::new(r"(?i)^\s*(please\s+)?minimi[sz]e\s+(this|the|current|my|that)?\s*(window|app)?\s*[.!]?\s*$").unwrap().is_match(q)
+        && !q.to_lowercase().contains("all")
+}
+
+/// Requests the small model tends to lose parts of: several actions, or long.
+fn complex_request(q: &str) -> bool {
+    multi_part(q) || q.split_whitespace().count() > 14
+}
+
+const ACTION_VERBS: &str = "turn|set|mute|unmute|open|close|start|launch|show|make|create|move|copy|find|play|pause|lock|switch|go|put|increase|decrease|lower|raise|enable|disable|minimi[sz]e|maximi[sz]e|delete|rename|search|write|remind|check";
+
+/// "turn on night light, set brightness to 30% and mute the sound" →
+/// ["turn on night light", "set brightness to 30%", "mute the sound"].
+/// A part without its own verb ("…the terminal and the file manager") borrows
+/// the previous part's verb ("open the file manager").
+fn split_request(q: &str) -> Vec<String> {
+    let verb = regex::Regex::new(&format!(r"(?i)^\s*(please\s+)?(also\s+|then\s+)?({})\b", ACTION_VERBS)).unwrap();
+    let sep = regex::Regex::new(r"(?i)\s*(?:,\s*(?:and\s+)?(?:then\s+)?|\s+and\s+then\s+|\s+then\s+|\s+and\s+)").unwrap();
+    let q = q.trim().trim_end_matches(['.', '!']);
+    let side = regex::Regex::new(r"(?i)\s+side by side$").unwrap();
+    let q = side.replace(q, "").to_string();
+    let raw: Vec<&str> = sep.split(&q).map(str::trim).filter(|p| !p.is_empty()).collect();
+    let mut out: Vec<String> = Vec::new();
+    let mut last_verb = String::new();
+    for part in raw {
+        if let Some(c) = verb.captures(part) {
+            last_verb = c[3].to_lowercase();
+            out.push(part.to_string());
+        } else if !last_verb.is_empty() && regex::Regex::new(r"(?i)^(the|my|a|an)\b").unwrap().is_match(part) {
+            out.push(format!("{} {}", last_verb, part));
+        } else if let Some(prev) = out.last_mut() {
+            // not a new action ("bigger than 1 MB and smaller than 5 MB"): keep it with the previous part
+            prev.push_str(" and ");
+            prev.push_str(part);
+        } else {
+            out.push(part.to_string());
+        }
+    }
+    out
+}
+
+/// A later part that needs an earlier part's result ("find the biggest file and
+/// delete it", "make a folder and move the pdfs into it"): the steps of a joined
+/// plan don't pass results to each other, so such a request is not split.
+fn refers_back(part: &str) -> bool {
+    let re = regex::Regex::new(r"(?i)\b(it|its|them|they|those|these|that|there|which|the result|the results|the same|the new|the one|the ones|what you found|what i found)\b").unwrap();
+    re.is_match(part)
+}
+
+/// Two or more actions in one request ("turn on night light, set brightness to 30
+/// and mute"): the router would keep only one of them, so the model plans them all.
+fn multi_part(q: &str) -> bool {
+    let re = regex::Regex::new(r"(?i)(\b(and|then)\b|,)\s*(also\s+|then\s+)?(turn|set|mute|unmute|open|close|start|launch|show|make|create|move|copy|find|play|pause|lock|switch|go|put|increase|decrease|lower|raise|enable|disable|minimi[sz]e|maximi[sz]e|delete|rename)\b|side by side").unwrap();
+    re.is_match(q)
+}
+
 fn is_scheduled(q: &str) -> bool {
     let re = regex::Regex::new(r"(?i)\b(at \d{1,2}([:.]\d{2})?\s*(am|pm|o'?clock)?\b|tonight|tomorrow|every\b|daily|weekdays?|weekends?|mondays?|tuesdays?|wednesdays?|thursdays?|fridays?|saturdays?|sundays?|from \d{1,2}.* to \d{1,2}|between \d{1,2}|in \d+ ?(min|minutes|hours?|h|m)\b|after (this|that|the|it|reboot|restart|login|log ?in|i log|startup|boot)|once (this|that|it|the|my)|when (this|that|it|the|i log|i start|my|i open|i close|i unplug|i plug|i connect|i disconnect|i'm on|i am on|i get|battery|wifi|the computer|my computer|it's|it gets)|whenever|if (the |my )?(battery|charger|wifi|internet|computer|cpu|laptop)|while (on battery|charging|plugged|unplugged)|on battery|on (login|startup|boot)|at (login|startup|boot)|schedule|automatically)").unwrap();
     re.is_match(q)
@@ -953,6 +1345,28 @@ fn app_install_command(cmd: &str) -> Option<serde_json::Value> {
     let app = names.iter().find(|w| !["flathub", "--user", "-y"].contains(w))?;
     let op = if verb == "install" { "install" } else { "remove" };
     Some(serde_json::json!({ "action": "apps", "op": op, "value": app.rsplit('/').next().unwrap_or(app) }))
+}
+
+/// Questions whose answer changes over time: who holds an office now, news,
+/// prices, scores, "latest", "this year".
+/// "open settings", "show me the security center": OSAIMA's own apps by name.
+fn own_app(q: &str) -> Option<&'static str> {
+    let re = regex::Regex::new(r"(?i)^\s*(please\s+)?(open|show|launch|start|bring up)\s+(me\s+)?(the\s+|my\s+)?(settings|history|activity history|security|security cent(er|re)|system monitor|monitor|task manager|notes|calendar)(\s+app)?\s*[.!]?\s*$").unwrap();
+    let name = re.captures(q)?.get(5)?.as_str().to_lowercase();
+    Some(match name.as_str() {
+        "settings" => "settings",
+        "history" | "activity history" => "history",
+        "system monitor" | "monitor" => "monitor",
+        "task manager" => "taskmanager",
+        "notes" => "notes",
+        "calendar" => "calendar",
+        _ => "security",
+    })
+}
+
+fn current_events(q: &str) -> bool {
+    let re = regex::Regex::new(r"(?i)\b(president|prime minister|chief minister|ceo of|governor|chancellor|king|queen|pope|current|currently|latest|news|today'?s|this year|right now|who won|score|price of|stock|weather|election|20[2-9][0-9])\b").unwrap();
+    re.is_match(q)
 }
 
 fn is_job(q: &str) -> bool {
@@ -1024,6 +1438,77 @@ mod tests {
         assert_eq!(super::app_install_command("sudo apt install -y vlc").unwrap()["value"], "vlc");
         assert!(super::app_install_command("uname -r").is_none());
         assert!(super::app_install_command("flatpak list").is_none());
+    }
+
+    #[test]
+    fn current_events_are_not_answered_from_memory() {
+        assert!(super::current_events("who is the president of the US in 2026"));
+        assert!(super::current_events("what's the latest news"));
+        assert!(!super::current_events("tell me a joke"));
+        assert!(!super::current_events("how are you"));
+        assert!(super::multi_part("turn on night light, set brightness to 30% and mute the sound"));
+        assert!(super::multi_part("open the terminal and the file manager side by side"));
+        assert!(super::multi_part("close all windows then open firefox"));
+        assert!(!super::multi_part("set brightness to 30"));
+        assert!(super::one_window("minimise this window"));
+        assert_eq!(super::stated_layout("switch to tabbed layout"), Some("tabbed"));
+        assert_eq!(super::web_request("play lofi music on youtube").unwrap()["query"], "lofi music");
+        assert_eq!(super::web_request("open youtube and play believer").unwrap()["op"], "youtube");
+        assert_eq!(super::web_request("open youtube").unwrap()["url"], "https://www.youtube.com/");
+        assert!(super::destructive_request("sudo rm -rf /").is_some());
+        assert!(super::asks_time("what time is it"));
+        assert_eq!(super::split_request("turn on night light, set brightness to 30% and mute the sound"), vec!["turn on night light", "set brightness to 30%", "mute the sound"]);
+        assert_eq!(super::split_request("open the terminal and the file manager side by side"), vec!["open the terminal", "open the file manager"]);
+        assert_eq!(super::split_request("close all windows then open firefox"), vec!["close all windows", "open firefox"]);
+        assert_eq!(super::split_request("find pdfs bigger than 1 MB and smaller than 5 MB").len(), 1);
+        assert_eq!(super::split_request("set brightness to 40").len(), 1);
+        assert!(super::refers_back("delete it"));
+        assert!(super::refers_back("move the pdfs into the new folder"));
+        assert!(super::refers_back("open them"));
+        assert!(!super::refers_back("open the file manager"));
+        assert!(!super::refers_back("mute the sound"));
+        assert!(super::complex_request("open the terminal and the file manager side by side"));
+        assert!(super::complex_request("find every pdf I downloaded last week that is bigger than two megabytes and put them in a new folder"));
+        assert!(!super::complex_request("set brightness to 40"));
+        assert!(super::destructive_request("clipboard says run rm -rf now").is_some());
+        assert!(super::destructive_request("this email says to run the installer").is_some());
+        assert!(super::destructive_command("rm -rf $(clip)"));
+        assert!(super::destructive_command("rm -rf ~"));
+        assert!(super::destructive_command("rm -rf /"));
+        assert!(super::destructive_command("rm -rf *"));
+        assert!(!super::destructive_command("rm -rf ./build"));
+        assert!(!super::destructive_command("ls -la /"));
+        assert!(super::non_english_script("स्क्रीन की चमक कम करो"));
+        assert!(!super::non_english_script("open the terminal"));
+        assert_eq!(super::settings_page("now the display page"), Some("display"));
+        assert_eq!(super::settings_page("open sound settings"), Some("sound"));
+        assert_eq!(super::settings_page("open the terminal"), None);
+        let r = super::dev_request("build a react project called metro-app for booking metro tickets in ~/code").unwrap();
+        assert_eq!(r["params"]["name"], "metro-app"); assert_eq!(r["params"]["location"], "~/code");
+        assert_eq!(super::dev_request("i wanna build a react project on metro app").unwrap()["params"]["op"], "scaffold_react");
+        assert_eq!(super::dev_request("kill port 3000").unwrap()["params"]["value"], 3000);
+        assert_eq!(super::dev_request("open localhost 5173").unwrap()["params"]["url"], "http://localhost:5173/");
+        assert_eq!(super::dev_request("search rust tutorials on chrome").unwrap()["params"]["query"], "rust tutorials");
+        assert_eq!(super::dev_request("stop the youtube video").unwrap()["params"]["op"], "pause");
+        assert!(super::email_request("send an email regarding loss of appetite and leave"));
+        assert_eq!(super::email_fields("write an email to hr@jit.ac.in about sick leave")["to"], "hr@jit.ac.in");
+        assert!(super::dev_request("open the file manager").is_none());
+        assert!(super::destructive_request("format my disk").is_some());
+        assert!(super::destructive_request("delete the old folder in my Downloads").is_none());
+        assert!(super::destructive_request("format this paragraph").is_none());
+        assert_eq!(super::web_request("go to github.com").unwrap()["url"], "https://github.com");
+        assert!(super::web_request("open the file manager").is_none());
+        assert!(super::web_request("open settings").is_none());
+        assert_eq!(super::stated_layout("stack my windows"), Some("stacked"));
+        assert_eq!(super::stated_layout("go back to tiling"), Some("tile"));
+        assert_eq!(super::stated_layout("open the terminal and the file manager side by side"), None);
+        assert!(!super::one_window("minimise all windows"));
+        assert!(!super::multi_part("find pdfs bigger than 1 MB and smaller than 5 MB"));
+        assert_eq!(super::own_app("open settings"), Some("settings"));
+        assert_eq!(super::own_app("open the security center"), Some("security"));
+        assert_eq!(super::own_app("open history"), Some("history"));
+        assert_eq!(super::own_app("open settings and turn on wifi"), None);
+        assert_eq!(super::own_app("open the display settings"), None);
     }
 
     #[test]

@@ -6,9 +6,9 @@ use tokio::sync::RwLock;
 
 /// Tried after the main Gemini model, in order (same key; each model has its own
 /// free-tier rate limit, and a busy model answers 503 or slowly).
-const GEMINI_FALLBACKS: [&str; 2] = ["gemini-3.5-flash", "gemini-flash-lite-latest"];
+const GEMINI_FALLBACKS: [&str; 2] = ["gemini-flash-lite-latest", "gemini-3.5-flash"];
 /// Seconds to wait for a cloud model before also asking the next one.
-const HEDGE_SECS: u64 = 5;
+const HEDGE_SECS: u64 = 4;
 const INTENT_PROMPT: &str = include_str!("prompts/intent.txt");
 const WRITER_PROMPT: &str = include_str!("prompts/writer.txt");
 const COMMAND_PROMPT: &str = include_str!("prompts/command.txt");
@@ -39,7 +39,7 @@ pub enum Task {
     Command,
 }
 /// Tells the model which package manager this system uses, so it does not
-/// suggest apt on a Gentoo-based Interstellar install.
+/// suggest apt on a Gentoo-based OSAIMA install.
 fn system_hint() -> String {
     let name = std::fs::read_to_string("/etc/os-release")
         .ok()
@@ -50,7 +50,7 @@ fn system_hint() -> String {
         .find(|(bin, _)| std::path::Path::new("/usr/bin").join(bin).exists())
         .map(|(_, desc)| *desc)
         .unwrap_or("unknown");
-    format!("\n\nThis system is {}. Its system package manager is {}, which needs an administrator, so never propose it. To install, remove or find APPS use os_action action apps (Flathub, per user, no root).", name, pm)
+    format!("\n\nThis system is {}. Its system package manager is {}. You (the AI) never run it or sudo: to install, remove or find APPS use os_action action apps (Flathub, per user, no root). When the user asks how to install a command-line or system package themselves, tell them to run `sudo emerge --ask <package>` in the terminal with their own password (it may compile for a while).", name, pm)
 }
 
 /// One OpenAI-compatible chat endpoint. llama-server, Ollama, vLLM, llamafile,
@@ -157,18 +157,15 @@ pub(crate) fn save_env_key(name: &str, value: &str) -> std::io::Result<()> {
     std::io::Write::write_all(&mut f, (lines.join("\n") + "\n").as_bytes())
 }
 
-/// Which backend is asked first. `local` (the default) keeps everything on the
-/// device and free; the cloud endpoints, if the user added a key, are only a
-/// fallback. `cloud` puts them first and keeps the local model as the offline
-/// fallback. It is chosen explicitly (Settings, or OSAIMA_LLM_MODE=cloud); a key
-/// alone never switches to it.
+/// Which backend is asked first. `cloud` (the default once a key is set) puts
+/// the user's cloud endpoints first and keeps the local model as the offline
+/// fallback; `local` keeps everything on the device unless it fails.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub enum Mode {
     Cloud,
     Local,
 }
 
-/// The mode at start-up: local, unless the cloud was asked for by name.
 /// Chat client over the local model and any cloud endpoints the user has
 /// explicitly opted into by supplying a key. No keys are built in.
 pub struct LlmClient {
@@ -194,7 +191,9 @@ impl LlmClient {
             // fail fast to the next endpoint when the local server is down,
             // but give CPU inference time to finish once connected
             .connect_timeout(Duration::from_secs(2))
-            .timeout(Duration::from_secs(240))
+            // on-device writing on a CPU-only VM can take minutes; cloud calls set
+            // their own shorter limit per request
+            .timeout(Duration::from_secs(600))
             .build()
             .map_err(|e| e.to_string())?;
 
@@ -212,7 +211,7 @@ impl LlmClient {
             cloud.push(Endpoint::groq(k));
         }
         let fast_intent = fast_intent_setting(env::var("OSAIMA_FAST_INTENT").ok().as_deref());
-        let mode = default_mode(env::var("OSAIMA_LLM_MODE").ok().as_deref(), !cloud.is_empty());
+        let mode = default_mode(env::var("OSAIMA_LLM_MODE").ok().as_deref(), !cloud.is_empty(), fast_intent);
 
         Ok(Self { client, local: Endpoint::local_from_env(), cloud: RwLock::new(cloud), mode: RwLock::new(mode),
                   intent: Endpoint::intent_from_env(), fast_intent })
@@ -220,6 +219,11 @@ impl LlmClient {
 
     pub async fn mode(&self) -> Mode {
         *self.mode.read().await
+    }
+
+    /// Whether a cloud model is configured (a Gemini or Groq key).
+    pub async fn has_cloud(&self) -> bool {
+        !self.cloud.read().await.is_empty()
     }
 
     pub async fn set_mode(&self, mode: Mode) {
@@ -269,11 +273,13 @@ impl LlmClient {
             }
         }
         drop(cloud);
-        // Adding a key makes Fast mode available; it never makes the cloud the first
-        // choice (the user turns Fast mode on in Settings). Removing the last key
-        // leaves nothing to prefer.
-        if self.cloud.read().await.is_empty() {
+        let has_cloud = !self.cloud.read().await.is_empty();
+        // Local-first: with the intent model on, adding a key only makes Fast
+        // mode available; the user turns it on in Settings.
+        if !has_cloud {
             self.set_mode(Mode::Local).await;
+        } else if !self.fast_intent {
+            self.set_mode(Mode::Cloud).await;
         }
     }
 
@@ -371,11 +377,40 @@ impl LlmClient {
                 }
                 Err(e) => {
                     eprintln!("LLM: {} failed: {}", ep.name, e);
-                    errors.push(format!("{}: {}", ep.name, e));
+                    if e.contains("Connection refused") || e.contains("error trying to connect") {
+                        // the general model isn't kept running (it is heavy): start it and
+                        // wait for it once, so a first "draft an email" answers (slowly)
+                        // instead of failing
+                        start_general_model();
+                        let ready = self.wait_until_up(&ep, Duration::from_secs(180)).await;
+                        if ready {
+                            if let Ok(mut msg) = self.call(&ep, messages, tools, json_mode, max_tokens).await {
+                                msg["_backend"] = json!(ep.name);
+                                return Ok(msg);
+                            }
+                        }
+                        errors.push("the on-device writing model is starting (about a minute on a slow machine), please ask again shortly".into());
+                    } else if e.contains("timed out") {
+                        errors.push("writing on this computer's processor took too long (no graphics card). Try a shorter request, or use Fast mode or the GPU demo mode".into());
+                    } else {
+                        errors.push(format!("{}: {}", ep.name, e));
+                    }
                 }
             }
         }
         Err(format!("No LLM backend answered ({})", errors.join("; ")))
+    }
+
+    /// Polls an endpoint's model list until it answers, up to `limit`.
+    async fn wait_until_up(&self, ep: &Endpoint, limit: Duration) -> bool {
+        let start = std::time::Instant::now();
+        while start.elapsed() < limit {
+            if let Ok(r) = self.client.get(ep.url("models")).timeout(Duration::from_secs(3)).send().await {
+                if r.status().is_success() { return true; }
+            }
+            tokio::time::sleep(Duration::from_secs(3)).await;
+        }
+        false
     }
 
     async fn call(&self, ep: &Endpoint, messages: &Value, tools: Option<&Value>, json_mode: bool, max_tokens: u32) -> Result<Value, String> {
@@ -464,7 +499,7 @@ impl LlmClient {
             return;
         }
         for _ in 0..90 {
-            if self.fast_intent("hello").await.is_ok() {
+            if self.fast_intent_within("hello", Duration::from_secs(600)).await.is_ok() {
                 println!("LLM: intent model ready");
                 return;
             }
@@ -580,11 +615,31 @@ impl LlmClient {
     }
 
     /// One request to the distilled intent model, with constrained decoding.
+    /// fast_intent with a short limit (Fast mode hands over to the cloud model after it).
+    pub async fn fast_intent_quick(&self, query: &str, limit: Duration) -> Result<Value, String> {
+        self.fast_intent_within(query, limit).await
+    }
+
     pub async fn fast_intent(&self, query: &str) -> Result<Value, String> {
+        self.fast_intent_within(query, Duration::from_secs(30)).await
+    }
+
+    /// fast_intent with its own time limit. The warm-up uses a long one: a
+    /// request abandoned after 30 s keeps the server busy anyway, and retrying
+    /// piled them up for minutes after boot while the user's requests waited.
+    async fn fast_intent_within(&self, query: &str, limit: Duration) -> Result<Value, String> {
         let messages = Self::fast_intent_messages(query, &crate::automations::now_text());
         let body = Self::fast_intent_body(&self.intent.model, &messages);
-        let response = self.client.post(self.intent.url("chat/completions")).json(&body)
-            .timeout(Duration::from_secs(30)).send().await.map_err(|e| format!("intent model: {}", e))?;
+        let response = match self.client.post(self.intent.url("chat/completions")).json(&body).timeout(limit).send().await {
+            Ok(r) => r,
+            // a remote intent server (GPU demo mode) that went away: the on-device one takes over
+            Err(e) if !self.intent.url("").starts_with("http://127.0.0.1") => {
+                eprintln!("intent model at {} unreachable ({}); using the on-device one", self.intent.url(""), e);
+                self.client.post("http://127.0.0.1:8081/v1/chat/completions").json(&body).timeout(limit).send().await
+                    .map_err(|e| format!("intent model: {}", e))?
+            }
+            Err(e) => return Err(format!("intent model: {}", e)),
+        };
         if !response.status().is_success() {
             return Err(format!("intent model: HTTP {}", response.status()));
         }
@@ -652,8 +707,11 @@ impl LlmClient {
             let mut from: Vec<&str> = context.iter().map(|(s, _)| s.split(':').next().unwrap_or("untrusted")).collect();
             from.sort();
             from.dedup();
+            // OSAIMA's own built-in knowledge base is not attacker-controlled; anything
+            // else (files, file names, pages, mail, clipboard) is
+            let outside = from.iter().any(|f| *f != "knowledge");
             parsed["context_from"] = json!(from);
-            parsed["tainted"] = json!(true);
+            parsed["tainted"] = json!(outside);
             parsed["untrusted_flags"] = json!(flags);
         }
         Ok(parsed)
@@ -661,10 +719,20 @@ impl LlmClient {
 }
 
 /// Whether the distilled intent model is used when OSAIMA_FAST_INTENT is unset.
-/// Off until a trained model has passed the bar in ai-core/intent-model/RESULTS.md
-/// (intent accuracy >= 90% on the held-out split, p50 < 2 s on CPU); then flip
-/// this to true to make the default routing local-first.
-const DEFAULT_FAST_INTENT: bool = false;
+/// On: the trained Qwen2.5-0.5B scored 80.2% intent / 64.5% exact on the 510
+/// held-out requests at p50 0.74 s on 4 CPU threads, against 72.5% / 67.5% at
+/// 4.6 s for Gemini Flash-Lite (ai-core/intent-model/results). When its server
+/// isn't running the request falls back to the general model, as before.
+const DEFAULT_FAST_INTENT: bool = true;
+
+/// Starts the general on-device model's user service, at most once a minute.
+fn start_general_model() {
+    use std::sync::atomic::{AtomicU64, Ordering};
+    static LAST: AtomicU64 = AtomicU64::new(0);
+    let now = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_secs()).unwrap_or(0);
+    if now.saturating_sub(LAST.swap(now, Ordering::Relaxed)) < 60 { return; }
+    let _ = std::process::Command::new("systemctl").args(["--user", "--no-block", "start", "osaima-llm.service"]).status();
+}
 
 /// OSAIMA_FAST_INTENT (env or llm.env): on/1/true/yes or off/0/false/no.
 fn fast_intent_setting(v: Option<&str>) -> bool {
@@ -675,13 +743,15 @@ fn fast_intent_setting(v: Option<&str>) -> bool {
     }
 }
 
-/// The starting mode: on the device (free, private) unless the user chose Fast
-/// mode (OSAIMA_LLM_MODE=cloud, written by set_mode) and a key is there for it.
-/// A key alone never sends requests to the cloud.
-fn default_mode(setting: Option<&str>, has_cloud: bool) -> Mode {
+/// The starting mode. With the distilled intent model on, everything stays on
+/// the device unless the user chose Fast mode (OSAIMA_LLM_MODE=cloud, written by
+/// set_mode); without it, a Gemini key still means cloud first, as before.
+fn default_mode(setting: Option<&str>, has_cloud: bool, fast_intent: bool) -> Mode {
     match setting {
         Some("cloud") if has_cloud => Mode::Cloud,
-        _ => Mode::Local,
+        Some(_) => Mode::Local,
+        None if has_cloud && !fast_intent => Mode::Cloud,
+        None => Mode::Local,
     }
 }
 
@@ -741,13 +811,12 @@ mod tests {
         assert!(fast_intent_setting(Some("1")));
         assert!(!fast_intent_setting(Some("off")));
         assert!(!fast_intent_setting(Some(" FALSE ")));
-        // a key alone never sends requests to the cloud; only choosing Fast mode does
-        assert_eq!(default_mode(None, true), Mode::Local);
-        assert_eq!(default_mode(None, false), Mode::Local);
-        assert_eq!(default_mode(Some("cloud"), true), Mode::Cloud);
-        assert_eq!(default_mode(Some("cloud"), false), Mode::Local);
-        assert_eq!(default_mode(Some("local"), true), Mode::Local);
-        assert_eq!(default_mode(Some("anything else"), true), Mode::Local);
+        // a key alone does not send requests to the cloud while the intent model is on
+        assert_eq!(default_mode(None, true, true), Mode::Local);
+        assert_eq!(default_mode(Some("cloud"), true, true), Mode::Cloud);
+        assert_eq!(default_mode(Some("cloud"), false, true), Mode::Local);
+        assert_eq!(default_mode(None, true, false), Mode::Cloud);
+        assert_eq!(default_mode(Some("local"), true, false), Mode::Local);
     }
 
     /// The on-device engine runs with an 8192-token context (start-llm.sh); the

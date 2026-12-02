@@ -22,8 +22,11 @@ SERVER="${OSAIMA_LLAMA_SERVER:-$(command -v llama-server || true)}"
 MODEL="${OSAIMA_INTENT_GGUF:-$(ls "$MODELS_DIR"/osaima-intent*.gguf 2>/dev/null | head -1 || true)}"
 [ -f "$MODEL" ] || { echo "No osaima-intent*.gguf in ${MODELS_DIR:-<none>}" >&2; exit 1; }
 
+# Half the cores (1..8): with every core, llama.cpp's threads wait on each other
+# whenever anything else runs (2.4 s per token in a 4-vCPU VM, first answer
+# ~400 s after boot); with half, the first answer came 14 s after a cold start.
 cores=$(nproc)
-THREADS=$(( cores > 2 ? cores - 1 : cores ))
+THREADS=$(( cores / 2 )); [ "$THREADS" -ge 1 ] || THREADS=1; [ "$THREADS" -le 8 ] || THREADS=8
 echo "OSAIMA intent model: $(basename "$MODEL") on 127.0.0.1:$PORT"
 # A 0.5B model in Q4_K_M is ~400 MB; the short prompt plus answer fits in 2048
 # tokens, and it stays loaded (no idle unload) because it answers in about a second.

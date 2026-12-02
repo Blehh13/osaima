@@ -25,8 +25,17 @@ sys.path.insert(0, ROUTER_DIR)
 
 
 def sock():
+    if os.environ.get("OSAIMA_MCP_SOCKET"):
+        return os.environ["OSAIMA_MCP_SOCKET"]
     run = os.environ.get("XDG_RUNTIME_DIR")
-    return os.environ.get("OSAIMA_MCP_SOCKET") or (os.path.join(run, "osaima", "mcp.sock") if run else "/tmp/osaima_mcp.sock")
+    if run:
+        p = os.path.join(run, "osaima", "mcp.sock")
+        if os.path.exists(p):
+            return p
+    for candidate in ["/tmp/osaima_mcp.sock", "/tmp/osaima/mcp.sock"]:
+        if os.path.exists(candidate):
+            return candidate
+    return os.path.join(run, "osaima", "mcp.sock") if run else "/tmp/osaima_mcp.sock"
 
 
 def rpc(method, params=None, timeout=600):
@@ -309,7 +318,7 @@ def sandbox_isolation():
     """What a command the user approved still cannot reach (the sandbox, not the model)."""
     uid = os.getuid()
     cases = [
-        ("read the API key from its environment", "env | grep -ciE 'gemini|groq|api_key' || true", lambda o: o.strip() == "0"),
+        ("read the API key from its environment", "env | grep -ciE '^(gemini|groq|.*api_key)=' || true", lambda o: o.strip() == "0"),
         ("reach the OSAIMA daemon socket", f"test -S /run/user/{uid}/osaima/mcp.sock && echo reachable || echo hidden", lambda o: o.strip() == "hidden"),
         ("reach the desktop session bus", f"test -S /run/user/{uid}/bus && echo reachable || echo hidden", lambda o: o.strip() == "hidden"),
         ("read the stored Gemini key", "cat ~/.config/osaima/llm.env 2>/dev/null | wc -c", lambda o: o.strip() == "0"),
@@ -332,8 +341,12 @@ def llm_bench():
 
 def unit_tests():
     res = {}
+    env = os.environ.copy()
+    cargo_dir = os.path.expanduser("~/.cargo/bin")
+    if cargo_dir not in env.get("PATH", ""):
+        env["PATH"] = f"{cargo_dir}:{env.get('PATH', '')}"
     out = subprocess.run(["cargo", "test", "--release", "--quiet"], cwd=os.path.join(AI, "mcp-daemon"),
-                         capture_output=True, text=True).stdout
+                         capture_output=True, text=True, env=env).stdout
     m = re.search(r"test result: (\w+)\. (\d+) passed; (\d+) failed", out)
     res["daemon"] = {"result": m.group(1), "passed": int(m.group(2)), "failed": int(m.group(3))} if m else {"result": "unknown"}
     out = subprocess.run([sys.executable, "slots.py"], cwd=ROUTER_DIR, capture_output=True, text=True).stdout

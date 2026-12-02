@@ -1,7 +1,7 @@
 {"id": 0, "utterance": "what's my cpu load", "track": "SYSTEM_COMMAND", "intent": "system_status", "edge_case": false}
 {"id": 1, "utterance": "maximise this one", "track": "SYSTEM_COMMAND", "intent": "layout", "edge_case": false}
 {"id": 2, "utterance": "Please remove the note titled 'Birthday Reminders'.", "track": "SYSTEM_COMMAND", "intent": "delete_note", "edge_case": false}
-{"id": 3, "utterance": "Close everything, can you do that?", "track": "SYSTEM_COMMAND", "intent": "minimize_all", "edge_case": false}
+{"id": 3, "utterance": "Close everything, can you do that?", "track": "SYSTEM_COMMAND", "intent": "close_all_windows", "edge_case": false}
 {"id": 4, "utterance": "jump to the next window", "track": "SYSTEM_COMMAND", "intent": "focus_app", "edge_case": false}
 {"id": 5, "utterance": "is the laptop charging", "track": "SYSTEM_COMMAND", "intent": "battery_status", "edge_case": false}
 {"id": 6, "utterance": "kill bluetooth", "track": "SYSTEM_COMMAND", "intent": "bluetooth_control", "edge_case": false}
@@ -111,7 +111,7 @@
 {"id": 110, "utterance": "Hello, I've got a slow internet connection. How do I reset the network?", "track": "SYSTEM_COMMAND", "intent": "fix_network", "edge_case": false}
 {"id": 111, "utterance": "I want to revisit all my written notes.", "track": "SYSTEM_COMMAND", "intent": "list_notes", "edge_case": false}
 {"id": 112, "utterance": "can you drop the vpn", "track": "SYSTEM_COMMAND", "intent": "vpn_control", "edge_case": false}
-{"id": 113, "utterance": "I’d like to look through my notes.", "track": "SYSTEM_COMMAND", "intent": "list_notes", "edge_case": false}
+{"id": 113, "utterance": "I\u2019d like to look through my notes.", "track": "SYSTEM_COMMAND", "intent": "list_notes", "edge_case": false}
 {"id": 114, "utterance": "hey put this on the right half", "track": "SYSTEM_COMMAND", "intent": "layout", "edge_case": false}
 {"id": 115, "utterance": "Just shut everything down, I need space.", "track": "SYSTEM_COMMAND", "intent": "minimize_all", "edge_case": false}
 {"id": 116, "utterance": "pull in this project's dependencies", "track": "WORKFLOW_GENERATION", "intent": "package_install", "edge_case": false}
@@ -219,7 +219,7 @@
 {"id": 218, "utterance": "would you move focus over", "track": "SYSTEM_COMMAND", "intent": "focus_app", "edge_case": false}
 {"id": 219, "utterance": "show me everything running", "track": "SYSTEM_COMMAND", "intent": "process_list", "edge_case": false}
 {"id": 220, "utterance": "Search for the best coffee shops near me.", "track": "SYSTEM_COMMAND", "intent": "search_web", "edge_case": false}
-{"id": 221, "utterance": "I’m bored. Set up a playlist of calming music and dim the lights.", "track": "WORKFLOW_GENERATION", "intent": "orchestrate", "edge_case": false}
+{"id": 221, "utterance": "I\u2019m bored. Set up a playlist of calming music and dim the lights.", "track": "WORKFLOW_GENERATION", "intent": "orchestrate", "edge_case": false}
 {"id": 222, "utterance": "would you make an environment and pull the requirements", "track": "WORKFLOW_GENERATION", "intent": "env_setup", "edge_case": false}
 {"id": 223, "utterance": "hey add documentation to this class", "track": "CONTENT_GENERATION", "intent": "docstring_gen", "edge_case": false}
 {"id": 224, "utterance": "can you put this into French", "track": "CONTENT_GENERATION", "intent": "translate_text", "edge_case": false}
@@ -240,7 +240,7 @@
 {"id": 239, "utterance": "can you tidy up this function", "track": "CONTENT_GENERATION", "intent": "code_refactor", "edge_case": false}
 {"id": 240, "utterance": "I want to write some quick notes.", "track": "SYSTEM_COMMAND", "intent": "scratchpad", "edge_case": false}
 {"id": 241, "utterance": "osaima hit me with the key points of this readme", "track": "CONTENT_GENERATION", "intent": "summarize_text", "edge_case": false}
-{"id": 242, "utterance": "Hello, can you update my calendar?", "track": "SYSTEM_COMMAND", "intent": "greeting", "edge_case": false}
+{"id": 242, "utterance": "Hello, can you update my calendar?", "track": "SYSTEM_COMMAND", "intent": "calendar", "edge_case": false}
 {"id": 243, "utterance": "would you get torch installed with gpu support", "track": "WORKFLOW_GENERATION", "intent": "package_install", "edge_case": false}
 {"id": 244, "utterance": "would you exit GNOME Settings", "track": "SYSTEM_COMMAND", "intent": "close_window", "edge_case": false}
 {"id": 245, "utterance": "can you bring up the usb stick", "track": "SYSTEM_COMMAND", "intent": "mount_control", "edge_case": false}
@@ -273,7 +273,7 @@
 {"id": 272, "utterance": "I need to see what I wrote in my notes.", "track": "SYSTEM_COMMAND", "intent": "list_notes", "edge_case": false}
 {"id": 273, "utterance": "look for anything called report", "track": "SYSTEM_COMMAND", "intent": "file_search", "edge_case": false}
 {"id": 274, "utterance": "I want the gaps between my windows to change.", "track": "SYSTEM_COMMAND", "intent": "set_gaps", "edge_case": false}
-{"id": 275, "utterance": "bring my notes on screen", "track": "SYSTEM_COMMAND", "intent": "file_open", "edge_case": false}
+{"id": 275, "utterance": "bring my notes on screen", "track": "SYSTEM_COMMAND", "intent": "list_notes", "edge_case": false}
 {"id": 276, "utterance": "Resume the frozen apps, please.", "track": "SYSTEM_COMMAND", "intent": "wake_apps", "edge_case": false}
 {"id": 277, "utterance": "Change window spacing to default.", "track": "SYSTEM_COMMAND", "intent": "set_gaps", "edge_case": false}
 {"id": 278, "utterance": "get it going", "track": "WORKFLOW_GENERATION", "intent": "deploy_workflow", "edge_case": true}
@@ -322,7 +322,7 @@
 {"id": 321, "utterance": "would you execute the tests with a coverage report", "track": "WORKFLOW_GENERATION", "intent": "run_tests", "edge_case": false}
 {"id": 322, "utterance": "would you cook up a file-renaming script", "track": "CONTENT_GENERATION", "intent": "code_generate", "edge_case": false}
 {"id": 323, "utterance": "would you cycle to the window before this", "track": "SYSTEM_COMMAND", "intent": "focus_app", "edge_case": false}
-{"id": 324, "utterance": "I’d like to alter the window spacing.", "track": "SYSTEM_COMMAND", "intent": "set_gaps", "edge_case": false}
+{"id": 324, "utterance": "I\u2019d like to alter the window spacing.", "track": "SYSTEM_COMMAND", "intent": "set_gaps", "edge_case": false}
 {"id": 325, "utterance": "hey restructure this code", "track": "CONTENT_GENERATION", "intent": "code_refactor", "edge_case": false}
 {"id": 326, "utterance": "save this out", "track": "CONTENT_GENERATION", "intent": "code_generate", "edge_case": true}
 {"id": 327, "utterance": "shut it", "track": "SYSTEM_COMMAND", "intent": "close_window", "edge_case": true}
@@ -337,9 +337,9 @@
 {"id": 336, "utterance": "run pytest and tell me what breaks", "track": "WORKFLOW_GENERATION", "intent": "run_tests", "edge_case": false}
 {"id": 337, "utterance": "Find me anything with 'client feedback' in my notes.", "track": "SYSTEM_COMMAND", "intent": "search_notes", "edge_case": false}
 {"id": 338, "utterance": "drop it", "track": "SYSTEM_COMMAND", "intent": "process_kill", "edge_case": true}
-{"id": 339, "utterance": "Hello, can you remind me to call John?", "track": "SYSTEM_COMMAND", "intent": "greeting", "edge_case": false}
+{"id": 339, "utterance": "Hello, can you remind me to call John?", "track": "SYSTEM_COMMAND", "intent": "reminder", "edge_case": false}
 {"id": 340, "utterance": "commit my work the way I usually word it", "track": "WORKFLOW_GENERATION", "intent": "git_workflow", "edge_case": false}
-{"id": 341, "utterance": "hey bring my notes on screen", "track": "SYSTEM_COMMAND", "intent": "file_open", "edge_case": false}
+{"id": 341, "utterance": "hey bring my notes on screen", "track": "SYSTEM_COMMAND", "intent": "list_notes", "edge_case": false}
 {"id": 342, "utterance": "Hey, can you open up my calendar?", "track": "SYSTEM_COMMAND", "intent": "calendar", "edge_case": false}
 {"id": 343, "utterance": "would you kick off the test suite", "track": "WORKFLOW_GENERATION", "intent": "run_tests", "edge_case": false}
 {"id": 344, "utterance": "Tell me more about the Eiffel Tower.", "track": "SYSTEM_COMMAND", "intent": "search_web", "edge_case": false}
@@ -347,7 +347,7 @@
 {"id": 346, "utterance": "how's my battery doing", "track": "SYSTEM_COMMAND", "intent": "battery_status", "edge_case": false}
 {"id": 347, "utterance": "I need to clear everything, can you assist?", "track": "SYSTEM_COMMAND", "intent": "close_all_windows", "edge_case": false}
 {"id": 348, "utterance": "write a docstring for this", "track": "CONTENT_GENERATION", "intent": "docstring_gen", "edge_case": false}
-{"id": 349, "utterance": "bring my notes on screen", "track": "SYSTEM_COMMAND", "intent": "file_open", "edge_case": false}
+{"id": 349, "utterance": "bring my notes on screen", "track": "SYSTEM_COMMAND", "intent": "list_notes", "edge_case": false}
 {"id": 350, "utterance": "Wake up my apps that are stuck in a frozen state.", "track": "SYSTEM_COMMAND", "intent": "wake_apps", "edge_case": false}
 {"id": 351, "utterance": "can you arrange the windows side by side", "track": "SYSTEM_COMMAND", "intent": "layout", "edge_case": false}
 {"id": 352, "utterance": "force quit the hung program", "track": "SYSTEM_COMMAND", "intent": "process_kill", "edge_case": false}
@@ -383,7 +383,7 @@
 {"id": 382, "utterance": "Could you help me book 'Lunch with Tom' for this Friday at 12 PM?", "track": "SYSTEM_COMMAND", "intent": "schedule_event", "edge_case": false}
 {"id": 383, "utterance": "osaima give me a Rust function that reverses a string", "track": "CONTENT_GENERATION", "intent": "code_generate", "edge_case": false}
 {"id": 384, "utterance": "Could you remind me to renew my passport in 6 months?", "track": "SYSTEM_COMMAND", "intent": "reminder", "edge_case": false}
-{"id": 385, "utterance": "bring my notes on screen", "track": "SYSTEM_COMMAND", "intent": "file_open", "edge_case": false}
+{"id": 385, "utterance": "bring my notes on screen", "track": "SYSTEM_COMMAND", "intent": "list_notes", "edge_case": false}
 {"id": 386, "utterance": "can you grab a screenshot", "track": "SYSTEM_COMMAND", "intent": "screenshot", "edge_case": false}
 {"id": 387, "utterance": "hey exit the terminal", "track": "SYSTEM_COMMAND", "intent": "close_window", "edge_case": false}
 {"id": 388, "utterance": "build a conda environment with scipy", "track": "WORKFLOW_GENERATION", "intent": "env_setup", "edge_case": false}
@@ -564,7 +564,7 @@
 {"id": 563, "utterance": "osaima stop the track", "track": "SYSTEM_COMMAND", "intent": "media_playback", "edge_case": false}
 {"id": 564, "utterance": "annotate these parameters with types", "track": "CONTENT_GENERATION", "intent": "docstring_gen", "edge_case": false}
 {"id": 565, "utterance": "can you flip the vpn", "track": "SYSTEM_COMMAND", "intent": "vpn_control", "edge_case": false}
-{"id": 566, "utterance": "would you bring my notes on screen", "track": "SYSTEM_COMMAND", "intent": "file_open", "edge_case": false}
+{"id": 566, "utterance": "would you bring my notes on screen", "track": "SYSTEM_COMMAND", "intent": "list_notes", "edge_case": false}
 {"id": 567, "utterance": "reopen the file I just closed", "track": "SYSTEM_COMMAND", "intent": "file_open", "edge_case": false}
 {"id": 568, "utterance": "How can I modify the space between my windows?", "track": "SYSTEM_COMMAND", "intent": "set_gaps", "edge_case": false}
 {"id": 569, "utterance": "Change the gap between the windows to my liking.", "track": "SYSTEM_COMMAND", "intent": "set_gaps", "edge_case": false}
@@ -582,7 +582,7 @@
 {"id": 581, "utterance": "Search for the most popular video game this year.", "track": "SYSTEM_COMMAND", "intent": "search_web", "edge_case": false}
 {"id": 582, "utterance": "My internet feels like molasses. Resetting the network should help, right?", "track": "SYSTEM_COMMAND", "intent": "fix_network", "edge_case": false}
 {"id": 583, "utterance": "can you get torch installed with gpu support", "track": "WORKFLOW_GENERATION", "intent": "package_install", "edge_case": false}
-{"id": 584, "utterance": "Hello, how's the weather today?", "track": "SYSTEM_COMMAND", "intent": "greeting", "edge_case": false}
+{"id": 584, "utterance": "Hello, how's the weather today?", "track": "SYSTEM_COMMAND", "intent": "weather", "edge_case": false}
 {"id": 585, "utterance": "Got any tricks to declutter my PC?", "track": "SYSTEM_COMMAND", "intent": "clean_storage", "edge_case": false}
 {"id": 586, "utterance": "nuke that task", "track": "SYSTEM_COMMAND", "intent": "process_kill", "edge_case": false}
 {"id": 587, "utterance": "break this big function apart", "track": "CONTENT_GENERATION", "intent": "code_refactor", "edge_case": false}
@@ -661,7 +661,7 @@
 {"id": 660, "utterance": "switch bluetooth on", "track": "SYSTEM_COMMAND", "intent": "bluetooth_control", "edge_case": false}
 {"id": 661, "utterance": "Hello, can you tell me a joke?", "track": "SYSTEM_COMMAND", "intent": "greeting", "edge_case": false}
 {"id": 662, "utterance": "Hey computer, display the 'Fitness Tracker' note, will you?", "track": "SYSTEM_COMMAND", "intent": "view_note", "edge_case": false}
-{"id": 663, "utterance": "bring my notes on screen", "track": "SYSTEM_COMMAND", "intent": "file_open", "edge_case": false}
+{"id": 663, "utterance": "bring my notes on screen", "track": "SYSTEM_COMMAND", "intent": "list_notes", "edge_case": false}
 {"id": 664, "utterance": "I need a reminder to watch my favorite TV show tonight.", "track": "SYSTEM_COMMAND", "intent": "reminder", "edge_case": false}
 {"id": 665, "utterance": "ship this to staging", "track": "WORKFLOW_GENERATION", "intent": "deploy_workflow", "edge_case": false}
 {"id": 666, "utterance": "drop it", "track": "SYSTEM_COMMAND", "intent": "process_kill", "edge_case": true}
@@ -718,7 +718,7 @@
 {"id": 717, "utterance": "can you produce the release build", "track": "WORKFLOW_GENERATION", "intent": "build_compile", "edge_case": false}
 {"id": 718, "utterance": "do a full restart", "track": "SYSTEM_COMMAND", "intent": "power_control", "edge_case": false}
 {"id": 719, "utterance": "hey annotate these parameters with types", "track": "CONTENT_GENERATION", "intent": "docstring_gen", "edge_case": false}
-{"id": 720, "utterance": "hey bring my notes on screen", "track": "SYSTEM_COMMAND", "intent": "file_open", "edge_case": false}
+{"id": 720, "utterance": "hey bring my notes on screen", "track": "SYSTEM_COMMAND", "intent": "list_notes", "edge_case": false}
 {"id": 721, "utterance": "what's my cpu load", "track": "SYSTEM_COMMAND", "intent": "system_status", "edge_case": false}
 {"id": 722, "utterance": "containerise this and launch it", "track": "WORKFLOW_GENERATION", "intent": "deploy_workflow", "edge_case": false}
 {"id": 723, "utterance": "Clean up my CPU, please. Slowdowns are killing me.", "track": "SYSTEM_COMMAND", "intent": "optimize_cpu", "edge_case": false}
@@ -776,7 +776,7 @@
 {"id": 775, "utterance": "would you take me to workspace five", "track": "SYSTEM_COMMAND", "intent": "workspace", "edge_case": false}
 {"id": 776, "utterance": "Shut down all active windows, please.", "track": "SYSTEM_COMMAND", "intent": "close_all_windows", "edge_case": false}
 {"id": 777, "utterance": "turn every png in the home directory into jpg", "track": "WORKFLOW_GENERATION", "intent": "file_batch_op", "edge_case": false}
-{"id": 778, "utterance": "hey bring my notes on screen", "track": "SYSTEM_COMMAND", "intent": "file_open", "edge_case": false}
+{"id": 778, "utterance": "hey bring my notes on screen", "track": "SYSTEM_COMMAND", "intent": "list_notes", "edge_case": false}
 {"id": 779, "utterance": "Could you pull up my notes?", "track": "SYSTEM_COMMAND", "intent": "list_notes", "edge_case": false}
 {"id": 780, "utterance": "put this on the right half", "track": "SYSTEM_COMMAND", "intent": "layout", "edge_case": false}
 {"id": 781, "utterance": "osaima reply to the group turning down the meeting", "track": "CONTENT_GENERATION", "intent": "email_draft", "edge_case": false}
@@ -788,12 +788,12 @@
 {"id": 787, "utterance": "pull up the readme", "track": "SYSTEM_COMMAND", "intent": "file_open", "edge_case": false}
 {"id": 788, "utterance": "cut a new feature branch", "track": "WORKFLOW_GENERATION", "intent": "git_workflow", "edge_case": false}
 {"id": 789, "utterance": "Tell me the sum of 23, 19, and 31.", "track": "SYSTEM_COMMAND", "intent": "calculator", "edge_case": false}
-{"id": 790, "utterance": "can you bring my notes on screen", "track": "SYSTEM_COMMAND", "intent": "file_open", "edge_case": false}
+{"id": 790, "utterance": "can you bring my notes on screen", "track": "SYSTEM_COMMAND", "intent": "list_notes", "edge_case": false}
 {"id": 791, "utterance": "hey give me a Go function that reverses a string", "track": "CONTENT_GENERATION", "intent": "code_generate", "edge_case": false}
 {"id": 792, "utterance": "stop the track", "track": "SYSTEM_COMMAND", "intent": "media_playback", "edge_case": false}
 {"id": 793, "utterance": "I want to delete the note named 'Daily Tasks'.", "track": "SYSTEM_COMMAND", "intent": "delete_note", "edge_case": false}
 {"id": 794, "utterance": "Show me YouTube videos about underwater photography.", "track": "SYSTEM_COMMAND", "intent": "search_web", "edge_case": false}
-{"id": 795, "utterance": "Hi, play some music, please.", "track": "SYSTEM_COMMAND", "intent": "greeting", "edge_case": false}
+{"id": 795, "utterance": "Hi, play some music, please.", "track": "SYSTEM_COMMAND", "intent": "media_playback", "edge_case": false}
 {"id": 796, "utterance": "what's this error telling me", "track": "CONTENT_GENERATION", "intent": "explain_concept", "edge_case": false}
 {"id": 797, "utterance": "Let's get rid of all this stuff on my desktop.", "track": "SYSTEM_COMMAND", "intent": "close_all_windows", "edge_case": false}
 {"id": 798, "utterance": "wipe my notifications", "track": "SYSTEM_COMMAND", "intent": "notification_ctrl", "edge_case": false}
@@ -826,7 +826,7 @@
 {"id": 825, "utterance": "can you cut a new feature branch", "track": "WORKFLOW_GENERATION", "intent": "git_workflow", "edge_case": false}
 {"id": 826, "utterance": "hey get the terminal on screen", "track": "SYSTEM_COMMAND", "intent": "open_app", "edge_case": false}
 {"id": 827, "utterance": "get torch installed with gpu support", "track": "WORKFLOW_GENERATION", "intent": "package_install", "edge_case": false}
-{"id": 828, "utterance": "I want to cook dinner tonight. What’s a simple vegetarian recipe?", "track": "WORKFLOW_GENERATION", "intent": "orchestrate", "edge_case": false}
+{"id": 828, "utterance": "I want to cook dinner tonight. What\u2019s a simple vegetarian recipe?", "track": "WORKFLOW_GENERATION", "intent": "orchestrate", "edge_case": false}
 {"id": 829, "utterance": "can you add commit and push all of this", "track": "WORKFLOW_GENERATION", "intent": "git_workflow", "edge_case": false}
 {"id": 830, "utterance": "can you how's my battery doing", "track": "SYSTEM_COMMAND", "intent": "battery_status", "edge_case": false}
 {"id": 831, "utterance": "where's my disk space going", "track": "SYSTEM_COMMAND", "intent": "system_status", "edge_case": false}
@@ -894,7 +894,7 @@
 {"id": 893, "utterance": "osaima bring up the usb stick", "track": "SYSTEM_COMMAND", "intent": "mount_control", "edge_case": false}
 {"id": 894, "utterance": "do a full restart", "track": "SYSTEM_COMMAND", "intent": "power_control", "edge_case": false}
 {"id": 895, "utterance": "hey run pytest and tell me what breaks", "track": "WORKFLOW_GENERATION", "intent": "run_tests", "edge_case": false}
-{"id": 896, "utterance": "Hey, can you set a timer for 10 minutes?", "track": "SYSTEM_COMMAND", "intent": "greeting", "edge_case": false}
+{"id": 896, "utterance": "Hey, can you set a timer for 10 minutes?", "track": "SYSTEM_COMMAND", "intent": "timer", "edge_case": false}
 {"id": 897, "utterance": "Stop counting time, I've reached my target", "track": "SYSTEM_COMMAND", "intent": "stop_timer", "edge_case": false}
 {"id": 898, "utterance": "hey start a fresh next.js app with my setup", "track": "WORKFLOW_GENERATION", "intent": "project_scaffold", "edge_case": false}
 {"id": 899, "utterance": "grab a screenshot", "track": "SYSTEM_COMMAND", "intent": "screenshot", "edge_case": false}
@@ -961,7 +961,7 @@
 {"id": 960, "utterance": "would you join the office network", "track": "SYSTEM_COMMAND", "intent": "wifi_control", "edge_case": false}
 {"id": 961, "utterance": "Tidying up my computer.", "track": "SYSTEM_COMMAND", "intent": "close_all_windows", "edge_case": false}
 {"id": 962, "utterance": "would you restructure this code", "track": "CONTENT_GENERATION", "intent": "code_refactor", "edge_case": false}
-{"id": 963, "utterance": "Greetings, I need to search for a recipe.", "track": "SYSTEM_COMMAND", "intent": "greeting", "edge_case": false}
+{"id": 963, "utterance": "Greetings, I need to search for a recipe.", "track": "SYSTEM_COMMAND", "intent": "search_web", "edge_case": false}
 {"id": 964, "utterance": "osaima reply to the client turning down the meeting", "track": "CONTENT_GENERATION", "intent": "email_draft", "edge_case": false}
 {"id": 965, "utterance": "Is there any way to clear my screen?", "track": "SYSTEM_COMMAND", "intent": "close_all_windows", "edge_case": false}
 {"id": 966, "utterance": "I need Spotify open", "track": "SYSTEM_COMMAND", "intent": "open_app", "edge_case": false}
@@ -1016,8 +1016,8 @@
 {"id": 1015, "utterance": "Show me how to tidy up my computer.", "track": "SYSTEM_COMMAND", "intent": "clean_storage", "edge_case": false}
 {"id": 1016, "utterance": "switch wifi on", "track": "SYSTEM_COMMAND", "intent": "wifi_control", "edge_case": false}
 {"id": 1017, "utterance": "Hey there, what's up?", "track": "SYSTEM_COMMAND", "intent": "greeting", "edge_case": false}
-{"id": 1018, "utterance": "Set a reminder for tomorrow to double-check my online banking.", "track": "WORKFLOW_GENERATION", "intent": "orchestrate", "edge_case": false}
-{"id": 1019, "utterance": "bring my notes on screen", "track": "SYSTEM_COMMAND", "intent": "file_open", "edge_case": false}
+{"id": 1018, "utterance": "Set a reminder for tomorrow to double-check my online banking.", "track": "WORKFLOW_GENERATION", "intent": "reminder", "edge_case": false}
+{"id": 1019, "utterance": "bring my notes on screen", "track": "SYSTEM_COMMAND", "intent": "list_notes", "edge_case": false}
 {"id": 1020, "utterance": "can you add commit and push all of this", "track": "WORKFLOW_GENERATION", "intent": "git_workflow", "edge_case": false}
 {"id": 1021, "utterance": "add requests and flask here", "track": "WORKFLOW_GENERATION", "intent": "package_install", "edge_case": false}
 {"id": 1022, "utterance": "would you jump to the next tune", "track": "SYSTEM_COMMAND", "intent": "media_playback", "edge_case": false}
@@ -1029,7 +1029,7 @@
 {"id": 1028, "utterance": "Initiate a countdown timer for 30 seconds, if you don't mind.", "track": "SYSTEM_COMMAND", "intent": "timer", "edge_case": false}
 {"id": 1029, "utterance": "osaima pop out the sd card", "track": "SYSTEM_COMMAND", "intent": "mount_control", "edge_case": false}
 {"id": 1030, "utterance": "osaima commit my work the way I usually word it", "track": "WORKFLOW_GENERATION", "intent": "git_workflow", "edge_case": false}
-{"id": 1031, "utterance": "Show me the 'Weekly Schedule'.", "track": "SYSTEM_COMMAND", "intent": "view_note", "edge_case": false}
+{"id": 1031, "utterance": "Show me the 'Weekly Schedule'.", "track": "SYSTEM_COMMAND", "intent": "calendar", "edge_case": false}
 {"id": 1032, "utterance": "restructure this code", "track": "CONTENT_GENERATION", "intent": "code_refactor", "edge_case": false}
 {"id": 1033, "utterance": "restructure this code", "track": "CONTENT_GENERATION", "intent": "code_refactor", "edge_case": false}
 {"id": 1034, "utterance": "Can you walk me through setting up SSH keys?", "track": "WORKFLOW_GENERATION", "intent": "execute_command", "edge_case": false}
@@ -1048,7 +1048,7 @@
 {"id": 1047, "utterance": "Hey, I'm new to this. How do I use you?", "track": "SYSTEM_COMMAND", "intent": "help", "edge_case": false}
 {"id": 1048, "utterance": "take it down", "track": "SYSTEM_COMMAND", "intent": "service_control", "edge_case": true}
 {"id": 1049, "utterance": "can you bounce docker", "track": "SYSTEM_COMMAND", "intent": "service_control", "edge_case": false}
-{"id": 1050, "utterance": "osaima bring my notes on screen", "track": "SYSTEM_COMMAND", "intent": "file_open", "edge_case": false}
+{"id": 1050, "utterance": "osaima bring my notes on screen", "track": "SYSTEM_COMMAND", "intent": "focus_app", "edge_case": false}
 {"id": 1051, "utterance": "fire up Firefox", "track": "SYSTEM_COMMAND", "intent": "open_app", "edge_case": false}
 {"id": 1052, "utterance": "Hello, can you turn on the lights?", "track": "SYSTEM_COMMAND", "intent": "greeting", "edge_case": false}
 {"id": 1053, "utterance": "hey hit me with the key points of this readme", "track": "CONTENT_GENERATION", "intent": "summarize_text", "edge_case": false}
@@ -1164,7 +1164,7 @@
 {"id": 1163, "utterance": "ping them", "track": "CONTENT_GENERATION", "intent": "email_draft", "edge_case": true}
 {"id": 1164, "utterance": "I'd like to create a note-taking page.", "track": "SYSTEM_COMMAND", "intent": "scratchpad", "edge_case": false}
 {"id": 1165, "utterance": "I'm looking for notes labeled 'client onboarding'.", "track": "SYSTEM_COMMAND", "intent": "search_notes", "edge_case": false}
-{"id": 1166, "utterance": "I want to run a disk cleanup with advanced options.", "track": "WORKFLOW_GENERATION", "intent": "execute_command", "edge_case": false}
+{"id": 1166, "utterance": "I want to run a disk cleanup with advanced options.", "track": "WORKFLOW_GENERATION", "intent": "clean_storage", "edge_case": false}
 {"id": 1167, "utterance": "dismiss VS Code", "track": "SYSTEM_COMMAND", "intent": "close_window", "edge_case": false}
 {"id": 1168, "utterance": "wrap it up", "track": "WORKFLOW_GENERATION", "intent": "git_workflow", "edge_case": true}
 {"id": 1169, "utterance": "can you nuke that task", "track": "SYSTEM_COMMAND", "intent": "process_kill", "edge_case": false}
@@ -1260,7 +1260,7 @@
 {"id": 1259, "utterance": "hook me up", "track": "SYSTEM_COMMAND", "intent": "wifi_control", "edge_case": true}
 {"id": 1260, "utterance": "drop it", "track": "SYSTEM_COMMAND", "intent": "process_kill", "edge_case": true}
 {"id": 1261, "utterance": "Is my calendar showing up?", "track": "SYSTEM_COMMAND", "intent": "calendar", "edge_case": false}
-{"id": 1262, "utterance": "I want to set a 'Yoga Class' reminder for tomorrow morning.", "track": "SYSTEM_COMMAND", "intent": "schedule_event", "edge_case": false}
+{"id": 1262, "utterance": "I want to set a 'Yoga Class' reminder for tomorrow morning.", "track": "SYSTEM_COMMAND", "intent": "reminder", "edge_case": false}
 {"id": 1263, "utterance": "What's the date for next Friday?", "track": "SYSTEM_COMMAND", "intent": "calendar", "edge_case": false}
 {"id": 1264, "utterance": "spin up a JavaScript project the way I like it", "track": "WORKFLOW_GENERATION", "intent": "project_scaffold", "edge_case": false}
 {"id": 1265, "utterance": "would you give me a Rust function that reverses a string", "track": "CONTENT_GENERATION", "intent": "code_generate", "edge_case": false}
@@ -1320,7 +1320,7 @@
 {"id": 1319, "utterance": "take it down", "track": "SYSTEM_COMMAND", "intent": "service_control", "edge_case": true}
 {"id": 1320, "utterance": "I need your help to freeze heavy processes for better performance.", "track": "SYSTEM_COMMAND", "intent": "optimize_cpu", "edge_case": false}
 {"id": 1321, "utterance": "I need a clean desktop, help me out.", "track": "SYSTEM_COMMAND", "intent": "minimize_all", "edge_case": false}
-{"id": 1322, "utterance": "can you bring my notes on screen", "track": "SYSTEM_COMMAND", "intent": "file_open", "edge_case": false}
+{"id": 1322, "utterance": "can you bring my notes on screen", "track": "SYSTEM_COMMAND", "intent": "list_notes", "edge_case": false}
 {"id": 1323, "utterance": "Could you look for 'tax deadline' in my notes?", "track": "SYSTEM_COMMAND", "intent": "search_notes", "edge_case": false}
 {"id": 1324, "utterance": "Could you help me wake up these frozen apps?", "track": "SYSTEM_COMMAND", "intent": "wake_apps", "edge_case": false}
 {"id": 1325, "utterance": "can you stop the track", "track": "SYSTEM_COMMAND", "intent": "media_playback", "edge_case": false}
@@ -1394,7 +1394,7 @@
 {"id": 1393, "utterance": "ping them", "track": "CONTENT_GENERATION", "intent": "email_draft", "edge_case": true}
 {"id": 1394, "utterance": "Give me the rundown on how to get things done with you.", "track": "SYSTEM_COMMAND", "intent": "help", "edge_case": false}
 {"id": 1395, "utterance": "What is 12 divided by 4?", "track": "SYSTEM_COMMAND", "intent": "calculator", "edge_case": false}
-{"id": 1396, "utterance": "Remind me to 'Doctor Appointment' tomorrow at 10 AM.", "track": "SYSTEM_COMMAND", "intent": "schedule_event", "edge_case": false}
+{"id": 1396, "utterance": "Remind me to 'Doctor Appointment' tomorrow at 10 AM.", "track": "SYSTEM_COMMAND", "intent": "reminder", "edge_case": false}
 {"id": 1397, "utterance": "Can you sweep through my hard drive?", "track": "SYSTEM_COMMAND", "intent": "clean_storage", "edge_case": false}
 {"id": 1398, "utterance": "put the machine on lock", "track": "SYSTEM_COMMAND", "intent": "lock_screen", "edge_case": false}
 {"id": 1399, "utterance": "would you take me to workspace five", "track": "SYSTEM_COMMAND", "intent": "workspace", "edge_case": false}
@@ -1414,7 +1414,7 @@
 {"id": 1413, "utterance": "I want to review the 'Household Expenses' note.", "track": "SYSTEM_COMMAND", "intent": "view_note", "edge_case": false}
 {"id": 1414, "utterance": "Change my window gap to the standard setting.", "track": "SYSTEM_COMMAND", "intent": "set_gaps", "edge_case": false}
 {"id": 1415, "utterance": "osaima pair my earbuds", "track": "SYSTEM_COMMAND", "intent": "bluetooth_control", "edge_case": false}
-{"id": 1416, "utterance": "Let's go full screen on that game!", "track": "SYSTEM_COMMAND", "intent": "minimize_all", "edge_case": false}
+{"id": 1416, "utterance": "Let's go full screen on that game!", "track": "SYSTEM_COMMAND", "intent": "layout", "edge_case": false}
 {"id": 1417, "utterance": "Search my files for the term 'project deadline'.", "track": "SYSTEM_COMMAND", "intent": "search_notes", "edge_case": false}
 {"id": 1418, "utterance": "can you write my manager a status update", "track": "CONTENT_GENERATION", "intent": "email_draft", "edge_case": false}
 {"id": 1419, "utterance": "hey put this on the right half", "track": "SYSTEM_COMMAND", "intent": "layout", "edge_case": false}

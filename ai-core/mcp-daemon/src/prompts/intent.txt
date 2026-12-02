@@ -12,7 +12,7 @@ Available intents:
 - vitals: User wants to see CPU/RAM usage or system vitals.
 - scratchpad: User wants a quick notepad or to take notes.
 - open_app: User wants to open an application. Apps: terminal, browser, files, editor, office, player, archives, monitor, taskmanager, settings, history (everything the AI has done), security (security center: protections, audit chain), about, assistant, calendar, notes. Extract the app name.
-- layout: User wants to change window layout. Layouts: tile, monocle, grid, spiral, float.
+- layout: User wants to change how windows are arranged. Layouts: tile (side by side), split_v (one above the other), tabbed (tabs), stacked (stacked titles), float (make the focused window float, or back to tiling).
 - workspace: User wants to switch workspace. Extract workspace number.
 - system_status: User asks about system health, CPU, memory, uptime, etc.
 - close_window: User wants to close a SPECIFIC window or the current window. If they name a specific app (e.g. "close terminal", "close browser"), extract the app name in params.app. Apps: terminal, browser, files, editor, office (LibreOffice), player (video/music), archives, monitor, taskmanager, config, about, assistant, calendar, notes.

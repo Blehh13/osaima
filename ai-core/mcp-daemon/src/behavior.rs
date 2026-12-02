@@ -327,6 +327,29 @@ impl Behavior {
         self.with(|c| c.execute("DELETE FROM style_rules", [])).unwrap_or(0)
     }
 
+    /// What has been learned, as counts (for the Privacy page).
+    pub fn learned_counts(&self) -> Value {
+        let n = |sql: &str| self.with(|c| c.query_row(sql, [], |r| r.get::<_, i64>(0))).unwrap_or(0);
+        json!({ "preferences": n("SELECT COUNT(*) FROM style_rules"), "requests": n("SELECT COUNT(*) FROM interactions"),
+                "apps": n("SELECT COUNT(*) FROM app_frequency"), "patterns": n("SELECT COUNT(*) FROM workflows WHERE name IS NULL"),
+                "routines": n("SELECT COUNT(*) FROM workflows WHERE name IS NOT NULL") })
+    }
+
+    /// Forget everything learned about the user: preferences, request history,
+    /// app habits and detected patterns, and the trained predictor. Routines the
+    /// user saved by name are theirs and stay.
+    pub fn forget_learned(&self) -> Value {
+        let before = self.learned_counts();
+        self.with(|c| {
+            c.execute("DELETE FROM style_rules", [])?;
+            c.execute("DELETE FROM interactions", [])?;
+            c.execute("DELETE FROM app_frequency", [])?;
+            c.execute("DELETE FROM workflows WHERE name IS NULL", [])
+        });
+        *self.predictor.lock().unwrap() = None;
+        before
+    }
+
     /// Most recent stated preferences, newest first.
     pub fn preferences(&self, n: usize) -> Vec<String> {
         self.with(|c| {
@@ -429,6 +452,12 @@ mod tests {
         b.remember("I prefer short emails");
         assert_eq!(b.preferences(5), vec!["I prefer short emails".to_string()]);
         assert_eq!(b.forget_preferences(), 1);
+        b.remember("short emails");
+        b.log_request("open the browser", &json!({ "intent": "launch_app", "params": { "app": "firefox" }, "source": "fast" }));
+        assert!(b.learned_counts()["preferences"] == 1 && b.learned_counts()["requests"].as_i64().unwrap() >= 1);
+        b.forget_learned();
+        let c = b.learned_counts();
+        assert!(c["preferences"] == 0 && c["requests"] == 0 && c["apps"] == 0);
         assert!(now_iso().len() == 20 && now_iso().ends_with('Z'));
         let _ = std::fs::remove_file(&path);
     }

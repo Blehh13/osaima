@@ -14,7 +14,8 @@ use std::process::Command;
 /// app_id/title fragments that identify its windows.
 const APPS: &[(&str, &str, &[&str])] = &[
     ("terminal", "foot", &["foot"]),
-    ("browser", "firefox", &["firefox"]),
+    // Gentoo's binary package installs the command as firefox-bin
+    ("browser", "firefox-bin", &["firefox"]),
     ("files", "thunar", &["thunar"]),
     ("editor", "mousepad", &["mousepad"]),
     ("office", "libreoffice-bin", &["libreoffice", "soffice"]),
@@ -35,6 +36,7 @@ const APPS: &[(&str, &str, &[&str])] = &[
     ("history", "osaima-app history", &["osaima-history"]),
     ("security", "osaima-app security", &["osaima-security"]),
     ("onboarding", "osaima-app onboarding", &["osaima-onboarding"]),
+    ("compose", "osaima-app compose", &["osaima-compose"]),
 ];
 
 /// sway's IPC socket. The daemon runs as a user service, so SWAYSOCK is often
@@ -130,6 +132,26 @@ fn is_osaima_assistant(w: &Value) -> bool {
 
 /// Percent-encodes everything except ASCII letters and digits, so the result
 /// can sit inside a shell word without any quoting concerns.
+/// A web address the user named: "youtube", "github.com", "https://...". Only
+/// http(s), and nothing that could break out of the quoted sway command.
+pub fn web_url(raw: &str) -> Result<String, String> {
+    let r = raw.trim().trim_end_matches(['.', ',', '!']);
+    let known = [("youtube", "https://www.youtube.com/"), ("gmail", "https://mail.google.com/"), ("google", "https://www.google.com/"),
+                 ("github", "https://github.com/"), ("wikipedia", "https://www.wikipedia.org/"), ("chatgpt", "https://chatgpt.com/")];
+    if let Some((_, u)) = known.iter().find(|(n, _)| r.eq_ignore_ascii_case(n)) {
+        return Ok(u.to_string());
+    }
+    let url = if r.starts_with("http://") || r.starts_with("https://") { r.to_string() } else { format!("https://{}", r) };
+    let host = url.split("://").nth(1).unwrap_or("").split('/').next().unwrap_or("");
+    let local = host == "localhost" || host.starts_with("localhost:") || host.starts_with("127.0.0.1");
+    let ok_host = (host.contains('.') || local) && host.chars().all(|c| c.is_ascii_alphanumeric() || c == '.' || c == '-' || c == ':');
+    let ok_chars = url.chars().all(|c| c.is_ascii_graphic() && !matches!(c, '\'' | '"' | '`' | '\\' | ';' | '|' | '$' | '<' | '>'));
+    if !ok_host || !ok_chars {
+        return Err(format!("'{}' doesn't look like a web address", raw.trim()));
+    }
+    Ok(url)
+}
+
 fn url_encode(s: &str) -> String {
     s.bytes().map(|b| if b.is_ascii_alphanumeric() { (b as char).to_string() } else { format!("%{:02X}", b) }).collect()
 }
@@ -203,6 +225,9 @@ pub fn perform(action: &str, op: &str, params: &Value) -> Result<Value, String> 
             Ok(json!({ "closed": targets.len() }))
         }
         ("window", "fullscreen") => { command("fullscreen toggle")?; Ok(json!({ "fullscreen": "toggled" })) }
+        // sway has no minimise: the scratchpad (hidden windows, restored from the top bar) plays that role
+        ("window", "minimize") => { command("move scratchpad")?; Ok(json!({ "minimized": 1 })) }
+        ("window", "minimize_all") => { command("[workspace=__focused__] move scratchpad")?; Ok(json!({ "minimized": "all" })) }
         ("window", "float") => { command("floating toggle")?; Ok(json!({ "floating": "toggled" })) }
         ("app", "launch") => {
             // an already-open window is brought forward instead of starting a second copy
@@ -225,15 +250,26 @@ pub fn perform(action: &str, op: &str, params: &Value) -> Result<Value, String> 
             if q.is_empty() {
                 return Err("nothing to search for".into());
             }
-            command(&format!("exec firefox --new-tab https://duckduckgo.com/?q={}", url_encode(q)))?;
+            command(&format!("exec firefox-bin --new-tab https://duckduckgo.com/?q={}", url_encode(q)))?;
             Ok(json!({ "searching": q }))
+        }
+        ("browser", "open") => {
+            let url = web_url(params["url"].as_str().unwrap_or(""))?;
+            command(&format!("exec firefox-bin --new-tab '{}'", url))?;
+            Ok(json!({ "opened": url }))
+        }
+        ("browser", "youtube") => {
+            let q = params["query"].as_str().unwrap_or("").trim();
+            let url = if q.is_empty() { "https://www.youtube.com/".to_string() } else { format!("https://www.youtube.com/results?search_query={}", url_encode(q)) };
+            command(&format!("exec firefox-bin --new-tab '{}'", url))?;
+            Ok(json!({ "opened": url, "youtube": q }))
         }
         ("layout", layout) => {
             let cmd = match layout {
-                "tile" | "split" => "layout splith",
-                "split_v" | "grid" => "layout splitv",
-                "monocle" | "tabbed" => "layout tabbed",
-                "stacked" | "spiral" => "layout stacking",
+                "tile" | "tiled" | "tiling" | "split" | "standard" | "horizontal" => "layout splith",
+                "split_v" | "grid" | "vertical" => "layout splitv",
+                "monocle" | "tabbed" | "tab" | "tabs" => "layout tabbed",
+                "stacked" | "stack" | "stacking" | "spiral" => "layout stacking",
                 "float" => "floating toggle",
                 other => return Err(format!("unknown layout '{}'", other)),
             };
@@ -287,6 +323,13 @@ mod tests {
     #[test]
     fn unknown_actions_are_errors() {
         assert!(perform("window", "explode", &json!({})).is_err());
+        assert_eq!(web_url("youtube").unwrap(), "https://www.youtube.com/");
+        assert_eq!(web_url("github.com").unwrap(), "https://github.com");
+        assert!(web_url("https://example.com/a?b=1").is_ok());
+        assert!(web_url("file:///etc/passwd").is_err());
+        assert!(web_url("x.com'; rm -rf ~").is_err());
+        assert!(web_url("notaurl").is_err());
+        assert!(web_url("http://localhost:3000/").is_ok());
         assert!(perform("layout", "rm -rf", &json!({})).is_err());
     }
 }

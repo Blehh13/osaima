@@ -230,6 +230,39 @@ pub fn from_words(query: &str, rule: &mut Value) {
         && rule["end_actions"].as_array().map_or(true, |a| a.is_empty()) {
         rule["trigger"]["hold"] = json!(true);
     }
+    // times the user stated beat the model's reading of them (the small model
+    // once turned "9pm" into 22:00): a window takes the first two, a daily rule one
+    let times = stated_times(&q);
+    match t.as_str() {
+        "window" if times.len() >= 2 => {
+            rule["trigger"]["from"] = json!(times[0]);
+            rule["trigger"]["to"] = json!(times[1]);
+        }
+        "daily" if times.len() == 1 => { rule["trigger"]["time"] = json!(times[0]); }
+        _ => {}
+    }
+}
+
+/// "9pm", "6:30 am", "21:00", "noon", "midnight" in order, as "HH:MM".
+fn stated_times(q: &str) -> Vec<String> {
+    let re = regex::Regex::new(r"\b(noon|midnight|(\d{1,2})(?::(\d{2}))?\s*(am|pm|a\.m\.|p\.m\.)|([01]?\d|2[0-3]):([0-5]\d))\b").unwrap();
+    re.captures_iter(q).filter_map(|c| {
+        let whole = c.get(1)?.as_str();
+        if whole == "noon" { return Some("12:00".into()); }
+        if whole == "midnight" { return Some("00:00".into()); }
+        if let Some(h) = c.get(2) {
+            let mut h: u32 = h.as_str().parse().ok()?;
+            let m: u32 = c.get(3).map_or(Some(0), |m| m.as_str().parse().ok())?;
+            if !(1..=12).contains(&h) || m > 59 { return None; }
+            let pm = c.get(4)?.as_str().starts_with('p');
+            if pm && h != 12 { h += 12; }
+            if !pm && h == 12 { h = 0; }
+            return Some(format!("{:02}:{:02}", h, m));
+        }
+        let h: u32 = c.get(5)?.as_str().parse().ok()?;
+        let m: u32 = c.get(6)?.as_str().parse().ok()?;
+        Some(format!("{:02}:{:02}", h, m))
+    }).collect()
 }
 
 fn app_words(app: &str) -> String {
@@ -621,6 +654,20 @@ mod tests {
         assert_eq!(days(&json!([])).len(), 7);
         assert_eq!(hm("21:30"), Some(1290));
         assert_eq!(hm("25:00"), None);
+    }
+
+    #[test]
+    fn stated_times_override_the_model() {
+        assert_eq!(stated_times("brightness 40% on weekdays from 9pm to 6am"), vec!["21:00", "06:00"]);
+        assert_eq!(stated_times("every day at 6:30 a.m. and noon"), vec!["06:30", "12:00"]);
+        assert_eq!(stated_times("from 21:00 to 07:15"), vec!["21:00", "07:15"]);
+        assert!(stated_times("set volume to 40%").is_empty());
+        let mut r = json!({ "trigger": { "type": "window", "from": "22:00", "to": "06:00" } });
+        from_words("keep my brightness at 40% on weekdays from 9pm to 6am", &mut r);
+        assert_eq!((r["trigger"]["from"].as_str(), r["trigger"]["to"].as_str()), (Some("21:00"), Some("06:00")));
+        let mut d = json!({ "trigger": { "type": "daily", "time": "08:00" } });
+        from_words("every weekday at 7:30 am lower the volume", &mut d);
+        assert_eq!(d["trigger"]["time"], "07:30");
     }
 
     #[test]
