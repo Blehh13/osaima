@@ -1,0 +1,11 @@
+#!/bin/sh
+# Waybar module: Bluetooth state; prints nothing when there is no adapter.
+command -v bluetoothctl >/dev/null 2>&1 || { echo '{"text":""}'; exit 0; }
+show=$(timeout 2 bluetoothctl show 2>/dev/null)
+[ -n "$show" ] || { echo '{"text":""}'; exit 0; }
+case "$show" in
+	*"Powered: yes"*)
+		n=$(timeout 2 bluetoothctl devices Connected 2>/dev/null | grep -c '^Device')
+		if [ "$n" -gt 0 ]; then echo "{\"text\":\"Bluetooth $n\",\"class\":\"on\"}"; else echo '{"text":"Bluetooth","class":"on"}'; fi ;;
+	*) echo '{"text":"Bluetooth off","class":"off"}' ;;
+esac

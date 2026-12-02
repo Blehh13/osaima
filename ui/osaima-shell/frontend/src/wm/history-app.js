@@ -60,7 +60,7 @@ function describeOs(d) {
 function sentence(e) {
   const d = e.data || {};
   switch (e.event) {
-    case 'execute': return ['ok', `Ran ${d.command}`];
+    case 'execute': return (d.exit_code ?? 0) === 0 ? ['ok', `Ran ${d.command}`] : ['bad', `Ran ${d.command}: failed (exit ${d.exit_code})`];
     case 'execute_failed': return ['bad', `Couldn't run ${d.command}${d.error ? ': ' + d.error : ''}`];
     case 'refused': return ['held', `Held back ${d.command} until you approve it`];
     case 'assess': return ['info', `Checked how risky ${d.command} is`];

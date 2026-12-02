@@ -32,7 +32,28 @@ export function makeLauncher(services) {
       const list = el('ul', 'ln-list');
       const hint = el('p', 'ln-hint');
       for (const [k, t] of [['Enter', 'ask'], ['↑↓', 'pick'], ['Esc', 'close']]) hint.append(el('kbd', null, k), el('span', null, t));
-      root.append(form, list, hint);
+      // the start menu: every app, one click (Super opens this)
+      const APPS = [
+        ['assistant', 'Assistant', 'sparkles'], ['terminal', 'Terminal', 'terminal'], ['files', 'Files', 'folder'],
+        ['browser', 'Browser', 'globe'], ['editor', 'Text editor', 'file'], ['office', 'Office', 'note'],
+        ['player', 'Video player', 'play'], ['archives', 'Archives', 'box'], ['notes', 'Notes', 'list'],
+        ['calendar', 'Calendar', 'calendar'], ['monitor', 'Monitor', 'activity'], ['taskmanager', 'Task manager', 'cpu'],
+        ['behavior', 'What I learned', 'bulb'], ['knowledge', 'Knowledge', 'book'], ['history', 'History', 'history'],
+        ['security', 'Security', 'shield'], ['control', 'Controls', 'zap'], ['settings', 'Settings', 'settings'],
+      ];
+      const grid = el('div', 'ln-apps');
+      for (const [id, label, icon] of APPS) {
+        const b = el('button', 'ln-app');
+        b.type = 'button';
+        b.append(iconEl(icon, 22), el('span', null, label));
+        b.addEventListener('click', async () => {
+          b.disabled = true;
+          try { await services.invoke('os_action', { action: 'app', op: 'launch', app: id }); } catch {}
+          close();
+        });
+        grid.append(b);
+      }
+      root.append(form, grid, list, hint);
 
       let items = [];
       let sel = -1;
@@ -64,6 +85,10 @@ export function makeLauncher(services) {
       })();
 
       const close = () => services.invoke('os_action', { action: 'window', op: 'close', app: 'launcher' }).catch(() => window.close());
+      // a start menu: clicking anywhere else closes it (once it has had focus, so it can't vanish on open)
+      let focused = false;
+      window.addEventListener('focus', () => { focused = true; });
+      window.addEventListener('blur', () => { if (focused) setTimeout(() => { if (!document.hasFocus()) close(); }, 200); });
       async function send(text) {
         const q = String(text || '').trim();
         if (!q) return;

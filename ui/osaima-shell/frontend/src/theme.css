@@ -954,3 +954,26 @@ code.as-task-detail { font-family: var(--font-mono); font-size: var(--fs-caption
 .files-item { display: flex; align-items: center; gap: var(--sp-2); }
 .files-item .ui-icon { color: var(--mist); }
 .files-dir .ui-icon { color: var(--accent); }
+
+/* Reduce motion (the user's setting, or set for VMs without 3D, where every
+   frame is drawn in software): no looping animations, near-instant transitions. */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Software rendering (set by app-main.js): no animation, transitions or blur. */
+.low-power *, .low-power *::before, .low-power *::after {
+  animation: none !important;
+  transition: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+.as-output.is-expanded { max-height: none; }
+.as-out-tools { display: flex; gap: var(--sp-2); margin-top: var(--sp-2); }
+.as-btn-small { padding: 4px 12px; font-size: var(--fs-caption); }

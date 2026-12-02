@@ -154,16 +154,16 @@ export function makeSettings(services) {
           <fieldset class="mode-pick">
             <legend class="st-sr">How should OSAIMA think?</legend>
             <label class="mode-option">
-              <input type="radio" name="st-mode" value="local" />
-              <span class="mode-icon">${icon('lock', 20)}</span>
-              <span class="mode-name">Private · free, the default</span>
-              <span class="mode-desc">Stays on this computer · no account · slower</span>
-            </label>
-            <label class="mode-option">
               <input type="radio" name="st-mode" value="cloud" />
               <span class="mode-icon">${icon('zap', 20)}</span>
-              <span class="mode-name">Fast · optional</span>
-              <span class="mode-desc">Gemini with your own key · your text goes to Google</span>
+              <span class="mode-name">Fast</span>
+              <span class="mode-desc">Gemini · your text goes to Google</span>
+            </label>
+            <label class="mode-option">
+              <input type="radio" name="st-mode" value="local" />
+              <span class="mode-icon">${icon('lock', 20)}</span>
+              <span class="mode-name">Private</span>
+              <span class="mode-desc">Stays on this computer · slower</span>
             </label>
           </fieldset>
           <div class="cloud-key st-key" hidden>
@@ -190,7 +190,7 @@ export function makeSettings(services) {
         const msg = box.querySelector('.st-msg');
         const save = box.querySelector('.st-save');
         let status = null;
-        const chosen = () => (modes.find((m) => m.checked) || {}).value || 'local';
+        const chosen = () => (modes.find((m) => m.checked) || {}).value || 'cloud';
 
         const render = () => {
           const cloud = (status?.cloud_fallbacks || []).length > 0;
@@ -215,7 +215,7 @@ export function makeSettings(services) {
         };
         const refresh = async (setMode) => {
           try { status = await services.invoke('ai_status'); } catch { status = null; }
-          if (setMode) modes.forEach((m) => { m.checked = m.value === (status?.mode || 'local'); });
+          if (setMode) modes.forEach((m) => { m.checked = m.value === (status?.mode || 'cloud'); });
           render();
         };
         modes.forEach((m) => m.addEventListener('change', render));
@@ -744,6 +744,483 @@ export function makeSettings(services) {
         box.append(now, r.row);
       }
 
+      // ── shared bits for the system pages ──
+      const fmtBytes = (n) => {
+        if (n == null || !Number.isFinite(n)) return '–';
+        const u = ['B', 'KB', 'MB', 'GB', 'TB'];
+        let i = 0;
+        while (n >= 1024 && i < u.length - 1) { n /= 1024; i++; }
+        return (i === 0 || n >= 100 ? Math.round(n) : n.toFixed(1)) + ' ' + u[i];
+      };
+      const fmtUptime = (s) => {
+        if (s == null) return '–';
+        const d = Math.floor(s / 86400), h = Math.floor((s % 86400) / 3600), m = Math.floor((s % 3600) / 60);
+        return d ? `${d} d ${h} h` : h ? `${h} h ${m} min` : `${m} min`;
+      };
+      const isNeedsApproval = (e) => /needs approval/i.test(errText(e));
+      const openApp = (app) => services.invoke('os_action', { action: 'app', op: 'launch', app, approved: false });
+      /** A usage bar: fill is a share 0-100, tone warns when nearly full. */
+      const usageBar = (share, label, low = false) => {
+        const b = el('div', 'st-bar');
+        b.setAttribute('role', 'img');
+        b.setAttribute('aria-label', label);
+        const f = el('div', 'st-bar-fill');
+        f.style.width = Math.max(0, Math.min(100, share)) + '%';
+        if (low) { if (share <= 15) f.classList.add('bad'); else if (share <= 30) f.classList.add('warn'); }
+        else if (share >= 90) f.classList.add('bad'); else if (share >= 75) f.classList.add('warn');
+        b.append(f);
+        return b;
+      };
+      /**
+       * Runs an os_action that may need the user's approval. Tries it unapproved
+       * (the daemon decides); if it says "needs approval", shows an inline confirm
+       * in `holder` and runs it again approved when the user agrees. A second
+       * click while one is in flight does nothing.
+       */
+      const withApproval = (btn, holder, msg, question, confirmLabel, call, after) => {
+        let busy = false;
+        const run = async (approved) => {
+          if (busy) return;
+          busy = true;
+          btn.disabled = true;
+          say(msg, 'busy', 'Working…');
+          try {
+            const r = await call(approved);
+            say(msg, 'ok', 'Done');
+            holder.hidden = true;
+            if (after) await after(r);
+          } catch (e) {
+            if (!approved && isNeedsApproval(e)) {
+              say(msg);
+              showConfirm(holder, question, confirmLabel, () => run(true), btn);
+            } else {
+              holder.hidden = true;
+              say(msg, 'err', errText(e));
+            }
+          }
+          busy = false;
+          btn.disabled = false;
+        };
+        btn.addEventListener('click', () => run(false));
+      };
+      const showConfirm = (holder, question, confirmLabel, onYes, returnFocus) => {
+        const yes = el('button', 'st-btn danger', confirmLabel);
+        const no = el('button', 'st-btn', 'Cancel');
+        yes.type = no.type = 'button';
+        holder.replaceChildren(iconEl('alert', 16), el('span', 'st-confirm-text', question), no, yes);
+        holder.hidden = false;
+        no.addEventListener('click', () => { holder.hidden = true; if (returnFocus) returnFocus.focus(); });
+        yes.addEventListener('click', () => { yes.disabled = no.disabled = true; onYes(); });
+        yes.focus();
+      };
+      const factRow = (label, value) => {
+        const r = el('div', 'st-fact');
+        r.append(el('span', 'st-fact-k', label));
+        const v = el('span', 'st-fact-v');
+        if (value instanceof Node) v.append(value); else v.textContent = value;
+        r.append(v);
+        return r;
+      };
+
+      function aboutPage(box) {
+        box.append(heading('About this computer'));
+        const body = el('div', 'st-card-block');
+        body.append(skeleton(5));
+        box.append(body);
+        (async () => {
+          let a;
+          try { a = await os('settings', 'about'); } catch (e) { body.replaceChildren(emptyState('alert-circle', "Can't read this computer's details: " + errText(e))); return; }
+          if (!box.isConnected) return;
+          const gpuText = (a.gpus || []).length
+            ? a.gpus.map((g) => (g.name || 'Graphics') + (g.vram_mb ? ` (${fmtBytes(g.vram_mb * 1048576)})` : '')).join('; ')
+            : 'No graphics card detected';
+          const d = a.disk || {};
+          const lines = [
+            ['Operating system', [a.os_name, a.os_version && !String(a.os_name).includes(a.os_version) ? a.os_version : null].filter(Boolean).join(' · ')],
+            ['Computer name', a.hostname || '–'],
+            ['Kernel', a.kernel || '–'],
+            ['Processor', a.cpu_model ? `${a.cpu_model} · ${a.cpu_cores} core${a.cpu_cores === 1 ? '' : 's'}` : `${a.cpu_cores} core${a.cpu_cores === 1 ? '' : 's'}`],
+            ['Memory', a.ram_total ? `${fmtBytes(a.ram_total)} (${fmtBytes(a.ram_available)} free now)` : '–'],
+            ['Graphics', gpuText],
+            ['Storage', d.error ? d.error : `${fmtBytes(d.total)} total · ${fmtBytes(d.free)} free`],
+            ['Uptime', fmtUptime(a.uptime_s)],
+            ['OSAIMA version', a.osaima_version || '–'],
+          ];
+          const list = el('div', 'st-facts');
+          for (const [k, v] of lines) list.append(factRow(k, v));
+          const copy = withIcon(el('button', 'st-btn'), 'copy', 'Copy details');
+          copy.type = 'button';
+          const msg = el('span', 'st-inline');
+          msg.setAttribute('role', 'status');
+          copy.addEventListener('click', async () => {
+            const text = lines.map(([k, v]) => `${k}: ${v}`).join('\n');
+            let ok = false;
+            try { await navigator.clipboard.writeText(text); ok = true; } catch {
+              const t = el('textarea');
+              t.value = text; t.style.position = 'fixed'; t.style.opacity = '0';
+              document.body.append(t); t.select();
+              try { ok = document.execCommand('copy'); } catch {}
+              t.remove();
+            }
+            say(msg, ok ? 'ok' : 'err', ok ? 'Copied' : "Couldn't copy");
+          });
+          const foot = el('div', 'st-save-row');
+          foot.append(msg, copy);
+          body.replaceChildren(list, foot);
+        })();
+      }
+
+      function storagePage(box) {
+        box.append(heading('Storage'));
+        const body = el('div', 'st-card-block');
+        body.append(skeleton(4));
+        box.append(body);
+        const render = async () => {
+          let s;
+          try { s = await os('settings', 'storage'); } catch (e) { body.replaceChildren(emptyState('alert-circle', "Can't read the storage: " + errText(e))); return; }
+          if (!box.isConnected) return;
+          const d = s.disk || {};
+          const top = el('div', 'st-disk');
+          if (d.error) {
+            top.append(chip(d.error, 'alert-circle', 'bad'));
+          } else {
+            const share = d.total ? (d.used / d.total) * 100 : 0;
+            const head = el('div', 'st-disk-head');
+            head.append(el('span', 'st-disk-big', `${fmtBytes(d.free)} free`), el('span', 'st-disk-sub', `${fmtBytes(d.used)} used of ${fmtBytes(d.total)}`));
+            top.append(head, usageBar(share, `${Math.round(share)}% of the disk is used`));
+          }
+          const out = [top];
+          const item = (name, hint, bytes, btn) => {
+            const r = row(name, hint, el('span', 'st-value st-size', fmtBytes(bytes)), ...(btn ? [btn] : []));
+            return r;
+          };
+          out.push(item('Downloads', 'Everything in your Downloads folder. Nothing here is deleted by Settings.', s.downloads).row);
+          const trashBtn = withIcon(el('button', 'st-btn'), 'trash', s.trash > 0 ? 'Empty Trash' : 'Trash is empty');
+          trashBtn.type = 'button';
+          trashBtn.disabled = !(s.trash > 0);
+          const rt = item('Trash', 'Files you deleted. Emptying it removes them for good.', s.trash, trashBtn);
+          const trashConfirm = el('div', 'st-confirm'); trashConfirm.hidden = true;
+          withApproval(trashBtn, trashConfirm, rt.msg, 'Empty the Trash? These files will be deleted for good.', 'Empty Trash',
+            (ok) => os('settings', 'empty_trash', {}, ok), async () => { await render(); });
+          out.push(rt.row, trashConfirm);
+          const cacheBtn = withIcon(el('button', 'st-btn'), 'trash', s.cache > 0 ? 'Clear app caches' : 'Nothing to clear');
+          cacheBtn.type = 'button';
+          cacheBtn.disabled = !(s.cache > 0);
+          const rc = item('App caches', 'Temporary files apps keep in ~/.cache so they start faster. They are rebuilt when needed, but apps may be slower the first time afterwards.', s.cache, cacheBtn);
+          const cacheConfirm = el('div', 'st-confirm'); cacheConfirm.hidden = true;
+          withApproval(cacheBtn, cacheConfirm, rc.msg, 'Clear all app caches in ~/.cache? Apps may start slower once.', 'Clear caches',
+            (ok) => os('settings', 'clear_cache', {}, ok), async () => { await render(); });
+          out.push(rc.row, cacheConfirm);
+          body.replaceChildren(...out);
+        };
+        render();
+      }
+
+      function appsPage(box) {
+        box.append(heading('Apps', 'Apps installed from Flathub for your account only. Each runs in its own sandbox and can be removed any time. Installing or removing asks you first.'));
+        box.append(el('h3', 'st-h', 'Installed'));
+        const listBox = el('div', 'st-applist');
+        listBox.append(skeleton(3));
+        box.append(listBox);
+        box.append(el('h3', 'st-h', 'Get more apps'));
+        const input = el('input', 'st-text st-grow');
+        input.type = 'search';
+        input.placeholder = 'Search Flathub, e.g. image editor';
+        input.setAttribute('aria-label', 'Search for apps');
+        input.spellcheck = false;
+        const go = withIcon(el('button', 'st-btn primary'), 'search', 'Search');
+        go.type = 'button';
+        const bar = el('div', 'st-searchbar');
+        bar.append(input, go);
+        const results = el('div', 'st-applist');
+        box.append(bar, results);
+        let installed = new Set();
+        const watching = new Set();
+        const appRow = (a, actions) => {
+          const r = el('div', 'st-app');
+          const t = el('div', 'st-app-text');
+          t.append(el('span', 'st-app-name', a.name || a.id), el('span', 'st-app-sub', a.summary || a.id));
+          const msg = el('span', 'st-inline');
+          msg.setAttribute('role', 'status');
+          const ctl = el('div', 'st-row-ctl');
+          ctl.append(...actions, msg);
+          r.append(iconEl('box', 18, 'st-app-icon'), t, ctl);
+          const wrap = el('div', 'st-app-wrap');
+          const confirm = el('div', 'st-confirm'); confirm.hidden = true;
+          wrap.append(r, confirm);
+          return { wrap, msg, confirm };
+        };
+        const loadInstalled = async () => {
+          let apps;
+          try { apps = (await os('apps', 'list')).apps || []; } catch (e) {
+            listBox.replaceChildren(emptyState('box', /isn't installed|No such file/i.test(errText(e)) ? 'App installs are not available on this system (Flatpak is missing).' : "Can't list your apps: " + errText(e)));
+            go.disabled = input.disabled = /isn't installed|No such file/i.test(errText(e));
+            return;
+          }
+          if (!box.isConnected) return;
+          installed = new Set(apps.map((a) => a.id));
+          if (!apps.length) { listBox.replaceChildren(emptyState('box', 'No apps installed from Flathub yet. Search below to add one.')); return; }
+          listBox.replaceChildren(...apps.map((a) => {
+            const open = withIcon(el('button', 'st-btn'), 'external', 'Open');
+            const rm = withIcon(el('button', 'st-btn'), 'trash', 'Remove');
+            open.type = rm.type = 'button';
+            const x = appRow({ ...a, summary: a.version ? `${a.id} · ${a.version}` : a.id }, [open, rm]);
+            open.addEventListener('click', async () => {
+              if (open.disabled) return;
+              open.disabled = true;
+              say(x.msg, 'busy', 'Opening…');
+              try { await os('apps', 'open', { app: a.id }); say(x.msg, 'ok', 'Opened'); } catch (e) { say(x.msg, 'err', errText(e)); }
+              open.disabled = false;
+            });
+            withApproval(rm, x.confirm, x.msg, `Remove ${a.name || a.id}? Its own data stays until you delete it.`, 'Remove',
+              (ok) => os('apps', 'remove', { app: a.id }, ok), loadInstalled);
+            return x.wrap;
+          }));
+        };
+        const search = async () => {
+          const q = input.value.trim();
+          if (!q || go.disabled) return;
+          go.disabled = true;
+          results.replaceChildren(skeleton(3), el('p', 'st-app-sub st-searching', 'Searching Flathub. The first search can take up to a minute.'));
+          let apps;
+          try { apps = (await os('apps', 'search', { value: q })).apps || []; } catch (e) {
+            results.replaceChildren(emptyState('wifi-off', /isn't installed/i.test(errText(e)) ? 'App installs are not available on this system (Flatpak is missing).' : "Can't reach Flathub: " + errText(e) + ' Check your internet connection.'));
+            go.disabled = false;
+            return;
+          }
+          go.disabled = false;
+          if (!box.isConnected) return;
+          apps = apps.filter((a, i) => apps.findIndex((x) => x.id === a.id) === i);
+          if (!apps.length) { results.replaceChildren(emptyState('search', `No apps found for "${q}".`)); return; }
+          results.replaceChildren(...apps.map((a) => {
+            const has = installed.has(a.id);
+            const btn = withIcon(el('button', 'st-btn' + (has ? '' : ' primary')), has ? 'check' : 'plus', has ? 'Installed' : 'Install');
+            btn.type = 'button';
+            btn.disabled = has;
+            const x = appRow(a, [btn]);
+            withApproval(btn, x.confirm, x.msg, `Install ${a.name || a.id} from Flathub? It can be large and downloads in the background.`, 'Install',
+              (ok) => os('apps', 'install', { app: a.id }, ok), async (r) => {
+                if (r && r.already) { btn.replaceChildren(iconEl('check', 16), el('span', null, 'Installed')); btn.disabled = true; await loadInstalled(); return; }
+                btn.replaceChildren(iconEl('loader', 16), el('span', null, 'Installing…'));
+                btn.disabled = true;
+                say(x.msg, 'ok', 'Downloading in the background');
+                // refresh the installed list when it shows up (a notification also arrives)
+                if (watching.has(a.id)) return;
+                watching.add(a.id);
+                let tries = 0;
+                const t = setInterval(async () => {
+                  if (!box.isConnected || ++tries > 60) { clearInterval(t); watching.delete(a.id); return; }
+                  try {
+                    const now = (await os('apps', 'list')).apps || [];
+                    if (now.some((n) => n.id === a.id)) {
+                      clearInterval(t); watching.delete(a.id);
+                      btn.replaceChildren(iconEl('check', 16), el('span', null, 'Installed'));
+                      say(x.msg);
+                      await loadInstalled();
+                    }
+                  } catch {}
+                }, 6000);
+              });
+            // the generic handler re-enables the button after the call; keep it off for installs in progress
+            return x.wrap;
+          }));
+        };
+        go.addEventListener('click', search);
+        input.addEventListener('keydown', (e) => { if (e.key === 'Enter') search(); });
+        loadInstalled();
+      }
+
+      function powerPage(box) {
+        box.append(heading('Power & battery'));
+        const card = el('div', 'st-net');
+        box.append(card);
+        const paint = async () => {
+          let p;
+          try { p = await os('settings', 'power'); } catch (e) { card.replaceChildren(chip("Can't read the battery: " + errText(e), 'alert-circle', 'bad')); return; }
+          if (!card.isConnected) return;
+          const b = p.battery || {};
+          const ic = el('div', 'st-net-icon');
+          ic.append(iconEl('plug', 22));
+          const text = el('div', 'st-net-text');
+          if (b.present) {
+            const state = /full/i.test(b.status || '') ? 'Fully charged' : b.discharging ? 'On battery' : 'Charging';
+            text.append(el('span', 'st-net-name', `${Math.round(b.percent)}% · ${state}`),
+              usageBar(Number(b.percent) || 0, `Battery ${Math.round(b.percent)}%`, true));
+            card.classList.toggle('bad', Number(b.percent) <= 15 && b.discharging);
+          } else {
+            text.append(el('span', 'st-net-name', 'No battery'), el('span', 'st-net-sub', 'This looks like a desktop or a virtual machine, so it runs on mains power.'));
+            card.classList.remove('bad');
+          }
+          card.replaceChildren(ic, text);
+        };
+        paint();
+        const timer = setInterval(() => { if (!card.isConnected) clearInterval(timer); else paint(); }, 20000);
+
+        const choices = [[0, 'Never'], [5, '5 minutes'], [10, '10 minutes'], [15, '15 minutes'], [30, '30 minutes'], [60, '1 hour'], [120, '2 hours']];
+        const cur = Number(state.suspend_minutes) || 0;
+        if (!choices.some(([m]) => m === cur)) choices.push([cur, `${cur} minutes`]);
+        choices.sort((a, b) => (a[0] || Infinity) - (b[0] || Infinity));
+        const sel = select(choices, cur);
+        const r = row('Suspend after idle', 'Puts the computer to sleep after this long without use. The screen locks first if Screen lock is set shorter. Never = it only sleeps when you ask.', sel);
+        let prev = sel.value;
+        sel.addEventListener('change', async () => {
+          const ok = await commit([sel], r.msg, () => setting('suspend_minutes', Number(sel.value)));
+          if (ok) prev = sel.value; else sel.value = prev;
+        });
+        box.append(r.row, el('h3', 'st-h', 'Power buttons'));
+
+        const confirmHolder = el('div', 'st-confirm st-typed');
+        confirmHolder.hidden = true;
+        const mk = (label, ic, op, verb) => {
+          const b = withIcon(el('button', 'st-btn'), ic, label);
+          b.type = 'button';
+          let busy = false;
+          b.addEventListener('click', async () => {
+            if (busy) return;
+            busy = true;
+            b.disabled = true;
+            say(pm.msg);
+            try {
+              // the daemon decides: unapproved, it refuses and tells us the phrase to type
+              await services.invoke('os_action', { action: 'power', op, approved: false });
+            } catch (e) {
+              const phrase = (errText(e).match(/typed phrase '([^']+)'/) || [])[1];
+              if (/needs approval/i.test(errText(e)) && phrase) {
+                const input = el('input', 'st-text');
+                input.type = 'text';
+                input.placeholder = phrase;
+                input.setAttribute('aria-label', `Type "${phrase}" to confirm`);
+                input.autocomplete = 'off';
+                input.spellcheck = false;
+                const yes = el('button', 'st-btn danger', label);
+                const no = el('button', 'st-btn', 'Cancel');
+                yes.type = no.type = 'button';
+                yes.disabled = true;
+                input.addEventListener('input', () => { yes.disabled = input.value.trim().toLowerCase() !== phrase.toLowerCase(); });
+                const finish = () => { confirmHolder.hidden = true; busy = false; b.disabled = false; b.focus(); };
+                no.addEventListener('click', finish);
+                input.addEventListener('keydown', (ev) => { if (ev.key === 'Escape') finish(); if (ev.key === 'Enter' && !yes.disabled) yes.click(); });
+                yes.addEventListener('click', async () => {
+                  yes.disabled = no.disabled = input.disabled = true;
+                  try {
+                    await services.invoke('os_action', { action: 'power', op, approved: true, typed: input.value.trim() });
+                    say(pm.msg, 'ok', verb);
+                  } catch (err) { say(pm.msg, 'err', errText(err)); }
+                  finish();
+                });
+                confirmHolder.replaceChildren(iconEl('alert', 16), el('span', 'st-confirm-text', `Type "${phrase}" to ${label.toLowerCase()}.`), input, no, yes);
+                confirmHolder.hidden = false;
+                input.focus();
+                return;
+              }
+              say(pm.msg, 'err', errText(e));
+            }
+            busy = false;
+            b.disabled = false;
+          });
+          return b;
+        };
+        const pm = row('This computer', 'Each one asks you to type a confirmation phrase first, so it can never happen by accident. Save your work before you restart or shut down.',
+          mk('Suspend', 'clock', 'suspend', 'Suspending…'), mk('Restart', 'refresh', 'reboot', 'Restarting…'), mk('Shut down', 'power', 'shutdown', 'Shutting down…'));
+        pm.row.classList.add('st-row-wrap');
+        box.append(pm.row, confirmHolder);
+      }
+
+      function privacyPage(box) {
+        box.append(heading('Privacy & data'));
+        const stored = el('div', 'st-card-block st-note');
+        stored.append(el('h3', 'st-note-title', 'Where your data lives'));
+        const ul = el('ul', 'st-notelist');
+        for (const t of [
+          'What you ask, your preferences and your habits are kept on this computer only, in ~/.local/share/osaima/behavior.db.',
+          'Your settings are in ~/.config/osaima/. Your Gemini key, if you added one, is stored there too and never leaves this computer except to Google.',
+          'Every action OSAIMA takes is written to a local, tamper-evident log you can read in History.',
+          'Nothing is uploaded to an OSAIMA server: there isn\'t one. The only thing that leaves is the text of a request when AI mode is Fast (it goes to Google Gemini); in Private mode nothing leaves.',
+        ]) ul.append(el('li', null, t));
+        stored.append(ul);
+        box.append(stored);
+
+        box.append(el('h3', 'st-h', 'What OSAIMA learned about you'));
+        const learned = el('div', 'st-chips');
+        learned.append(skeleton(1));
+        box.append(learned);
+        const forget = withIcon(el('button', 'st-btn danger'), 'trash', 'Forget what OSAIMA learned about me');
+        forget.type = 'button';
+        const r = row('Forget', 'Deletes your saved preferences, request history, app habits and detected patterns, and resets the suggestions. Routines you saved by name are kept. This cannot be undone.', forget);
+        const confirm = el('div', 'st-confirm'); confirm.hidden = true;
+        const countText = (c) => {
+          const parts = [[c.preferences, 'preference'], [c.requests, 'past request'], [c.apps, 'app habit'], [c.patterns, 'pattern']];
+          return parts.map(([n, w]) => chip(`${n} ${w}${n === 1 ? '' : 's'}`, null, n ? 'info' : 'muted'));
+        };
+        const load = async () => {
+          try {
+            const c = await services.invoke('privacy');
+            learned.replaceChildren(...countText(c));
+            forget.disabled = !(c.preferences || c.requests || c.apps || c.patterns);
+          } catch (e) { learned.replaceChildren(chip("Can't read what was learned: " + errText(e), 'alert-circle', 'bad')); forget.disabled = true; }
+        };
+        let busy = false;
+        forget.addEventListener('click', () => {
+          if (busy) return;
+          showConfirm(confirm, 'Forget everything OSAIMA learned about you? This cannot be undone.', 'Forget it all', async () => {
+            if (busy) return;
+            busy = true;
+            forget.disabled = true;
+            say(r.msg, 'busy', 'Forgetting…');
+            try { await services.invoke('forget_learned'); confirm.hidden = true; say(r.msg, 'ok', 'Forgotten'); } catch (e) { confirm.hidden = true; say(r.msg, 'err', errText(e)); }
+            busy = false;
+            await load();
+          }, forget);
+        });
+        box.append(r.row, confirm);
+        load();
+
+        box.append(el('h3', 'st-h', 'See for yourself'));
+        const links = el('div', 'st-links');
+        for (const [app, label, ic] of [['history', 'History', 'history'], ['security', 'Security Center', 'shield']]) {
+          const b = withIcon(el('button', 'st-btn'), ic, label);
+          b.type = 'button';
+          const msg = el('span', 'st-inline');
+          msg.setAttribute('role', 'status');
+          b.addEventListener('click', async () => {
+            if (b.disabled) return;
+            b.disabled = true;
+            try { await openApp(app); } catch (e) { say(msg, 'err', errText(e)); }
+            b.disabled = false;
+          });
+          links.append(b, msg);
+        }
+        box.append(links);
+      }
+
+      function accessibilityPage(box) {
+        box.append(heading('Accessibility'));
+        const scale = Number(state.outputs?.[0]?.scale) || (Number(state.text_size) || 100) / 100;
+        const choices = [[100, 'Normal'], [125, 'Large'], [150, 'Larger'], [200, 'Largest']];
+        const nearest = choices.reduce((a, c) => (Math.abs(c[0] - scale * 100) < Math.abs(a[0] - scale * 100) ? c : a))[0];
+        const sel = select(choices.map(([v, l]) => [v, `${l} (${v}%)`]), nearest);
+        const r = row('Text size', 'Makes everything on screen larger, text included, in every app. Applies at once and is kept when you restart.', sel);
+        let prev = sel.value;
+        sel.addEventListener('change', async () => {
+          const ok = await commit([sel], r.msg, () => setting('text_size', Number(sel.value)));
+          if (ok) prev = sel.value; else sel.value = prev;
+        });
+        const flag = (op, label, hint, on) => {
+          const sw = toggle(on);
+          sw.setAttribute('aria-label', label);
+          const rr = row(label, hint, sw);
+          sw.addEventListener('change', async () => {
+            const want = sw.checked;
+            const ok = await commit([sw], rr.msg, () => setting(op, want));
+            if (!ok) sw.checked = !want;
+          });
+          return rr.row;
+        };
+        box.append(r.row,
+          flag('reduce_motion', 'Reduce motion', 'Turns off animations in apps. It takes effect in apps you open from now on.', state.reduce_motion),
+          flag('big_cursor', 'Larger mouse pointer', 'Makes the pointer bigger so it is easier to follow.', state.big_cursor));
+      }
+
       const PAGES = [
         ['ai', 'AI', aiPage, false, 'sparkles'],
         ['appearance', 'Appearance', appearancePage, true, 'image'],
@@ -756,6 +1233,12 @@ export function makeSettings(services) {
         ['automations', 'Automations', automationsPage, false, 'zap'],
         ['defaults', 'Default apps', defaultsPage, true, 'grid'],
         ['time', 'Date & time', timePage, true, 'clock'],
+        ['storage', 'Storage', storagePage, false, 'disk'],
+        ['apps', 'Apps', appsPage, false, 'box'],
+        ['power', 'Power & battery', powerPage, true, 'plug'],
+        ['access', 'Accessibility', accessibilityPage, true, 'eye'],
+        ['privacy', 'Privacy & data', privacyPage, false, 'shield'],
+        ['about', 'About', aboutPage, false, 'info'],
       ];
       const navButtons = new Map();
       let shownToken = 0;
@@ -786,7 +1269,10 @@ export function makeSettings(services) {
         navButtons.set(id, b);
         nav.append(b);
       }
-      show('ai');
+      // another window can ask for a page ("now the display page")
+      const wanted = () => { try { const pg = localStorage.getItem('osaima-settings-page'); if (pg) { localStorage.removeItem('osaima-settings-page'); return PAGES.some((x) => x[0] === pg) ? pg : null; } } catch {} return null; };
+      show(wanted() || 'ai');
+      window.addEventListener('storage', (e) => { if (e.key === 'osaima-settings-page' && e.newValue) { const pg = wanted(); if (pg) show(pg); } });
     },
   };
 }

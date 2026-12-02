@@ -22,7 +22,7 @@ window#waybar {
 #workspaces button.focused { background: #3bb0a0; color: #0b1f1c; font-weight: 700; }
 #workspaces button:hover { background: #1d2e48; box-shadow: none; text-shadow: none; }
 #clock { font-weight: 600; }
-#custom-osaima, #custom-sound, #custom-net, #battery {
+#custom-osaima, #custom-sound, #custom-net, #battery, #custom-backlight, #custom-bt, #custom-media, #idle_inhibitor {
   padding: 0 10px;
   margin: 5px 0;
   color: #c3cfdc;
@@ -34,3 +34,17 @@ window#waybar {
 #custom-net.off { color: #93a5ba; }
 tooltip { background: #16243a; border: 1px solid #2a3d5a; border-radius: 8px; }
 tooltip label { color: #e6edf3; }
+
+#taskbar button { padding: 0 10px; margin: 4px 2px; border-radius: 6px; color: #93a5ba; background: transparent; }
+#taskbar button.active { background: #1d2e48; color: #e6edf3; }
+#taskbar button:hover { background: #16243a; box-shadow: none; text-shadow: none; }
+#custom-restore.has { padding: 0 10px; margin: 4px 2px; border-radius: 13px; background: #3bb0a0; color: #0b1f1c; font-weight: 600; }
+#custom-win-min, #custom-win-max, #custom-win-close { padding: 0 9px; margin: 4px 0; border-radius: 6px; color: #c3cfdc; font-size: 14px; }
+#custom-win-min:hover, #custom-win-max:hover { background: #1d2e48; }
+#custom-win-close:hover { background: #e5675f; color: #ffffff; }
+#custom-win-close { margin-right: 8px; }
+
+#custom-bt.off, #custom-media.paused, #custom-sound.muted { color: #93a5ba; }
+#idle_inhibitor.activated { color: #f2b630; }
+#custom-control { padding: 0 12px; margin: 5px 4px 5px 0; border-radius: 13px; background: #3bb0a0; color: #0b1f1c; font-weight: 700; }
+#custom-control:hover { background: #4cc2b1; }

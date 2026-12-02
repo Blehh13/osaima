@@ -1,0 +1,26 @@
+#!/bin/sh
+# osaima-win min|restore|max|close|count — window controls for the top bar.
+# sway has no minimise: the scratchpad (hidden windows) plays that role.
+case "$1" in
+	min) swaymsg -q move scratchpad ;;
+	restore) swaymsg -q 'scratchpad show, floating disable' ;;
+	max) swaymsg -q fullscreen toggle ;;
+	close) swaymsg -q kill ;;
+	count)
+		n=$(swaymsg -t get_tree 2>/dev/null | python3 -c '
+import json, sys
+def walk(n):
+    yield n
+    for k in ("nodes", "floating_nodes"):
+        for c in n.get(k, []):
+            yield from walk(c)
+t = json.load(sys.stdin)
+s = [w for w in walk(t) if w.get("name") == "__i3_scratch"]
+print(sum(1 for w in walk(s[0]) if w.get("pid")) if s else 0)' 2>/dev/null || echo 0)
+		if [ "${n:-0}" -gt 0 ]; then
+			printf '{"text":"Restore %s","tooltip":"%s minimised window(s): click to bring one back","class":"has"}\n' "$n" "$n"
+		else
+			printf '{"text":"","class":"none"}\n'
+		fi ;;
+	*) echo "usage: osaima-win min|restore|max|close|count" >&2; exit 2 ;;
+esac

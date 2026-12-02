@@ -203,11 +203,27 @@ export class WidgetManager {
       title: 'Weather',
       icon: '⛅',
       render: (body) => {
-        body.innerHTML = `
-          <div class="weather-temp">72°F</div>
-          <div class="weather-cond">Partly Cloudy</div>
-          <div class="weather-loc">San Francisco, CA</div>
-        `;
+        // real weather from wttr.in, or an honest "can't check" — never made-up numbers
+        body.innerHTML = `<div class="weather-cond">Checking the weather…</div>`;
+        const ctl = new AbortController();
+        const timer = setTimeout(() => ctl.abort(), 6000);
+        fetch('https://wttr.in/?format=j1', { signal: ctl.signal })
+          .then((r) => r.json())
+          .then((d) => {
+            const c = d.current_condition[0];
+            const area = d.nearest_area && d.nearest_area[0];
+            const place = area ? `${area.areaName[0].value}, ${area.country[0].value}` : '';
+            body.innerHTML = `
+              <div class="weather-temp">${Number(c.temp_C)}°C</div>
+              <div class="weather-cond"></div>
+              <div class="weather-loc"></div>`;
+            body.querySelector('.weather-cond').textContent = c.weatherDesc[0].value;
+            body.querySelector('.weather-loc').textContent = place;
+          })
+          .catch(() => {
+            body.innerHTML = `<div class="weather-cond">Can't check the weather: this computer seems to be offline.</div>`;
+          })
+          .finally(() => clearTimeout(timer));
       }
     });
   }

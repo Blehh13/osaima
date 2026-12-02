@@ -4,15 +4,33 @@
   "position": "top",
   "height": 34,
   "spacing": 6,
-  "modules-left": ["custom/logo", "sway/workspaces", "sway/mode"],
+  "modules-left": ["custom/logo", "sway/workspaces", "sway/mode", "wlr/taskbar"],
   "modules-center": ["clock"],
-  "modules-right": ["custom/osaima", "custom/sound", "custom/net", "battery"],
+  "modules-right": ["custom/restore", "custom/win-min", "custom/win-max", "custom/win-close", "custom/media", "custom/osaima", "custom/sound", "custom/backlight", "custom/net", "custom/bt", "battery", "idle_inhibitor", "custom/control"],
 
   "custom/logo": {
     "format": "<span color='#3bb0a0'>&gt;_</span>  OSAIMA",
     "tooltip": false,
     "on-click": "osaima-open assistant"
   },
+  // open windows: click to switch, middle-click to close
+  "wlr/taskbar": {
+    "format": "{title:.22}",
+    "tooltip-format": "{title}",
+    "on-click": "activate",
+    "on-click-middle": "close",
+    "ignore-list": ["OSAIMA Launcher"]
+  },
+  // controls for the focused window (sway draws no title-bar buttons)
+  "custom/restore": {
+    "exec": "osaima-win count",
+    "return-type": "json",
+    "interval": 2,
+    "on-click": "osaima-win restore"
+  },
+  "custom/win-min": { "format": "–", "tooltip-format": "Minimise (Super+-)", "on-click": "osaima-win min" },
+  "custom/win-max": { "format": "□", "tooltip-format": "Maximise / restore (Super+F)", "on-click": "osaima-win max" },
+  "custom/win-close": { "format": "✕", "tooltip-format": "Close (Super+Q)", "on-click": "osaima-win close" },
   "sway/workspaces": {
     "disable-scroll": false,
     "all-outputs": true,
@@ -36,18 +54,61 @@
     "exec": "osaima-sound",
     "return-type": "json",
     "interval": 3,
-    "on-click": "wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle"
+    "on-click": "wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle",
+    "on-click-right": "pavucontrol",
+    "on-scroll-up": "wpctl set-volume -l 1.0 @DEFAULT_AUDIO_SINK@ 5%+",
+    "on-scroll-down": "wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-"
+  },
+  // screen brightness; empty (hidden) without a backlight
+  "custom/backlight": {
+    "exec": "osaima-backlight",
+    "return-type": "json",
+    "interval": 5,
+    "on-scroll-up": "osaima-backlight up",
+    "on-scroll-down": "osaima-backlight down"
+  },
+  // Bluetooth; hidden without an adapter
+  "custom/bt": {
+    "exec": "osaima-bt",
+    "return-type": "json",
+    "interval": 10,
+    "on-click": "blueman-manager"
+  },
+  // current track from any MPRIS player; click = play/pause, scroll = next/previous
+  "custom/media": {
+    "exec": "osaima-media",
+    "return-type": "json",
+    "interval": 3,
+    "on-click": "playerctl play-pause",
+    "on-click-right": "playerctl next",
+    "on-scroll-up": "playerctl next",
+    "on-scroll-down": "playerctl previous"
+  },
+  // keep the screen awake (blocks swayidle's lock timer)
+  "idle_inhibitor": {
+    "format": "{icon}",
+    "format-icons": { "activated": "Awake", "deactivated": "Sleep ok" },
+    "tooltip-format-activated": "Keeping the screen awake",
+    "tooltip-format-deactivated": "Click to keep the screen awake"
+  },
+  // the control center
+  "custom/control": {
+    "format": "Controls",
+    "tooltip-format": "Control center (Super+C)",
+    "on-click": "osaima-open control"
   },
   // custom scripts rather than waybar's own network/tray modules, which
   // distribution builds often leave out
   "custom/net": {
     "exec": "osaima-net",
     "return-type": "json",
-    "interval": 10
+    "interval": 10,
+    "on-click": "nm-connection-editor"
   },
   "battery": {
     "format": "Battery {capacity}%",
     "format-charging": "Charging {capacity}%",
+    "format-full": "Battery full",
     "states": { "low": 20 }
   }
 }

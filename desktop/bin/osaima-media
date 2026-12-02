@@ -1,0 +1,8 @@
+#!/bin/sh
+# Waybar module: the current track (MPRIS via playerctl); prints nothing when no player runs.
+command -v playerctl >/dev/null 2>&1 || { echo '{"text":""}'; exit 0; }
+st=$(playerctl status 2>/dev/null) || { echo '{"text":""}'; exit 0; }
+t=$(playerctl metadata --format '{{artist}} - {{title}}' 2>/dev/null | sed 's/^ - //' | cut -c1-40 | sed 's/[&<>"\\]//g')
+[ -n "$t" ] || t=$(playerctl metadata title 2>/dev/null | cut -c1-40 | sed 's/[&<>"\\]//g')
+case "$st" in Playing) g='Playing' ;; *) g='Paused' ;; esac
+echo "{\"text\":\"$g: $t\",\"class\":\"$(echo $st | tr A-Z a-z)\"}"

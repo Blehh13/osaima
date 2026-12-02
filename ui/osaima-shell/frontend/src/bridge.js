@@ -18,7 +18,7 @@ export async function invoke(cmd, args = {}) {
   // Tauri commands take named arguments; os_action takes the whole request,
   // and the task_* calls share one whitelisted command
   if (native) {
-    if (cmd === 'tasks' || cmd.startsWith('task_') || cmd.startsWith('automation') || cmd === 'gpu_info' || cmd.startsWith('voice_') || cmd === 'speak' || cmd === 'speak_stop' || cmd.startsWith('model_') || ['security_stats', 'sandbox_check', 'ui_flag', 'audit_verify', 'audit_chain'].includes(cmd)) return native('task_rpc', { method: 'system.' + cmd, params: args });
+    if (cmd === 'tasks' || cmd.startsWith('task_') || cmd.startsWith('automation') || cmd === 'gpu_info' || cmd === 'privacy' || cmd === 'forget_learned' || cmd.startsWith('voice_') || cmd === 'speak' || cmd === 'speak_stop' || cmd.startsWith('model_') || ['security_stats', 'sandbox_check', 'ui_flag', 'audit_verify', 'audit_chain', 'draft'].includes(cmd)) return native('task_rpc', { method: 'system.' + cmd, params: args });
     return native(cmd, cmd === 'os_action' ? { request: args } : args);
   }
   const resp = await fetch('/api/invoke', {

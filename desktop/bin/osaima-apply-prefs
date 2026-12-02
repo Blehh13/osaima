@@ -39,3 +39,31 @@ if p.get("night_light"):
     elif shutil.which("wlsunset"):
         subprocess.Popen(["wlsunset", "-T", "6500", "-t", "4000", "-S", "00:00", "-s", "23:59"],
                          stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
+if p.get("big_cursor") is not None:
+    sway(f"seat * xcursor_theme default {32 if p['big_cursor'] else 24}")
+if "reduce_motion" in p:
+    # GTK/WebKit read this; WebKit maps gtk-enable-animations=false to prefers-reduced-motion
+    ini = os.path.join(os.environ.get("XDG_CONFIG_HOME", os.path.expanduser("~/.config")), "gtk-3.0", "settings.ini")
+    try:
+        lines = open(ini).read().splitlines()
+    except OSError:
+        lines = []
+    val = "false" if p["reduce_motion"] else "true"
+    out, in_s, done, seen = [], False, False, False
+    for ln in lines:
+        t = ln.strip()
+        if t.startswith("["):
+            if in_s and not done:
+                out.append(f"gtk-enable-animations={val}"); done = True
+            in_s = t == "[Settings]"; seen = seen or in_s
+        elif in_s and t.split("=")[0].strip() == "gtk-enable-animations":
+            if not done:
+                out.append(f"gtk-enable-animations={val}"); done = True
+            continue
+        out.append(ln)
+    if not done:
+        if not seen:
+            out.append("[Settings]")
+        out.append(f"gtk-enable-animations={val}")
+    os.makedirs(os.path.dirname(ini), exist_ok=True)
+    open(ini, "w").write("\n".join(out) + "\n")

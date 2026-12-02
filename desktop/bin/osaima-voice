@@ -3,7 +3,15 @@
 transcript to the assistant the same way osaima-ask does (system.ask). Bound to Super+V."""
 import json, os, socket, subprocess, sys
 
-sock = os.path.join(os.environ.get("XDG_RUNTIME_DIR", "/tmp"), "osaima", "mcp.sock")
+def get_mcp_socket():
+    if os.environ.get("OSAIMA_MCP_SOCKET"):
+        return os.environ["OSAIMA_MCP_SOCKET"]
+    run = os.environ.get("XDG_RUNTIME_DIR")
+    if run and os.path.isdir(run):
+        return os.path.join(run, "osaima", "mcp.sock")
+    return "/tmp/osaima_mcp.sock"
+
+sock = get_mcp_socket()
 
 
 def notify(msg):

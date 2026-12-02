@@ -17,7 +17,7 @@ output * bg $ink solid_color
 # wallpaper and the rest of the saved settings (Settings app / the assistant)
 exec osaima-apply-prefs
 font pango:Atkinson Hyperlegible Next 10
-default_border pixel 2
+default_border normal 2
 default_floating_border pixel 2
 titlebar_padding 10 6
 gaps inner 8
@@ -42,8 +42,12 @@ input type:touchpad {
 # OSAIMA's own apps set their title to "OSAIMA <App>".
 for_window [title="^OSAIMA Settings$"] floating enable, resize set 760 860, move position center
 # the Ask bar floats over whatever is open, on every workspace
-for_window [title="^OSAIMA Launcher$"] floating enable, sticky enable, resize set 760 420, move position center
+for_window [title="^OSAIMA Compose"] floating enable, resize set 680 640, move position center
+for_window [title="^OSAIMA Launcher$"] floating enable, sticky enable, resize set 760 600, move position center
 for_window [title="^OSAIMA About$"] floating enable, move position center
+# the control center drops down from the top bar, on every workspace
+for_window [title="^OSAIMA Control$"] floating enable, sticky enable, resize set 380 540, move position 100 ppt 34 px, move left 392 px
+bindsym $mod+c exec osaima-open control
 for_window [app_id="thunar" title="^(File Operation Progress|Confirm to replace files)"] floating enable
 for_window [window_role="pop-up"] floating enable
 for_window [window_type="dialog"] floating enable
@@ -51,6 +55,8 @@ for_window [window_type="dialog"] floating enable
 # ── Keys ───────────────────────────────────────────────────────────────────
 # Ask from anywhere (the Ask bar), or bring up the assistant
 bindsym $mod+space exec osaima-open launcher
+# the Windows/Super key alone opens the start menu (only when no other key was pressed with it)
+bindsym --release Super_L exec osaima-open launcher
 bindsym $mod+a exec osaima-open assistant
 bindsym $mod+v exec osaima-voice
 # Lock
@@ -58,10 +64,14 @@ bindsym $mod+l exec osaima-lock
 # Apps
 bindsym $mod+Return exec foot
 bindsym $mod+e exec thunar
-bindsym $mod+b exec firefox
+bindsym $mod+b exec firefox-bin
 bindsym $mod+comma exec osaima-open settings
 # Windows
 bindsym $mod+q kill
+# minimise to the scratchpad, bring one back, maximise (also on the top bar)
+bindsym $mod+minus exec osaima-win min
+bindsym $mod+shift+minus exec osaima-win restore
+bindsym $mod+m fullscreen toggle
 bindsym $mod+f fullscreen toggle
 bindsym $mod+shift+space floating toggle
 bindsym $mod+t layout toggle split
@@ -97,6 +107,8 @@ exec waybar -c $OSAIMA_DESKTOP/waybar/config.jsonc -s $OSAIMA_DESKTOP/waybar/sty
 exec mako -c $OSAIMA_DESKTOP/mako/config
 # lock when asked (e.g. "lock the screen" goes through logind), before sleep, and after 15 idle minutes
 exec osaima-idle
+# master + stack tiling (the original OSAIMA layout): new windows stack on the right half
+exec osaima-autotile
 exec osaima-open assistant
 
 include /etc/sway/config.d/*

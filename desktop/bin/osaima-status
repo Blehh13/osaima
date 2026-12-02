@@ -2,8 +2,16 @@
 """Waybar module: where OSAIMA's answers come from right now, as JSON."""
 import json, os, socket
 
+def get_mcp_socket():
+    if os.environ.get("OSAIMA_MCP_SOCKET"):
+        return os.environ["OSAIMA_MCP_SOCKET"]
+    run = os.environ.get("XDG_RUNTIME_DIR")
+    if run and os.path.isdir(run):
+        return os.path.join(run, "osaima", "mcp.sock")
+    return "/tmp/osaima_mcp.sock"
+
 def rpc(method):
-    path = os.path.join(os.environ.get("XDG_RUNTIME_DIR", "/tmp"), "osaima", "mcp.sock")
+    path = get_mcp_socket()
     with socket.socket(socket.AF_UNIX) as s:
         s.settimeout(3)
         s.connect(path)
@@ -19,7 +27,8 @@ def rpc(method):
 try:
     st = rpc("system.llm_status")
     cloud = bool(st.get("cloud_fallbacks"))
-    local = (st.get("local") or {}).get("reachable")
+    # ready = our intent model answers (the general model is only started on demand)
+    local = (st.get("intent_model") or {}).get("reachable") or (st.get("local") or {}).get("reachable")
     if st.get("mode") == "cloud" and cloud:
         out = {"text": "AI: Gemini", "class": "ok", "tooltip": "Fast mode: answers from Google Gemini. Click for Settings."}
     elif local:

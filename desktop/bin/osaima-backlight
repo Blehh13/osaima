@@ -1,0 +1,17 @@
+#!/bin/sh
+# osaima-backlight [up|down] — screen brightness for the top bar, with no extra
+# packages: read from /sys/class/backlight, set through systemd-logind (allowed
+# for the user's own session). Prints nothing without a backlight, as in a VM.
+dev=$(ls -d /sys/class/backlight/* 2>/dev/null | head -1)
+[ -n "$dev" ] || { echo '{"text":""}'; exit 0; }
+max=$(cat "$dev/max_brightness"); cur=$(cat "$dev/brightness")
+case "$1" in
+	up|down)
+		step=$((max / 20)); [ "$step" -gt 0 ] || step=1
+		[ "$1" = up ] && new=$((cur + step)) || new=$((cur - step))
+		[ "$new" -gt "$max" ] && new=$max; [ "$new" -lt "$step" ] && new=$step
+		busctl call org.freedesktop.login1 /org/freedesktop/login1/session/auto \
+			org.freedesktop.login1.Session SetBrightness ssu backlight "$(basename "$dev")" "$new" ;;
+	*)
+		echo "{\"text\":\"Screen $((cur * 100 / max))%\",\"tooltip\":\"Scroll to change brightness\"}" ;;
+esac

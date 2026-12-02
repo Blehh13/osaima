@@ -20,9 +20,12 @@ start() { # name, check command, start command...
 	fi
 }
 RUN="${XDG_RUNTIME_DIR:-/tmp}/osaima"
-start router "test -S $RUN/router.sock" python3 "$REPO/ai-core/intent-router/router_service.py"
+mkdir -p "$RUN"
+export OSAIMA_ROUTER_SOCKET="$RUN/router.sock"
+export OSAIMA_MCP_SOCKET="$RUN/mcp.sock"
+start router "test -S $OSAIMA_ROUTER_SOCKET" python3 "$REPO/ai-core/intent-router/router_service.py"
 sleep 1
-start daemon "test -S $RUN/mcp.sock" "$REPO/ai-core/mcp-daemon/target/release/mcp-daemon"
+start daemon "test -S $OSAIMA_MCP_SOCKET" "$REPO/ai-core/mcp-daemon/target/release/mcp-daemon"
 start server "curl -sf http://127.0.0.1:8777/ -o /dev/null" env PORT=8777 python3 "$REPO/ui/osaima-shell/server.py"
 
 export OSAIMA_DESKTOP="$REPO/desktop"

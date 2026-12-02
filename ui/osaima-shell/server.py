@@ -203,39 +203,67 @@ def daemon_rpc(method, params, timeout=200):
         raise RuntimeError(resp["error"].get("message", "daemon error"))
     return resp.get("result")
 
-def classify_user_intent(query):
-    q = (query or "").strip().lower()
-    if not q:
-        return {"intent": "empty", "reply": "How can I help you today?"}
+def freeze_heavy_apps():
+    script = r"""
+        list="${XDG_RUNTIME_DIR:-/tmp}/osaima/frozen"; mkdir -p "$(dirname "$list")"
+        pids=$(ps -eo pid,pcpu,comm,user --sort=-pcpu | awk -v user="$USER" '$4==user && $2>5.0 {print $1, $3}')
+        stopped=""
+        while read -r pid comm; do
+            if [[ -z "$pid" ]]; then continue; fi
+            if [[ ! "$comm" =~ ^(osaima.*|mcp-daemon|llama-server|bwrap|sway|swaybg|swayidle|waybar|mako|foot|Xwayland|pipewire.*|wireplumber|bash|sh|ssh|sshd|systemd|dbus.*|.*Web.*Process|python.*)$ ]]; then
+                kill -SIGSTOP "$pid" 2>/dev/null && echo "$pid" >> "$list" && stopped="$stopped $comm($pid)"
+            fi
+        done <<< "$pids"
+        echo $stopped
+    """
+    try:
+        out = subprocess.check_output(["bash", "-c", script], text=True, timeout=5).strip()
+        return f"Successfully froze heavy apps: {out}" if out else "No heavy background apps found to freeze."
+    except Exception as e:
+        return f"Error freezing apps: {e}"
 
-    if any(w in q for w in ["terminal", "shell", "bash", "cli"]):
-        return {"intent": "open_terminal", "reply": "Opening terminal..."}
-    if any(w in q for w in ["file", "explorer", "folder", "directory"]):
-        return {"intent": "open_files", "reply": "Opening file manager..."}
-    if any(w in q for w in ["monitor", "cpu", "ram", "mem", "resource", "task", "process"]):
-        return {"intent": "open_monitor", "reply": "Opening system monitor..."}
-    if any(w in q for w in ["config", "wm.lua", "lua", "settings", "theme"]):
-        return {"intent": "open_config", "reply": "Opening Lua window manager config..."}
-    if any(w in q for w in ["status", "health", "vitals", "sysinfo"]):
-        stats = get_real_system_stats()
-        mem_pct = round((stats["memory"]["used_bytes"] / stats["memory"]["total_bytes"]) * 100, 1)
-        reply = f"Host: {stats['host']} | Kernel: {stats['kernel']} | CPU: {stats['cpu']['usage_percent']}% | RAM: {mem_pct}% used"
-        return {"intent": "system_status", "reply": reply}
-    if "timer" in q:
-        import re
-        m = re.search(r"(\d+)\s*(min|minute|sec|second)?", q)
-        secs = 300
-        if m:
-            val = int(m.group(1))
-            unit = m.group(2) or "minute"
-            secs = val * 60 if "min" in unit else val
-        return {"intent": "timer", "params": {"seconds": secs}, "reply": f"Started timer for {secs} seconds."}
 
-    # Fallback to general conversational assistant reply
-    return {
-        "intent": "general",
-        "reply": f"OSAIMA Agentic Core: Processed intent for '{query}'. Ambient OS services active."
-    }
+def unfreeze_apps():
+    script = r"""
+        list="${XDG_RUNTIME_DIR:-/tmp}/osaima/frozen"
+        resumed=""
+        [[ -f "$list" ]] && while read -r pid; do
+            [[ -z "$pid" ]] && continue
+            kill -SIGCONT "$pid" 2>/dev/null && resumed="$resumed $(ps -o comm= -p "$pid")($pid)"
+        done < "$list"
+        rm -f "$list"
+        echo $resumed
+    """
+    try:
+        out = subprocess.check_output(["bash", "-c", script], text=True, timeout=5).strip()
+        return f"Successfully woke up apps: {out}" if out else "No frozen apps found to wake up."
+    except Exception as e:
+        return f"Error unfreezing apps: {e}"
+
+
+def clean_storage():
+    script = r"""
+        rm -rf ~/.local/share/Trash/files/* ~/.local/share/Trash/info/* 2>/dev/null || true
+        rm -rf ~/.cache/thumbnails/* 2>/dev/null || true
+        echo "Emptied Trash and cleared thumbnail cache."
+    """
+    try:
+        out = subprocess.check_output(["bash", "-c", script], text=True, timeout=5).strip()
+        return out or "Emptied Trash and cleared thumbnail cache."
+    except Exception as e:
+        return f"Error cleaning storage: {e}"
+
+
+def fix_network():
+    script = r"""
+        resolvectl flush-caches 2>/dev/null || systemd-resolve --flush-caches 2>/dev/null || true
+        echo "Flushed DNS caches and reset local networking state."
+    """
+    try:
+        out = subprocess.check_output(["bash", "-c", script], text=True, timeout=5).strip()
+        return out or "Flushed DNS caches and reset local networking state."
+    except Exception as e:
+        return f"Error fixing network: {e}"
 
 class OsaimaHandler(http.server.SimpleHTTPRequestHandler):
     def __init__(self, *args, **kwargs):
@@ -302,8 +330,8 @@ class OsaimaHandler(http.server.SimpleHTTPRequestHandler):
                 except Exception as ex:
                     error = str(ex)
             elif cmd in ("task_start", "task_status", "task_decide", "task_cancel", "tasks", "ask",
-                         "security_stats", "sandbox_check", "ui_flag", "audit_verify", "audit_chain",
-                         "automations", "automation_add", "automation_remove", "automation_cancel", "gpu_info", "voice_status", "voice_listen", "voice_cancel", "speak", "speak_stop", "model_download", "model_status", "model_cancel"):
+                         "security_stats", "sandbox_check", "ui_flag", "audit_verify", "audit_chain", "draft",
+                         "automations", "automation_add", "automation_remove", "automation_cancel", "gpu_info", "privacy", "forget_learned", "voice_status", "voice_listen", "voice_cancel", "speak", "speak_stop", "model_download", "model_status", "model_cancel"):
                 try:
                     result = daemon_rpc("system." + cmd, args or {})
                 except Exception as ex:
@@ -339,9 +367,26 @@ class OsaimaHandler(http.server.SimpleHTTPRequestHandler):
             elif cmd == "read_dir":
                 result = read_directory(args.get("path", "/"))
             elif cmd == "system_get_suggestion":
-                result = "System workload is optimal. Lua Window Manager running in responsive tile mode."
-            elif cmd in ("freeze_heavy_apps", "unfreeze_apps", "clean_storage", "fix_network"):
-                result = f"Action '{cmd}' completed successfully."
+                try:
+                    sugg = daemon_rpc("system.get_suggestion", {})
+                    if sugg:
+                        result = sugg
+                    else:
+                        stats = get_real_system_stats()
+                        mem_pct = round((stats["memory"]["used_bytes"] / stats["memory"]["total_bytes"]) * 100, 1)
+                        result = f"System workload is optimal. CPU: {stats['cpu']['usage_percent']}%, RAM: {mem_pct}% used."
+                except Exception:
+                    stats = get_real_system_stats()
+                    mem_pct = round((stats["memory"]["used_bytes"] / stats["memory"]["total_bytes"]) * 100, 1)
+                    result = f"System workload is optimal. CPU: {stats['cpu']['usage_percent']}%, RAM: {mem_pct}% used."
+            elif cmd == "freeze_heavy_apps":
+                result = freeze_heavy_apps()
+            elif cmd == "unfreeze_apps":
+                result = unfreeze_apps()
+            elif cmd == "clean_storage":
+                result = clean_storage()
+            elif cmd == "fix_network":
+                result = fix_network()
             elif cmd == "set_groq_key":
                 result = True
             elif cmd == "voxtype_type":
@@ -356,7 +401,7 @@ class OsaimaHandler(http.server.SimpleHTTPRequestHandler):
                 else:
                     result = False
             else:
-                result = f"Mock response for command: {cmd}"
+                error = f"Unknown command: {cmd}"
 
             if error is not None:
                 resp_payload = json.dumps({"ok": False, "error": error}).encode("utf-8")

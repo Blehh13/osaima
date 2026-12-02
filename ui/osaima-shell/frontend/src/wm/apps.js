@@ -831,6 +831,18 @@ function makeAssistant(engine, services) {
             const ok = (res.exit_code ?? 1) === 0;
             actions.replaceChildren(stateChip(ok ? 'Done' : 'Finished with errors', ok ? 'ok' : 'bad'),
               chip('Sandboxed', 'box'), chip('Logged', 'history'));
+            // the full output, a copy, and on failure a way forward
+            const tools = el('div', 'as-out-tools');
+            const btn = (label, fn) => { const b = el('button', 'as-btn as-btn-small', label); b.type = 'button'; b.addEventListener('click', fn); tools.append(b); return b; };
+            if (out.scrollHeight > out.clientHeight + 4) {
+              const more = btn('Show all', () => { const open = out.classList.toggle('is-expanded'); more.textContent = open ? 'Show less' : 'Show all'; });
+            }
+            btn('Copy', () => {
+              const t = window.__TAURI__?.core;
+              (t ? t.invoke('clip_write', { text: out.textContent }) : navigator.clipboard.writeText(out.textContent)).catch(() => {});
+            });
+            if (!ok) btn('Fix this', () => run(`why did the command "${command}" fail and how do I fix it? Its output was: ${text.slice(-600)}`));
+            out.after(tools);
           } catch (e) {
             out.classList.remove('is-busy');
             out.textContent = String(e && e.message ? e.message : e);
@@ -1324,6 +1336,15 @@ function makeAssistant(engine, services) {
             if (turn) { turn.trace = createTrace(r, meta); turn.trace.el.hidden = true; turn.row.append(turn.trace.el); }
             if (r.intent === 'generate_text' && params.content) {
               meta.content = { title: params.title || 'Answer', text: params.content };
+              if (params.email) {
+                // an e-mail: the draft opens in the Compose window (To, Cc, Bcc, sender)
+                const draft = { to: params.email.to || '', subject: params.email.subject || params.title || '', body: params.content };
+                try { localStorage.setItem('osaima-email-draft', JSON.stringify(draft)); } catch {}
+                try { await services.invoke('draft', { draft }); } catch {}
+                if (services.desktopMode) services.invoke('os_action', { action: 'app', op: 'launch', app: 'compose', approved: false, typed: null }).catch(() => {});
+                else if (w && w.spawn) w.spawn('compose');
+                return 'I drafted the e-mail and opened it in Compose: add Cc or Bcc, pick your address, edit, then Send.';
+              }
               return r.reply && r.reply !== 'Here you go:' ? r.reply : 'Here it is.';
             }
             // on a real desktop the daemon gates window actions itself
@@ -1344,6 +1365,14 @@ function makeAssistant(engine, services) {
           }
         } catch (err) {
           console.warn('classify_intent failed:', err);
+          // the AI core answered, just not yet: say so instead of "can't reach"
+          const m = String(err && err.message ? err.message : err);
+          if (/took too long/i.test(m)) {
+            return "Writing on this computer's processor is slow without a graphics card. Try a shorter request, or switch to Fast mode in Settings (or the GPU demo mode) for quick writing.";
+          }
+          if (/starting|loading|getting ready/i.test(m)) {
+            return "My writing model is starting up on this computer (about a minute the first time). Ask again in a moment, or switch to Fast mode in Settings for instant answers.";
+          }
         }
 
         // Offline fallback: only when the AI core gave nothing.
@@ -1673,7 +1702,7 @@ function makeAssistant(engine, services) {
             || (d.action === 'window' && d.app ? `${d.op} ${d.app}` : null)
             || `${String(d.action || '').replace(/_/g, ' ')} ${String(d.op || '').replace(/_/g, ' ')}`.trim();
           switch (e.event) {
-            case 'execute': return ['ok', `Ran ${d.command}`];
+            case 'execute': return (d.exit_code ?? 0) === 0 ? ['ok', `Ran ${d.command}`] : ['bad', `Ran ${d.command}: failed (exit ${d.exit_code})`];
             case 'refused': return ['held', `Held back ${d.command} until you approve it`];
             case 'os_action': return ['ok', what.charAt(0).toUpperCase() + what.slice(1)];
             case 'os_refused': return ['held', `Held back ${what} until you approve it`];
@@ -2312,6 +2341,9 @@ function describeFileRequest(req) {
 
 // How OS actions that need approval are described to the user.
 const OS_ACTION_WORDS = {
+  'settings empty_trash': 'empty the Trash (files in it are deleted for good)',
+  'dev scaffold_react': 'create a React project with a blueprint folder of mock components',
+  'process kill_port': 'stop the program that is using this port',
   'power reboot': 'restart the computer',
   'power shutdown': 'shut down the computer',
   'power suspend': 'put the computer to sleep',
@@ -2370,15 +2402,27 @@ function describeOsResult(req, res) {
       return list.length ? `On Flathub: ${list.map((a) => `${a.name} (${a.summary})`).join('; ')}. Say "install" and the name to get one.` : 'Nothing on Flathub matched that.';
     }
     case 'power': return `Power: ${req.op}.`;
+    case 'dev':
+      return r.created ? `Created the React project at ${r.created} with src/blueprint/ mock components. ${r.npm_install ? "Installing packages in the background; I'll notify you when it's ready." : 'Node.js is not installed on this system, so run npm install there once it is.'}` : null;
+    case 'process':
+      return (r.killed || []).length ? `Stopped ${r.killed.map((k) => `${k.name} (${k.pid})`).join(', ')} on port ${r.port}.` : `Nothing of yours was using port ${r.port}${r.note ? ` (${r.note})` : ''}.`;
+    case 'settings':
+      if (req.op === 'empty_trash') return r.freed != null ? `Emptied the Trash (freed ${(r.freed / 1048576).toFixed(1)} MB).` : 'Emptied the Trash.';
+      return null;
     case 'app': return r.launched ? `Opened ${req.app}.` : r.focused ? `${req.app} was already open, so I brought it forward.` : null;
     case 'window':
       if (req.op === 'focus') return `Switched to ${req.app}.`;
       if (req.op === 'close_all') return r.closed ? `Closed ${r.closed} window${r.closed === 1 ? '' : 's'}. I stayed open so we can keep talking.` : 'There was nothing to close.';
+      if (req.op === 'minimize') return 'Minimised. Bring it back from the top bar.';
+      if (req.op === 'minimize_all') return 'Minimised the windows on this workspace. Bring them back from the top bar.';
       if (req.op === 'close') return r.closed ? `Closed ${req.app || 'the window'}.` : `No ${req.app || 'window'} was open.`;
       return null;
     case 'layout': return `Switched the layout to ${req.op}.`;
     case 'workspace': return `Now on workspace ${req.value}.`;
-    case 'browser': return `Searching the web for "${req.query}" in Firefox.`;
+    case 'browser':
+      if (req.op === 'youtube') return req.query ? `Opened YouTube results for "${req.query}" in Firefox. Pick a video to play.` : 'Opened YouTube in Firefox.';
+      if (req.op === 'open') return `Opened ${r.opened || req.url} in Firefox.`;
+      return `Searching the web for "${req.query}" in Firefox.`;
     case 'files':
       switch (req.op) {
         case 'search': return r.total ? `Found ${r.total} file${r.total === 1 ? '' : 's'}${r.total > (r.files || []).length ? `; here are the ${(r.files || []).length} newest` : ''}.` : 'I found no files matching that.';
@@ -2398,10 +2442,13 @@ const DESKTOP_INTENTS = new Set(['open_app', 'close_window', 'close_all_windows'
                                  'workspace', 'search_web', 'minimize_all']);
 function desktopRequest(intent, params) {
   switch (intent) {
-    case 'open_app': return params.app ? { action: 'app', op: 'launch', app: params.app } : null;
+    case 'open_app':
+      if (params.page) { try { localStorage.setItem('osaima-settings-page', params.page); } catch {} }
+      return params.app ? { action: 'app', op: 'launch', app: params.app } : null;
     case 'focus_app': return params.app ? { action: 'window', op: 'focus', app: params.app } : null;
     case 'close_window': return { action: 'window', op: 'close', app: params.app || params.target || '' };
     case 'close_all_windows': return { action: 'window', op: 'close_all' };
+    case 'minimize_all': return { action: 'window', op: 'minimize_all' };
     case 'layout': return params.layout ? { action: 'layout', op: params.layout } : null;
     case 'workspace': return params.number ? { action: 'workspace', op: 'switch', value: params.number } : null;
     case 'search_web': return params.query ? { action: 'browser', op: 'search', query: params.query } : null;
@@ -2411,17 +2458,20 @@ function desktopRequest(intent, params) {
 
 export async function dispatchIntent(intent, params, reply, query, w, services, skipWinId = null) {
   if (services.desktopMode && DESKTOP_INTENTS.has(intent)) {
-    if (intent === 'minimize_all') return 'Windows tile instead of minimising here. Ask me to switch to an empty workspace, or close what you are not using.';
     const req = desktopRequest(intent, params);
     if (req) return dispatchIntent('os_action', req, reply, query, w, services, skipWinId);
   }
   const invokeFn = (cmd, args) => (window.__TAURI__?.core?.invoke || window.__TAURI__?.invoke || services?.invoke || (async () => null))(cmd, args);
   switch (intent) {
-    case 'optimize_cpu':
+    case 'optimize_cpu': {
+      // pausing apps can lose a call or a download: always ask first
+      const answer = services.ask ? await services.ask({ what: 'pause the apps using the most CPU (say "wake my apps" to resume them)', typed: false, phrase: 'confirm' }) : null;
+      if (!answer || !answer.approved) return 'Cancelled. Nothing was paused.';
       try {
         const res = await invokeFn('freeze_heavy_apps');
         return res || "Optimization complete.";
       } catch (e) { return "Failed to optimize CPU: " + e; }
+    }
 
     case 'wake_apps':
       try {
@@ -2430,10 +2480,8 @@ export async function dispatchIntent(intent, params, reply, query, w, services, 
       } catch (e) { return "Failed to wake apps: " + e; }
 
     case 'clean_storage':
-      try {
-        const res = await invokeFn('clean_storage');
-        return res || "Storage cleaned.";
-      } catch (e) { return "Failed to clean storage: " + e; }
+      // the daemon's settings action: the approval card comes from its policy, and it is audited
+      return dispatchIntent('os_action', { action: 'settings', op: 'empty_trash' }, reply, query, w, services, skipWinId);
 
     case 'fix_network':
       try {
