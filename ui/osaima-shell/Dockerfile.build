@@ -15,8 +15,7 @@ WORKDIR /usr/src/osaima-shell
 
 # Copy source files
 COPY package.json .
-COPY index.html .
-COPY src ./src
+COPY frontend ./frontend
 COPY src-tauri ./src-tauri
 
 # Install npm dependencies and build the UI

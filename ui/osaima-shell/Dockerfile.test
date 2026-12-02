@@ -21,8 +21,7 @@ RUN cargo install tauri-cli --version "^2.0" --locked
 WORKDIR /usr/src/osaima-shell
 
 COPY package.json .
-COPY index.html .
-COPY src ./src
+COPY frontend ./frontend
 COPY src-tauri ./src-tauri
 
 # Install npm deps

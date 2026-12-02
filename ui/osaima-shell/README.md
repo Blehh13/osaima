@@ -7,21 +7,30 @@ from the MCP daemon.
 ## What's here
 
 ```
-src/
-  main.js              Shell bootstrap: starfield, clock, launcher, MCP polling, WM boot, dock
-  style.css            Design system + window-manager / dock / app styles
-  wm/
-    lua-vm.js          Embedded Lua 5.x-subset interpreter (lexer → parser → evaluator)
-    window-manager.js  WM engine: tile / monocle / float layouts, workspaces, keybindings
-    api.js             The `wm.*` API surface exposed to the Lua config
-    apps.js            Built-in apps: AI Assistant, Terminal, Monitor, Task Manager, Files, Config, About
-    agent-core.js      Proactive "AI Core": watches the system + learned behavior, suggests actions
-    rag.js             RAG engine: TF-IDF retrieval over a seeded knowledge base (PDR §3.5)
-    behavior.js        Behavior-learning store: learns app/layout/query habits (PDR §3.7)
-    boot.js            Wires engine + Lua VM + apps + config together; handles live reload
-    default-config.js  Embedded fallback copy of wm.lua (used when fetch() is unavailable)
-  config/
-    wm.lua             The real, user-editable window-manager configuration (Lua)
+frontend/
+  index.html           All-in-one web shell (--desktop fallback)
+  app.html             Standalone app host (--app <name> per Tauri window)
+  src/
+    main.js            Shell bootstrap: starfield, clock, launcher, MCP polling, WM boot, dock
+    app-main.js        Standalone app bootstrap (software-rendering check, clipboard bridge)
+    style.css          Design system + window-manager / dock / app styles
+    wm/
+      lua-vm.js        Embedded Lua 5.x-subset interpreter (lexer → parser → evaluator)
+      window-manager.js WM engine: tile / monocle / float layouts, workspaces, keybindings
+      api.js           The `wm.*` API surface exposed to the Lua config
+      apps.js          Built-in apps: Assistant, Terminal, Monitor, Task Manager, Files, Config, About
+      settings-app.js  Settings UI (AI mode/key, GPU detection, Automations, Night light, Display, Sound, Network)
+      history-app.js   Audit history browser + chain verification
+      control-app.js   Control center panel
+      email-compose.js Email compose window
+      security-app.js  Security Center (red-team dry-run, sandbox self-check, audit chain)
+      agent-core.js    Proactive "AI Core": watches the system + learned behavior, suggests actions
+      rag.js           RAG engine: TF-IDF retrieval over a seeded knowledge base (PDR §3.5)
+      behavior.js      Behavior-learning store: learns app/layout/query habits (PDR §3.7)
+      boot.js          Wires engine + Lua VM + apps + config together; handles live reload
+      default-config.js Embedded fallback copy of wm.lua (used when fetch() is unavailable)
+    config/
+      wm.lua           The real, user-editable window-manager configuration (Lua)
 src-tauri/             Tauri (Rust) host: MCP socket IPC + system stats commands
 ```
 
