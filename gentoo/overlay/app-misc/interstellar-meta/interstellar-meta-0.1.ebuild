@@ -18,7 +18,7 @@ RDEPEND="
 	ai? ( sys-apps/osaima-ai-core )
 	desktop? (
 		gui-wm/sway
-		gui-apps/foot
+		gui-terms/foot
 		gui-libs/xdg-desktop-portal-wlr
 	)
 	devtools? (

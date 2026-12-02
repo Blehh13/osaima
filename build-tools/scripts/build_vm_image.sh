@@ -133,7 +133,7 @@ chroot "$ROOTFS" /bin/bash -e <<CHROOT
 		sys-kernel/gentoo-kernel-bin \
 		sys-apps/bubblewrap dev-util/bpftool media-sound/alsa-utils \
 		net-misc/openssh \
-		gui-wm/sway gui-apps/swaybg gui-apps/foot media-fonts/dejavu \
+		gui-wm/sway gui-apps/swaybg gui-terms/foot media-fonts/dejavu \
 		gui-apps/waybar gui-apps/mako gui-apps/wl-clipboard gui-apps/grim x11-libs/libnotify \
 		gui-apps/swaylock gui-apps/swayidle x11-misc/gammastep sys-apps/flatpak app-admin/sudo sys-apps/xdg-desktop-portal-gtk net-wireless/wireless-tools \
 		net-libs/webkit-gtk:4.1 \
