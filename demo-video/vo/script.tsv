@@ -1,0 +1,8 @@
+01_title	What if your computer understood plain words?
+02_problem	Today, using a computer means knowing where every setting hides, and which command to type. OSAIMA changes that.
+03_assistant	OSAIMA is a Linux operating system where an AI is the shell. Ask in your own words: find files, check your system, write an email. It shows exactly what it will do, before anything changes.
+04_local	The intelligence runs on your own machine. A model we trained ourselves understands commands in under a second, more accurately than a cloud model on our tests, and nothing leaves the computer.
+05_automate	It takes care of the routine: schedules, automations, and system settings, and it always asks first when something matters.
+06_security	Every command runs inside a kernel sandbox, and every action is written to a tamper-evident log. In our tests, none of fifty prompt-injection attacks got through.
+07_desktop	Underneath is a complete desktop: real windows, a control center, settings, apps from Flathub, and spoken replies.
+08_close	OSAIMA. Local first. Private. Safe by design.

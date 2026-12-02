@@ -5,7 +5,7 @@ OSAIMA (Operating System Adaptive Intelligence Management Architecture) is an
 AI-driven way to use a Linux computer. You tell it what you need in plain
 language; it works out what that means on this system, shows you the exact
 action and how risky it is, and runs it only after you approve. The assistant
-is the shell: it is the home screen of Interstellar OS, a Gentoo-based
+is the shell: it is the home screen of OSAIMA, a Gentoo-based
 distribution built for the project.
 
 ## Which AI models does OSAIMA use?

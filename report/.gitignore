@@ -1,0 +1,7 @@
+node_modules/
+zipdir/
+*.zip
+final/*.pdf
+ppt/tpl/
+ppt/*.jpg
+ppt/*.pdf

@@ -85,10 +85,11 @@ router also providing document search.
 | Layer | Responsibility | Implementation |
 |---|---|---|
 | UI and desktop | Show the assistant, approvals, results; hold real windows | sway, waybar, mako, Tauri apps (`ui/osaima-shell/`), `desktop/` |
-| NLU and intent router | Decide fast path or LLM; extract parameters | `ai-core/intent-router/` (MiniLM + classifier head, 66 intents), `nlu.rs` |
-| AI core / LLM | Understand open requests, write text, propose one command or a plan | `llm.rs`, prompts in `src/prompts/`, Gemini or llama.cpp, RAG |
-| Execution and security | Classify risk, require approval, run safely | `security.rs`, `guard.rs`, `executor.rs`, `files.rs`, `desktop.rs`, `os_control.rs` |
-| Kernel and system | Enforce limits; provide devices and desktop services | Linux (namespaces, Landlock, seccomp), D-Bus, sway IPC, systemd user services |
+| NLU and intent router | Decide fast path or LLM; extract parameters | `ai-core/intent-router/` (MiniLM + classifier head, 66 intents), `ai-core/intent-model/` (distilled Qwen2.5-0.5B/1.5B), `nlu.rs` |
+| AI core / LLM | Understand open requests, write text, propose one command or a plan | `llm.rs`, prompts in `src/prompts/`, llama.cpp or Gemini, RAG |
+| Execution and security | Classify risk, require approval, run safely | `security.rs`, `guard.rs`, `executor.rs`, `files.rs`, `desktop.rs`, `os_control.rs`, `syssettings.rs`, `devtools.rs` |
+| Kernel and system | Enforce limits; provide devices, scheduler, and desktop services | Linux (namespaces, Landlock, seccomp), `ai-core/schedd/` (eBPF ML scheduler), D-Bus, sway IPC, systemd units |
+| Standalone MCP & agent | Spec-compliant MCP core and Python agent/voice service (used by `osaima-session` and CI evals) | `ai-core/mcp-core/`, `ai-core/agent/` |
 | Feedback and learning | Remember what the user does and says | `behavior.rs`, SQLite (`ai-core/behavior/schema.sql`) |
 | Audit | Record every decision in a tamper-evident log | `security.rs` audit log, `system.audit_tail`, `system.audit_verify` |
 
@@ -239,8 +240,8 @@ The red-team did not target the agent loop specifically.
 
 | Mode | Order tried | Notes |
 |---|---|---|
-| Private (default) | Local llama.cpp server first (port 8080); a cloud model only if the user added a key and the local one fails | Free, no account; nothing leaves the machine when it works; 10-150 s per answer on a CPU laptop |
-| Fast (optional) | Gemini 3.5 Flash-Lite, then two other Flash-Lite models on the same key, then the local model | Needs the user's own key; adding a key does not switch to it, the user chooses it in Settings; 8 s cloud timeout; IPv4-only client |
+| Private (default) | Distilled local intent model (port 8081) for routing + on-device llama.cpp general model (port 8080, started on demand) for open writing; cloud only if the user added a key and local fails | Free, no account; nothing leaves the machine when it works; intent model p50 ~0.74 s on 4 CPU threads (0.5B) or ~197 ms on GPU (1.5B) |
+| Fast (optional) | Gemini 3.5 Flash-Lite, then two other Flash-Lite models on the same key, then the local model | Needs the user's own key; adding a key does not switch to it, the user chooses it in Settings; 8 s cloud timeout (4 s hedge); IPv4-only client |
 
 Switch at runtime with `system.set_llm_mode` (Settings). The router and all gates run
 locally in both modes. The local model is started by `ai-core/llm/start-llm.sh`,

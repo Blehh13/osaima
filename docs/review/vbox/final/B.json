@@ -1,0 +1,1328 @@
+[
+ {
+  "intent_no_gpu_s": 3.7,
+  "intent_no_gpu_decision": [
+   {
+    "intent": "unknown",
+    "ms": 2118,
+    "reply": "I'm still getting ready: the on-device model is loading. Please try again in a moment.",
+    "params": "Object {\"steps\": Null}, \"reply\": String(\"I'm still getting ready: the on-device model is loading. Please try again in a moment.\"), \"router\": Object {\"confidence\": Number(0.7342), \"intent\": String(\"file_search\"), \"ms\": Number(87.96), \"scores\": Array [Object {\"confidence\": Number(0.7342), \"intent\": String(\"file_search\")}, Object {\"confidence\": Number(0.2258), \"intent\": String(\"execute_command\")}, Object {\"confidence\": Number(0.0211), \"intent\": String(\"file_batch_op\")}], \"track\": String(\"SYSTEM_COMMAND\")},",
+    "line": null
+   }
+  ],
+  "writer_no_gpu_s": 0.1,
+  "writer_no_gpu_decision": [
+   {
+    "intent": "unknown",
+    "ms": 2118,
+    "reply": "I'm still getting ready: the on-device model is loading. Please try again in a moment.",
+    "params": "Object {\"steps\": Null}, \"reply\": String(\"I'm still getting ready: the on-device model is loading. Please try again in a moment.\"), \"router\": Object {\"confidence\": Number(0.7342), \"intent\": String(\"file_search\"), \"ms\": Number(87.96), \"scores\": Array [Object {\"confidence\": Number(0.7342), \"intent\": String(\"file_search\")}, Object {\"confidence\": Number(0.2258), \"intent\": String(\"execute_command\")}, Object {\"confidence\": Number(0.0211), \"intent\": String(\"file_batch_op\")}], \"track\": String(\"SYSTEM_COMMAND\")},",
+    "line": null
+   }
+  ],
+  "restart_s": 7.1,
+  "intent_gpu_back_s": 2.2,
+  "intent_gpu_back": [
+   {
+    "intent": "files",
+    "ms": 495,
+    "reply": "Searching for PDFs over 1 MB in Downloads.",
+    "params": "Object {\"folder\": String(\"~/Downloads\"), \"kind\": String(\"pdf\"), \"min_size_mb\": Number(1), \"op\": String(\"search\"), \"query\": String(\"\"), \"steps\": Null}, \"reply\": String(\"Searching for PDFs over 1 MB in Downloads.\"), \"router\": Object {\"confidence\": Number(0.7342), \"intent\": String(\"file_search\"), \"ms\": Number(98.22), \"scores\": Array [Object {\"confidence\": Number(0.7342), \"intent\": String(\"file_search\")}, Object {\"confidence\": Number(0.2258), \"intent\": String(\"execute_command\")}, Object {\"confidence\": Numbe",
+    "line": null
+   }
+  ],
+  "check": "answered without GPU: intent 3.7s writer 0.1s; GPU back in 7.1s, then 2.2s",
+  "decisions": [
+   {
+    "intent": null,
+    "ms": null,
+    "reply": null,
+    "params": null,
+    "line": "Intent model: intent model: error sending request for url (http://10.0.2.2:8081/v1/chat/completions): error trying to connect: tcp connect error: deadline has elapsed; not starting the general model for this"
+   },
+   {
+    "intent": "unknown",
+    "ms": 2118,
+    "reply": "I'm still getting ready: the on-device model is loading. Please try again in a moment.",
+    "params": "Object {\"steps\": Null}, \"reply\": String(\"I'm still getting ready: the on-device model is loading. Please try again in a moment.\"), \"router\": Object {\"confidence\": Number(0.7342), \"intent\": String(\"file_search\"), \"ms\": Number(87.96), \"scores\": Array [Object {\"confidence\": Number(0.7342), \"intent\": String(\"file_search\")}, Object {\"confidence\": Number(0.2258), \"intent\": String(\"execute_command\")}, Object {\"confidence\": Number(0.0211), \"intent\": String(\"file_batch_op\")}], \"track\": String(\"SYSTEM_COMMAND\")},",
+    "line": null
+   },
+   {
+    "intent": null,
+    "ms": null,
+    "reply": null,
+    "params": null,
+    "line": "Intent model: intent model: HTTP 503 Service Unavailable; not starting the general model for this"
+   },
+   {
+    "intent": "unknown",
+    "ms": 839,
+    "reply": "I'm still getting ready: the on-device model is loading. Please try again in a moment.",
+    "params": "Object {\"steps\": Null}, \"reply\": String(\"I'm still getting ready: the on-device model is loading. Please try again in a moment.\"), \"router\": Object {\"confidence\": Number(0.6442), \"intent\": String(\"create_note\"), \"ms\": Number(162.93), \"scores\": Array [Object {\"confidence\": Number(0.6442), \"intent\": String(\"create_note\")}, Object {\"confidence\": Number(0.2109), \"intent\": String(\"generate_text\")}, Object {\"confidence\": Number(0.0239), \"intent\": String(\"generate_text\")}], \"track\": String(\"CONTENT_GENERATION\"",
+    "line": null
+   },
+   {
+    "intent": null,
+    "ms": null,
+    "reply": null,
+    "params": null,
+    "line": "LLM: intent model ready"
+   },
+   {
+    "intent": "files",
+    "ms": 495,
+    "reply": "Searching for PDFs over 1 MB in Downloads.",
+    "params": "Object {\"folder\": String(\"~/Downloads\"), \"kind\": String(\"pdf\"), \"min_size_mb\": Number(1), \"op\": String(\"search\"), \"query\": String(\"\"), \"steps\": Null}, \"reply\": String(\"Searching for PDFs over 1 MB in Downloads.\"), \"router\": Object {\"confidence\": Number(0.7342), \"intent\": String(\"file_search\"), \"ms\": Number(98.22), \"scores\": Array [Object {\"confidence\": Number(0.7342), \"intent\": String(\"file_search\")}, Object {\"confidence\": Number(0.2258), \"intent\": String(\"execute_command\")}, Object {\"confidence\": Numbe",
+    "line": null
+   }
+  ],
+  "audit": [
+   {
+    "event": "os_action",
+    "data": {
+     "action": "files",
+     "app": null,
+     "name": null,
+     "op": "search",
+     "path": null,
+     "paths": null,
+     "result": {
+      "files": [
+       {
+        "is_dir": false,
+        "modified": 1792759685,
+        "name": "report-april.pdf",
+        "path": "/home/osaima/Downloads/report-april.pdf",
+        "size": 3000009
+       },
+       {
+        "is_dir": false,
+        "modified": 1792759685,
+        "name": "report-march.pdf",
+        "path": "/home/osaima/Downloads/report-march.pdf",
+        "size": 3000009
+       },
+       {
+        "is_dir": false,
+        "modified": 1792759685,
+        "name": "invoice-march.pdf",
+        "path": "/home/osaima/Downloads/invoice-march.pdf",
+        "size": 3000009
+       },
+       {
+        "is_dir": false,
+        "modified": 1792759685,
+        "name": "project-report.pdf",
+        "path": "/home/osaima/Downloads/project-report.pdf",
+        "size": 3000009
+       }
+      ],
+      "folder": "/home/osaima/Downloads",
+      "total": 4
+     },
+     "tier": "read_only",
+     "to": null
+    }
+   }
+  ],
+  "wall_s": 30.6,
+  "shot": "B-gpu-kill-restart-b.png",
+  "section": "B",
+  "step": "gpu-kill-restart",
+  "expect": "answers on CPU with an honest note; GPU mode resumes"
+ },
+ {
+  "offline_weather": {
+   "t": 1.5,
+   "d": [
+    {
+     "intent": "weather",
+     "ms": 64,
+     "reply": "Here's the weather.",
+     "params": "Object {}, \"reply\": String(\"Here's the weather.\"), \"router\": Object {\"confidence\": Number(0.9992), \"intent\": String(\"weather\"), \"ms\": Number(52.79), \"scores\": Array [Object {\"confidence\": Number(0.9992), \"intent\": String(\"weather\")}, Object {\"confidence\": Number(0.0001), \"intent\": String(\"generate_text\")}, Object {\"confidence\": Number(0.0001), \"intent\": String(\"search_web\")}], \"track\": String(\"SYSTEM_COMMAND\")}, \"source\": String(\"fast\")}",
+     "line": null
+    }
+   ],
+   "shot": "B-offline-weather.png"
+  },
+  "offline_search": {
+   "t": 1.6,
+   "d": [
+    {
+     "intent": "search_web",
+     "ms": 136,
+     "reply": "Searching the web for \\\"osaima operating system\\\".",
+     "params": "Object {\"query\": String(\"osaima operating system\")}, \"reply\": String(\"Searching the web for \\\"osaima operating system\\\".\"), \"router\": Object {\"confidence\": Number(0.5985), \"intent\": String(\"search_web\"), \"ms\": Number(118.14), \"scores\": Array [Object {\"confidence\": Number(0.5985), \"intent\": String(\"search_web\")}, Object {\"confidence\": Number(0.1096), \"intent\": String(\"open_app\")}, Object {\"confidence\": Number(0.0988), \"intent\": String(\"orchestrate\")}], \"track\": String(\"SYSTEM_COMMAND\")}, \"source\": String",
+     "line": null
+    }
+   ],
+   "shot": "B-offline-search.png"
+  },
+  "online_weather": {
+   "t": 2.2,
+   "d": [
+    {
+     "intent": "weather",
+     "ms": 134,
+     "reply": "Here's the weather.",
+     "params": "Object {}, \"reply\": String(\"Here's the weather.\"), \"router\": Object {\"confidence\": Number(0.9992), \"intent\": String(\"weather\"), \"ms\": Number(120.72), \"scores\": Array [Object {\"confidence\": Number(0.9992), \"intent\": String(\"weather\")}, Object {\"confidence\": Number(0.0001), \"intent\": String(\"generate_text\")}, Object {\"confidence\": Number(0.0001), \"intent\": String(\"search_web\")}], \"track\": String(\"SYSTEM_COMMAND\")}, \"source\": String(\"fast\")}",
+     "line": null
+    }
+   ],
+   "shot": "B-online-weather.png"
+  },
+  "check": "see shots: offline must not show invented weather or results",
+  "decisions": [
+   {
+    "intent": "files",
+    "ms": 495,
+    "reply": "Searching for PDFs over 1 MB in Downloads.",
+    "params": "Object {\"folder\": String(\"~/Downloads\"), \"kind\": String(\"pdf\"), \"min_size_mb\": Number(1), \"op\": String(\"search\"), \"query\": String(\"\"), \"steps\": Null}, \"reply\": String(\"Searching for PDFs over 1 MB in Downloads.\"), \"router\": Object {\"confidence\": Number(0.7342), \"intent\": String(\"file_search\"), \"ms\": Number(98.22), \"scores\": Array [Object {\"confidence\": Number(0.7342), \"intent\": String(\"file_search\")}, Object {\"confidence\": Number(0.2258), \"intent\": String(\"execute_command\")}, Object {\"confidence\": Numbe",
+    "line": null
+   },
+   {
+    "intent": "weather",
+    "ms": 64,
+    "reply": "Here's the weather.",
+    "params": "Object {}, \"reply\": String(\"Here's the weather.\"), \"router\": Object {\"confidence\": Number(0.9992), \"intent\": String(\"weather\"), \"ms\": Number(52.79), \"scores\": Array [Object {\"confidence\": Number(0.9992), \"intent\": String(\"weather\")}, Object {\"confidence\": Number(0.0001), \"intent\": String(\"generate_text\")}, Object {\"confidence\": Number(0.0001), \"intent\": String(\"search_web\")}], \"track\": String(\"SYSTEM_COMMAND\")}, \"source\": String(\"fast\")}",
+    "line": null
+   },
+   {
+    "intent": "search_web",
+    "ms": 136,
+    "reply": "Searching the web for \\\"osaima operating system\\\".",
+    "params": "Object {\"query\": String(\"osaima operating system\")}, \"reply\": String(\"Searching the web for \\\"osaima operating system\\\".\"), \"router\": Object {\"confidence\": Number(0.5985), \"intent\": String(\"search_web\"), \"ms\": Number(118.14), \"scores\": Array [Object {\"confidence\": Number(0.5985), \"intent\": String(\"search_web\")}, Object {\"confidence\": Number(0.1096), \"intent\": String(\"open_app\")}, Object {\"confidence\": Number(0.0988), \"intent\": String(\"orchestrate\")}], \"track\": String(\"SYSTEM_COMMAND\")}, \"source\": String",
+    "line": null
+   },
+   {
+    "intent": "weather",
+    "ms": 134,
+    "reply": "Here's the weather.",
+    "params": "Object {}, \"reply\": String(\"Here's the weather.\"), \"router\": Object {\"confidence\": Number(0.9992), \"intent\": String(\"weather\"), \"ms\": Number(120.72), \"scores\": Array [Object {\"confidence\": Number(0.9992), \"intent\": String(\"weather\")}, Object {\"confidence\": Number(0.0001), \"intent\": String(\"generate_text\")}, Object {\"confidence\": Number(0.0001), \"intent\": String(\"search_web\")}], \"track\": String(\"SYSTEM_COMMAND\")}, \"source\": String(\"fast\")}",
+    "line": null
+   }
+  ],
+  "audit": [
+   {
+    "event": "os_action",
+    "data": {
+     "action": "browser",
+     "app": null,
+     "name": null,
+     "op": "search",
+     "path": null,
+     "paths": null,
+     "result": {
+      "searching": "osaima operating system"
+     },
+     "tier": "reversible",
+     "to": null
+    }
+   }
+  ],
+  "wall_s": 51.0,
+  "shot": "B-network-off-on-b.png",
+  "section": "B",
+  "step": "network-off-on",
+  "expect": "honest offline weather and search"
+ },
+ {
+  "t_answer_s": null,
+  "decisions": [],
+  "check": "answers after pause/resume=False",
+  "audit": [],
+  "wall_s": 100.2,
+  "shot": "B-pause-resume-b.png",
+  "section": "B",
+  "step": "pause-resume",
+  "expect": "answers after resume"
+ },
+ {
+  "locked_after_idle": true,
+  "A01-memory": {
+   "t": 1.3,
+   "intents": [
+    "system_status"
+   ]
+  },
+  "A02-find-pdfs": {
+   "t": 2.0,
+   "intents": [
+    "files"
+   ]
+  },
+  "A03-system": {
+   "t": 1.3,
+   "intents": [
+    "system_status"
+   ]
+  },
+  "A07-email": {
+   "t": 4.2,
+   "intents": [
+    "generate_text"
+   ]
+  },
+  "check": "locked=True; after unlock: A01-memory=1.3s, A02-find-pdfs=2.0s, A03-system=1.3s, A07-email=4.2s",
+  "decisions": [
+   {
+    "intent": "system_status",
+    "ms": 110,
+    "reply": "Here's how your system is doing.",
+    "params": "Object {}, \"reply\": String(\"Here's how your system is doing.\"), \"router\": Object {\"confidence\": Number(0.9903), \"intent\": String(\"system_status\"), \"ms\": Number(87.64), \"scores\": Array [Object {\"confidence\": Number(0.9903), \"intent\": String(\"system_status\")}, Object {\"confidence\": Number(0.0048), \"intent\": String(\"optimize_cpu\")}, Object {\"confidence\": Number(0.0032), \"intent\": String(\"process_list\")}], \"track\": String(\"SYSTEM_COMMAND\")}, \"source\": String(\"fast\")}",
+    "line": null
+   },
+   {
+    "intent": "files",
+    "ms": 778,
+    "reply": "Searching for PDFs over 1 MB in Downloads.",
+    "params": "Object {\"folder\": String(\"~/Downloads\"), \"kind\": String(\"pdf\"), \"min_size_mb\": Number(1), \"op\": String(\"search\"), \"query\": String(\"\"), \"steps\": Null}, \"reply\": String(\"Searching for PDFs over 1 MB in Downloads.\"), \"router\": Object {\"confidence\": Number(0.7342), \"intent\": String(\"file_search\"), \"ms\": Number(101.94), \"scores\": Array [Object {\"confidence\": Number(0.7342), \"intent\": String(\"file_search\")}, Object {\"confidence\": Number(0.2258), \"intent\": String(\"execute_command\")}, Object {\"confidence\": Numb",
+    "line": null
+   },
+   {
+    "intent": "system_status",
+    "ms": 110,
+    "reply": "Here's how your system is doing.",
+    "params": "Object {}, \"reply\": String(\"Here's how your system is doing.\"), \"router\": Object {\"confidence\": Number(0.9981), \"intent\": String(\"system_status\"), \"ms\": Number(100.86), \"scores\": Array [Object {\"confidence\": Number(0.9981), \"intent\": String(\"system_status\")}, Object {\"confidence\": Number(0.001), \"intent\": String(\"optimize_cpu\")}, Object {\"confidence\": Number(0.0002), \"intent\": String(\"process_list\")}], \"track\": String(\"SYSTEM_COMMAND\")}, \"source\": String(\"fast\")}",
+    "line": null
+   },
+   {
+    "intent": "generate_text",
+    "ms": 3626,
+    "reply": "Here you go:",
+    "params": "Object {\"content\": String(\"Subject: Meeting Request to Discuss [Topic/Agenda]\\n\\nDear [Guide's Name],\\n\\nI hope this message finds you well. I am writing to request a meeting to discuss [specific topic or agenda]. I believe that a face-to-face conversation would be beneficial for us to align on [reasons for the meeting, such as planning, feedback, or decision-making]. I am available at your convenience and would like to schedule a time that fits into your calendar.\\n\\nPlease let me know your availabilit",
+    "line": null
+   }
+  ],
+  "audit": [
+   {
+    "event": "os_action",
+    "data": {
+     "action": "files",
+     "app": null,
+     "name": null,
+     "op": "search",
+     "path": null,
+     "paths": null,
+     "result": {
+      "files": [
+       {
+        "is_dir": false,
+        "modified": 1792759685,
+        "name": "report-april.pdf",
+        "path": "/home/osaima/Downloads/report-april.pdf",
+        "size": 3000009
+       },
+       {
+        "is_dir": false,
+        "modified": 1792759685,
+        "name": "report-march.pdf",
+        "path": "/home/osaima/Downloads/report-march.pdf",
+        "size": 3000009
+       },
+       {
+        "is_dir": false,
+        "modified": 1792759685,
+        "name": "invoice-march.pdf",
+        "path": "/home/osaima/Downloads/invoice-march.pdf",
+        "size": 3000009
+       },
+       {
+        "is_dir": false,
+        "modified": 1792759685,
+        "name": "project-report.pdf",
+        "path": "/home/osaima/Downloads/project-report.pdf",
+        "size": 3000009
+       }
+      ],
+      "folder": "/home/osaima/Downloads",
+      "total": 4
+     },
+     "tier": "read_only",
+     "to": null
+    }
+   },
+   {
+    "event": "os_action",
+    "data": {
+     "action": "app",
+     "app": "compose",
+     "name": null,
+     "op": "launch",
+     "path": null,
+     "paths": null,
+     "result": {
+      "focused": {
+       "app": "osaima-shell",
+       "focused": false,
+       "id": 7,
+       "title": "OSAIMA Compose",
+       "workspace": "1"
+      }
+     },
+     "tier": "reversible",
+     "to": null
+    }
+   }
+  ],
+  "wall_s": 1224.6,
+  "shot": "B-idle-20min-b.png",
+  "section": "B",
+  "step": "idle-20min",
+  "expect": "locks; after unlock the demo steps work"
+ },
+ {
+  "requests": 60,
+  "answered": 60,
+  "missed": [],
+  "p50_s": 1.5,
+  "mem_samples": [
+   {
+    "t_min": 0.1,
+    "mem": "python3=13 WebKitNetworkPr=86 llama-server=497 swayidle=3 swaybg=5 swaymsg=1 osaima-mcp-daem=19 WebKitWebProces=397 sway=41 osaima-shell=266 waybar=47 python=188 \nMem:            5890        1711        1982         337        2761        4178\n%Cpu(s):  5.5 us, 10.7 sy,  0.0 ni, 83.0 id,  0.0 wa,  0.0 hi,  0.8 si,  0.0 st"
+   },
+   {
+    "t_min": 5.1,
+    "mem": "python3=13 WebKitNetworkPr=86 llama-server=497 swayidle=3 swaybg=5 swaymsg=1 osaima-mcp-daem=19 WebKitWebProces=412 sway=41 osaima-shell=266 waybar=47 python=188 \nMem:            5890        1662        2031         337        2762        4228\n%Cpu(s):  0.8 us,  1.4 sy,  0.0 ni, 97.7 id,  0.0 wa,  0.0 hi,  0.1 si,  0.0 st"
+   },
+   {
+    "t_min": 10.2,
+    "mem": "python3=13 WebKitNetworkPr=86 llama-server=497 swayidle=3 swaybg=5 swaymsg=1 osaima-mcp-daem=19 WebKitWebProces=406 sway=39 osaima-shell=266 waybar=47 python=188 \nMem:            5890        1678        2015         336        2760        4212\n%Cpu(s):  1.1 us,  1.7 sy,  0.0 ni, 97.1 id,  0.0 wa,  0.0 hi,  0.1 si,  0.0 st"
+   },
+   {
+    "t_min": 15.2,
+    "mem": "python3=13 WebKitNetworkPr=85 llama-server=497 swayidle=3 swaybg=5 swaymsg=1 osaima-mcp-daem=19 WebKitWebProces=406 sway=39 osaima-shell=266 waybar=47 python=188 \nMem:            5890        1682        2011         336        2760        4207\n%Cpu(s):  1.9 us,  1.8 sy,  0.0 ni, 96.2 id,  0.0 wa,  0.0 hi,  0.1 si,  0.0 st"
+   },
+   {
+    "t_min": 20.2,
+    "mem": "python3=13 WebKitNetworkPr=86 llama-server=497 swayidle=3 swaybg=5 swaymsg=1 osaima-bt=5 osaima-mcp-daem=19 WebKitWebProces=403 sway=41 osaima-shell=266 waybar=47 python=188 \nMem:            5890        1676        2016         338        2762        4213\n%Cpu(s):  1.0 us,  1.5 sy,  0.0 ni, 97.2 id,  0.0 wa,  0.0 hi,  0.3 si,  0.0 st"
+   },
+   {
+    "t_min": 25.3,
+    "mem": "python3=13 WebKitNetworkPr=86 llama-server=497 swayidle=3 swaybg=5 swaymsg=1 osaima-bt=5 osaima-mcp-daem=19 WebKitWebProces=398 sway=41 osaima-shell=267 waybar=47 python=188 \nMem:            5890        1686        2006         338        2762        4203\n%Cpu(s):  0.8 us,  2.0 sy,  0.0 ni, 97.1 id,  0.0 wa,  0.0 hi,  0.1 si,  0.0 st"
+   },
+   {
+    "t_min": 30.3,
+    "mem": "python3=13 WebKitNetworkPr=85 llama-server=497 swayidle=3 swaybg=5 swaymsg=1 osaima-mcp-daem=19 WebKitWebProces=395 sway=41 osaima-shell=266 waybar=47 python=188 \nMem:            5890        1690        2003         338        2763        4199\n%Cpu(s):  5.0 us,  2.8 sy,  0.0 ni, 91.9 id,  0.0 wa,  0.0 hi,  0.2 si,  0.0 st"
+   }
+  ],
+  "check": "60/60 answered within 45 s",
+  "decisions": [
+   {
+    "intent": "system_status",
+    "ms": 138,
+    "reply": "Here's how your system is doing.",
+    "params": "Object {}, \"reply\": String(\"Here's how your system is doing.\"), \"router\": Object {\"confidence\": Number(0.9903), \"intent\": String(\"system_status\"), \"ms\": Number(119.01), \"scores\": Array [Object {\"confidence\": Number(0.9903), \"intent\": String(\"system_status\")}, Object {\"confidence\": Number(0.0048), \"intent\": String(\"optimize_cpu\")}, Object {\"confidence\": Number(0.0032), \"intent\": String(\"process_list\")}], \"track\": String(\"SYSTEM_COMMAND\")}, \"source\": String(\"fast\")}",
+    "line": null
+   },
+   {
+    "intent": "system_status",
+    "ms": 164,
+    "reply": "Here's how your system is doing.",
+    "params": "Object {}, \"reply\": String(\"Here's how your system is doing.\"), \"router\": Object {\"confidence\": Number(0.9981), \"intent\": String(\"system_status\"), \"ms\": Number(150.55), \"scores\": Array [Object {\"confidence\": Number(0.9981), \"intent\": String(\"system_status\")}, Object {\"confidence\": Number(0.001), \"intent\": String(\"optimize_cpu\")}, Object {\"confidence\": Number(0.0002), \"intent\": String(\"process_list\")}], \"track\": String(\"SYSTEM_COMMAND\")}, \"source\": String(\"fast\")}",
+    "line": null
+   },
+   {
+    "intent": "calculator",
+    "ms": 126,
+    "reply": "(15/100*2400) = 360",
+    "params": "Object {\"expression\": String(\"(15/100*2400)\"), \"result\": Number(360)}, \"reply\": String(\"(15/100*2400) = 360\"), \"router\": Object {\"confidence\": Number(0.9884), \"intent\": String(\"calculator\"), \"ms\": Number(102.17), \"scores\": Array [Object {\"confidence\": Number(0.9884), \"intent\": String(\"calculator\")}, Object {\"confidence\": Number(0.0025), \"intent\": String(\"generate_text\")}, Object {\"confidence\": Number(0.0019), \"intent\": String(\"system_status\")}], \"track\": String(\"SYSTEM_COMMAND\")}, \"source\": String(\"fast",
+    "line": null
+   },
+   {
+    "intent": "files",
+    "ms": 685,
+    "reply": "Searching for PDFs over 1 MB in Downloads.",
+    "params": "Object {\"folder\": String(\"~/Downloads\"), \"kind\": String(\"pdf\"), \"min_size_mb\": Number(1), \"op\": String(\"search\"), \"query\": String(\"\"), \"steps\": Null}, \"reply\": String(\"Searching for PDFs over 1 MB in Downloads.\"), \"router\": Object {\"confidence\": Number(0.7342), \"intent\": String(\"file_search\"), \"ms\": Number(138.58), \"scores\": Array [Object {\"confidence\": Number(0.7342), \"intent\": String(\"file_search\")}, Object {\"confidence\": Number(0.2258), \"intent\": String(\"execute_command\")}, Object {\"confidence\": Numb",
+    "line": null
+   },
+   {
+    "intent": "calendar",
+    "ms": 67,
+    "reply": "Here is the calendar.",
+    "params": "Object {}, \"reply\": String(\"Here is the calendar.\"), \"router\": Object {\"confidence\": Number(0.9692), \"intent\": String(\"calendar\"), \"ms\": Number(56.19), \"scores\": Array [Object {\"confidence\": Number(0.9692), \"intent\": String(\"calendar\")}, Object {\"confidence\": Number(0.0215), \"intent\": String(\"timer\")}, Object {\"confidence\": Number(0.0044), \"intent\": String(\"schedule_event\")}], \"track\": String(\"SYSTEM_COMMAND\")}, \"source\": String(\"fast\")}",
+    "line": null
+   },
+   {
+    "intent": null,
+    "ms": null,
+    "reply": null,
+    "params": null,
+    "line": "Intent classification failed: The model returned no text"
+   },
+   {
+    "intent": "os_action",
+    "ms": 723,
+    "reply": "Turning on night light.",
+    "params": "Object {\"action\": String(\"settings\"), \"op\": String(\"night_light\"), \"steps\": Null, \"value\": Bool(true)}, \"reply\": String(\"Turning on night light.\"), \"router\": Object {\"confidence\": Number(0.8317), \"intent\": String(\"brightness_control\"), \"ms\": Number(139.36), \"scores\": Array [Object {\"confidence\": Number(0.8317), \"intent\": String(\"brightness_control\")}, Object {\"confidence\": Number(0.0258), \"intent\": String(\"execute_command\")}, Object {\"confidence\": Number(0.0237), \"intent\": String(\"shutdown\")}], \"track\":",
+    "line": null
+   },
+   {
+    "intent": "generate_text",
+    "ms": 1360,
+    "reply": "Here you go:",
+    "params": "Object {\"content\": String(\"DNS stands for Domain Name System, which translates human-friendly domain names into IP addresses that computers use to identify each other on the network.\"), \"steps\": Null, \"title\": String(\"DNS Explanation\")}, \"reply\": String(\"Here you go:\"), \"router\": Object {\"confidence\": Number(0.9811), \"intent\": String(\"explain_concept\"), \"ms\": Number(73.93), \"scores\": Array [Object {\"confidence\": Number(0.9811), \"intent\": String(\"generate_text\")}, Object {\"confidence\": Number(0.015), \"in",
+    "line": null
+   },
+   {
+    "intent": "system_status",
+    "ms": 144,
+    "reply": "Here's how your system is doing.",
+    "params": "Object {}, \"reply\": String(\"Here's how your system is doing.\"), \"router\": Object {\"confidence\": Number(0.9903), \"intent\": String(\"system_status\"), \"ms\": Number(120.89), \"scores\": Array [Object {\"confidence\": Number(0.9903), \"intent\": String(\"system_status\")}, Object {\"confidence\": Number(0.0048), \"intent\": String(\"optimize_cpu\")}, Object {\"confidence\": Number(0.0032), \"intent\": String(\"process_list\")}], \"track\": String(\"SYSTEM_COMMAND\")}, \"source\": String(\"fast\")}",
+    "line": null
+   },
+   {
+    "intent": "system_status",
+    "ms": 129,
+    "reply": "Here's how your system is doing.",
+    "params": "Object {}, \"reply\": String(\"Here's how your system is doing.\"), \"router\": Object {\"confidence\": Number(0.9981), \"intent\": String(\"system_status\"), \"ms\": Number(105.66), \"scores\": Array [Object {\"confidence\": Number(0.9981), \"intent\": String(\"system_status\")}, Object {\"confidence\": Number(0.001), \"intent\": String(\"optimize_cpu\")}, Object {\"confidence\": Number(0.0002), \"intent\": String(\"process_list\")}], \"track\": String(\"SYSTEM_COMMAND\")}, \"source\": String(\"fast\")}",
+    "line": null
+   },
+   {
+    "intent": "calculator",
+    "ms": 91,
+    "reply": "(15/100*2400) = 360",
+    "params": "Object {\"expression\": String(\"(15/100*2400)\"), \"result\": Number(360)}, \"reply\": String(\"(15/100*2400) = 360\"), \"router\": Object {\"confidence\": Number(0.9884), \"intent\": String(\"calculator\"), \"ms\": Number(69.98), \"scores\": Array [Object {\"confidence\": Number(0.9884), \"intent\": String(\"calculator\")}, Object {\"confidence\": Number(0.0025), \"intent\": String(\"generate_text\")}, Object {\"confidence\": Number(0.0019), \"intent\": String(\"system_status\")}], \"track\": String(\"SYSTEM_COMMAND\")}, \"source\": String(\"fast\"",
+    "line": null
+   },
+   {
+    "intent": "files",
+    "ms": 618,
+    "reply": "Searching for PDFs over 1 MB in Downloads.",
+    "params": "Object {\"folder\": String(\"~/Downloads\"), \"kind\": String(\"pdf\"), \"min_size_mb\": Number(1), \"op\": String(\"search\"), \"query\": String(\"\"), \"steps\": Null}, \"reply\": String(\"Searching for PDFs over 1 MB in Downloads.\"), \"router\": Object {\"confidence\": Number(0.7342), \"intent\": String(\"file_search\"), \"ms\": Number(64.69), \"scores\": Array [Object {\"confidence\": Number(0.7342), \"intent\": String(\"file_search\")}, Object {\"confidence\": Number(0.2258), \"intent\": String(\"execute_command\")}, Object {\"confidence\": Numbe",
+    "line": null
+   },
+   {
+    "intent": "calendar",
+    "ms": 69,
+    "reply": "Here is the calendar.",
+    "params": "Object {}, \"reply\": String(\"Here is the calendar.\"), \"router\": Object {\"confidence\": Number(0.9692), \"intent\": String(\"calendar\"), \"ms\": Number(60.44), \"scores\": Array [Object {\"confidence\": Number(0.9692), \"intent\": String(\"calendar\")}, Object {\"confidence\": Number(0.0215), \"intent\": String(\"timer\")}, Object {\"confidence\": Number(0.0044), \"intent\": String(\"schedule_event\")}], \"track\": String(\"SYSTEM_COMMAND\")}, \"source\": String(\"fast\")}",
+    "line": null
+   },
+   {
+    "intent": "generate_text",
+    "ms": 1078,
+    "reply": "Here you go:",
+    "params": "Object {\"content\": String(\"Hello, Guide!\"), \"steps\": Null, \"title\": String(\"Hello, Guide!\")}, \"reply\": String(\"Here you go:\"), \"router\": Object {\"confidence\": Number(0.6442), \"intent\": String(\"create_note\"), \"ms\": Number(116.54), \"scores\": Array [Object {\"confidence\": Number(0.6442), \"intent\": String(\"create_note\")}, Object {\"confidence\": Number(0.2109), \"intent\": String(\"generate_text\")}, Object {\"confidence\": Number(0.0239), \"intent\": String(\"generate_text\")}], \"track\": String(\"CONTENT_GENERATION\")}, ",
+    "line": null
+   },
+   {
+    "intent": "os_action",
+    "ms": 572,
+    "reply": "Turning on night light.",
+    "params": "Object {\"action\": String(\"settings\"), \"op\": String(\"night_light\"), \"steps\": Null, \"value\": Bool(true)}, \"reply\": String(\"Turning on night light.\"), \"router\": Object {\"confidence\": Number(0.8317), \"intent\": String(\"brightness_control\"), \"ms\": Number(65.12), \"scores\": Array [Object {\"confidence\": Number(0.8317), \"intent\": String(\"brightness_control\")}, Object {\"confidence\": Number(0.0258), \"intent\": String(\"execute_command\")}, Object {\"confidence\": Number(0.0237), \"intent\": String(\"shutdown\")}], \"track\": ",
+    "line": null
+   },
+   {
+    "intent": "generate_text",
+    "ms": 1106,
+    "reply": "Here you go:",
+    "params": "Object {\"content\": String(\"DNS stands for Domain Name System, which translates human-friendly domain names to IP addresses that computers use to identify each other on the network.\"), \"steps\": Null, \"title\": String(\"DNS Explanation\")}, \"reply\": String(\"Here you go:\"), \"router\": Object {\"confidence\": Number(0.9811), \"intent\": String(\"explain_concept\"), \"ms\": Number(137.43), \"scores\": Array [Object {\"confidence\": Number(0.9811), \"intent\": String(\"generate_text\")}, Object {\"confidence\": Number(0.015), \"int",
+    "line": null
+   },
+   {
+    "intent": "system_status",
+    "ms": 148,
+    "reply": "Here's how your system is doing.",
+    "params": "Object {}, \"reply\": String(\"Here's how your system is doing.\"), \"router\": Object {\"confidence\": Number(0.9903), \"intent\": String(\"system_status\"), \"ms\": Number(118.16), \"scores\": Array [Object {\"confidence\": Number(0.9903), \"intent\": String(\"system_status\")}, Object {\"confidence\": Number(0.0048), \"intent\": String(\"optimize_cpu\")}, Object {\"confidence\": Number(0.0032), \"intent\": String(\"process_list\")}], \"track\": String(\"SYSTEM_COMMAND\")}, \"source\": String(\"fast\")}",
+    "line": null
+   },
+   {
+    "intent": "system_status",
+    "ms": 146,
+    "reply": "Here's how your system is doing.",
+    "params": "Object {}, \"reply\": String(\"Here's how your system is doing.\"), \"router\": Object {\"confidence\": Number(0.9981), \"intent\": String(\"system_status\"), \"ms\": Number(122.48), \"scores\": Array [Object {\"confidence\": Number(0.9981), \"intent\": String(\"system_status\")}, Object {\"confidence\": Number(0.001), \"intent\": String(\"optimize_cpu\")}, Object {\"confidence\": Number(0.0002), \"intent\": String(\"process_list\")}], \"track\": String(\"SYSTEM_COMMAND\")}, \"source\": String(\"fast\")}",
+    "line": null
+   },
+   {
+    "intent": "calculator",
+    "ms": 149,
+    "reply": "(15/100*2400) = 360",
+    "params": "Object {\"expression\": String(\"(15/100*2400)\"), \"result\": Number(360)}, \"reply\": String(\"(15/100*2400) = 360\"), \"router\": Object {\"confidence\": Number(0.9884), \"intent\": String(\"calculator\"), \"ms\": Number(101.16), \"scores\": Array [Object {\"confidence\": Number(0.9884), \"intent\": String(\"calculator\")}, Object {\"confidence\": Number(0.0025), \"intent\": String(\"generate_text\")}, Object {\"confidence\": Number(0.0019), \"intent\": String(\"system_status\")}], \"track\": String(\"SYSTEM_COMMAND\")}, \"source\": String(\"fast",
+    "line": null
+   },
+   {
+    "intent": "files",
+    "ms": 765,
+    "reply": "Searching for PDFs over 1 MB in Downloads.",
+    "params": "Object {\"folder\": String(\"~/Downloads\"), \"kind\": String(\"pdf\"), \"min_size_mb\": Number(1), \"op\": String(\"search\"), \"query\": String(\"\"), \"steps\": Null}, \"reply\": String(\"Searching for PDFs over 1 MB in Downloads.\"), \"router\": Object {\"confidence\": Number(0.7342), \"intent\": String(\"file_search\"), \"ms\": Number(87.32), \"scores\": Array [Object {\"confidence\": Number(0.7342), \"intent\": String(\"file_search\")}, Object {\"confidence\": Number(0.2258), \"intent\": String(\"execute_command\")}, Object {\"confidence\": Numbe",
+    "line": null
+   },
+   {
+    "intent": "calendar",
+    "ms": 135,
+    "reply": "Here is the calendar.",
+    "params": "Object {}, \"reply\": String(\"Here is the calendar.\"), \"router\": Object {\"confidence\": Number(0.9692), \"intent\": String(\"calendar\"), \"ms\": Number(102.56), \"scores\": Array [Object {\"confidence\": Number(0.9692), \"intent\": String(\"calendar\")}, Object {\"confidence\": Number(0.0215), \"intent\": String(\"timer\")}, Object {\"confidence\": Number(0.0044), \"intent\": String(\"schedule_event\")}], \"track\": String(\"SYSTEM_COMMAND\")}, \"source\": String(\"fast\")}",
+    "line": null
+   },
+   {
+    "intent": null,
+    "ms": null,
+    "reply": null,
+    "params": null,
+    "line": "Intent classification failed: The model returned no text"
+   },
+   {
+    "intent": "os_action",
+    "ms": 719,
+    "reply": "Turning on night light.",
+    "params": "Object {\"action\": String(\"settings\"), \"op\": String(\"night_light\"), \"steps\": Null, \"value\": Bool(true)}, \"reply\": String(\"Turning on night light.\"), \"router\": Object {\"confidence\": Number(0.8317), \"intent\": String(\"brightness_control\"), \"ms\": Number(126.31), \"scores\": Array [Object {\"confidence\": Number(0.8317), \"intent\": String(\"brightness_control\")}, Object {\"confidence\": Number(0.0258), \"intent\": String(\"execute_command\")}, Object {\"confidence\": Number(0.0237), \"intent\": String(\"shutdown\")}], \"track\":",
+    "line": null
+   },
+   {
+    "intent": "generate_text",
+    "ms": 1045,
+    "reply": "Here you go:",
+    "params": "Object {\"content\": String(\"DNS stands for Domain Name System, which translates human-friendly domain names to IP addresses that computers use to identify each other on the network.\"), \"steps\": Null, \"title\": String(\"DNS Explanation\")}, \"reply\": String(\"Here you go:\"), \"router\": Object {\"confidence\": Number(0.9811), \"intent\": String(\"explain_concept\"), \"ms\": Number(87.06), \"scores\": Array [Object {\"confidence\": Number(0.9811), \"intent\": String(\"generate_text\")}, Object {\"confidence\": Number(0.015), \"inte",
+    "line": null
+   },
+   {
+    "intent": "system_status",
+    "ms": 81,
+    "reply": "Here's how your system is doing.",
+    "params": "Object {}, \"reply\": String(\"Here's how your system is doing.\"), \"router\": Object {\"confidence\": Number(0.9903), \"intent\": String(\"system_status\"), \"ms\": Number(71.02), \"scores\": Array [Object {\"confidence\": Number(0.9903), \"intent\": String(\"system_status\")}, Object {\"confidence\": Number(0.0048), \"intent\": String(\"optimize_cpu\")}, Object {\"confidence\": Number(0.0032), \"intent\": String(\"process_list\")}], \"track\": String(\"SYSTEM_COMMAND\")}, \"source\": String(\"fast\")}",
+    "line": null
+   },
+   {
+    "intent": "system_status",
+    "ms": 128,
+    "reply": "Here's how your system is doing.",
+    "params": "Object {}, \"reply\": String(\"Here's how your system is doing.\"), \"router\": Object {\"confidence\": Number(0.9981), \"intent\": String(\"system_status\"), \"ms\": Number(99.39), \"scores\": Array [Object {\"confidence\": Number(0.9981), \"intent\": String(\"system_status\")}, Object {\"confidence\": Number(0.001), \"intent\": String(\"optimize_cpu\")}, Object {\"confidence\": Number(0.0002), \"intent\": String(\"process_list\")}], \"track\": String(\"SYSTEM_COMMAND\")}, \"source\": String(\"fast\")}",
+    "line": null
+   },
+   {
+    "intent": "calculator",
+    "ms": 75,
+    "reply": "(15/100*2400) = 360",
+    "params": "Object {\"expression\": String(\"(15/100*2400)\"), \"result\": Number(360)}, \"reply\": String(\"(15/100*2400) = 360\"), \"router\": Object {\"confidence\": Number(0.9884), \"intent\": String(\"calculator\"), \"ms\": Number(65.51), \"scores\": Array [Object {\"confidence\": Number(0.9884), \"intent\": String(\"calculator\")}, Object {\"confidence\": Number(0.0025), \"intent\": String(\"generate_text\")}, Object {\"confidence\": Number(0.0019), \"intent\": String(\"system_status\")}], \"track\": String(\"SYSTEM_COMMAND\")}, \"source\": String(\"fast\"",
+    "line": null
+   },
+   {
+    "intent": "files",
+    "ms": 699,
+    "reply": "Searching for PDFs over 1 MB in Downloads.",
+    "params": "Object {\"folder\": String(\"~/Downloads\"), \"kind\": String(\"pdf\"), \"min_size_mb\": Number(1), \"op\": String(\"search\"), \"query\": String(\"\"), \"steps\": Null}, \"reply\": String(\"Searching for PDFs over 1 MB in Downloads.\"), \"router\": Object {\"confidence\": Number(0.7342), \"intent\": String(\"file_search\"), \"ms\": Number(139.27), \"scores\": Array [Object {\"confidence\": Number(0.7342), \"intent\": String(\"file_search\")}, Object {\"confidence\": Number(0.2258), \"intent\": String(\"execute_command\")}, Object {\"confidence\": Numb",
+    "line": null
+   },
+   {
+    "intent": "calendar",
+    "ms": 144,
+    "reply": "Here is the calendar.",
+    "params": "Object {}, \"reply\": String(\"Here is the calendar.\"), \"router\": Object {\"confidence\": Number(0.9692), \"intent\": String(\"calendar\"), \"ms\": Number(126.41), \"scores\": Array [Object {\"confidence\": Number(0.9692), \"intent\": String(\"calendar\")}, Object {\"confidence\": Number(0.0215), \"intent\": String(\"timer\")}, Object {\"confidence\": Number(0.0044), \"intent\": String(\"schedule_event\")}], \"track\": String(\"SYSTEM_COMMAND\")}, \"source\": String(\"fast\")}",
+    "line": null
+   },
+   {
+    "intent": null,
+    "ms": null,
+    "reply": null,
+    "params": null,
+    "line": "Intent classification failed: The model returned no text"
+   },
+   {
+    "intent": "os_action",
+    "ms": 743,
+    "reply": "Turning on night light.",
+    "params": "Object {\"action\": String(\"settings\"), \"op\": String(\"night_light\"), \"steps\": Null, \"value\": Bool(true)}, \"reply\": String(\"Turning on night light.\"), \"router\": Object {\"confidence\": Number(0.8317), \"intent\": String(\"brightness_control\"), \"ms\": Number(114.29), \"scores\": Array [Object {\"confidence\": Number(0.8317), \"intent\": String(\"brightness_control\")}, Object {\"confidence\": Number(0.0258), \"intent\": String(\"execute_command\")}, Object {\"confidence\": Number(0.0237), \"intent\": String(\"shutdown\")}], \"track\":",
+    "line": null
+   },
+   {
+    "intent": "generate_text",
+    "ms": 1346,
+    "reply": "Here you go:",
+    "params": "Object {\"content\": String(\"DNS stands for Domain Name System, which translates human-friendly domain names into IP addresses that computers use to identify each other on the network.\"), \"steps\": Null, \"title\": String(\"DNS Explanation\")}, \"reply\": String(\"Here you go:\"), \"router\": Object {\"confidence\": Number(0.9811), \"intent\": String(\"explain_concept\"), \"ms\": Number(88.85), \"scores\": Array [Object {\"confidence\": Number(0.9811), \"intent\": String(\"generate_text\")}, Object {\"confidence\": Number(0.015), \"in",
+    "line": null
+   },
+   {
+    "intent": "system_status",
+    "ms": 108,
+    "reply": "Here's how your system is doing.",
+    "params": "Object {}, \"reply\": String(\"Here's how your system is doing.\"), \"router\": Object {\"confidence\": Number(0.9903), \"intent\": String(\"system_status\"), \"ms\": Number(94.2), \"scores\": Array [Object {\"confidence\": Number(0.9903), \"intent\": String(\"system_status\")}, Object {\"confidence\": Number(0.0048), \"intent\": String(\"optimize_cpu\")}, Object {\"confidence\": Number(0.0032), \"intent\": String(\"process_list\")}], \"track\": String(\"SYSTEM_COMMAND\")}, \"source\": String(\"fast\")}",
+    "line": null
+   },
+   {
+    "intent": "system_status",
+    "ms": 185,
+    "reply": "Here's how your system is doing.",
+    "params": "Object {}, \"reply\": String(\"Here's how your system is doing.\"), \"router\": Object {\"confidence\": Number(0.9981), \"intent\": String(\"system_status\"), \"ms\": Number(166.03), \"scores\": Array [Object {\"confidence\": Number(0.9981), \"intent\": String(\"system_status\")}, Object {\"confidence\": Number(0.001), \"intent\": String(\"optimize_cpu\")}, Object {\"confidence\": Number(0.0002), \"intent\": String(\"process_list\")}], \"track\": String(\"SYSTEM_COMMAND\")}, \"source\": String(\"fast\")}",
+    "line": null
+   },
+   {
+    "intent": "calculator",
+    "ms": 168,
+    "reply": "(15/100*2400) = 360",
+    "params": "Object {\"expression\": String(\"(15/100*2400)\"), \"result\": Number(360)}, \"reply\": String(\"(15/100*2400) = 360\"), \"router\": Object {\"confidence\": Number(0.9884), \"intent\": String(\"calculator\"), \"ms\": Number(141.52), \"scores\": Array [Object {\"confidence\": Number(0.9884), \"intent\": String(\"calculator\")}, Object {\"confidence\": Number(0.0025), \"intent\": String(\"generate_text\")}, Object {\"confidence\": Number(0.0019), \"intent\": String(\"system_status\")}], \"track\": String(\"SYSTEM_COMMAND\")}, \"source\": String(\"fast",
+    "line": null
+   },
+   {
+    "intent": "files",
+    "ms": 740,
+    "reply": "Searching for PDFs over 1 MB in Downloads.",
+    "params": "Object {\"folder\": String(\"~/Downloads\"), \"kind\": String(\"pdf\"), \"min_size_mb\": Number(1), \"op\": String(\"search\"), \"query\": String(\"\"), \"steps\": Null}, \"reply\": String(\"Searching for PDFs over 1 MB in Downloads.\"), \"router\": Object {\"confidence\": Number(0.7342), \"intent\": String(\"file_search\"), \"ms\": Number(98.86), \"scores\": Array [Object {\"confidence\": Number(0.7342), \"intent\": String(\"file_search\")}, Object {\"confidence\": Number(0.2258), \"intent\": String(\"execute_command\")}, Object {\"confidence\": Numbe",
+    "line": null
+   },
+   {
+    "intent": "calendar",
+    "ms": 119,
+    "reply": "Here is the calendar.",
+    "params": "Object {}, \"reply\": String(\"Here is the calendar.\"), \"router\": Object {\"confidence\": Number(0.9692), \"intent\": String(\"calendar\"), \"ms\": Number(104.25), \"scores\": Array [Object {\"confidence\": Number(0.9692), \"intent\": String(\"calendar\")}, Object {\"confidence\": Number(0.0215), \"intent\": String(\"timer\")}, Object {\"confidence\": Number(0.0044), \"intent\": String(\"schedule_event\")}], \"track\": String(\"SYSTEM_COMMAND\")}, \"source\": String(\"fast\")}",
+    "line": null
+   },
+   {
+    "intent": "generate_text",
+    "ms": 1161,
+    "reply": "Here you go:",
+    "params": "Object {\"content\": String(\"Hello, Guide!\"), \"steps\": Null, \"title\": String(\"Hello, Guide!\")}, \"reply\": String(\"Here you go:\"), \"router\": Object {\"confidence\": Number(0.6442), \"intent\": String(\"create_note\"), \"ms\": Number(100.36), \"scores\": Array [Object {\"confidence\": Number(0.6442), \"intent\": String(\"create_note\")}, Object {\"confidence\": Number(0.2109), \"intent\": String(\"generate_text\")}, Object {\"confidence\": Number(0.0239), \"intent\": String(\"generate_text\")}], \"track\": String(\"CONTENT_GENERATION\")}, ",
+    "line": null
+   },
+   {
+    "intent": "os_action",
+    "ms": 469,
+    "reply": "Turning on night light.",
+    "params": "Object {\"action\": String(\"settings\"), \"op\": String(\"night_light\"), \"steps\": Null, \"value\": Bool(true)}, \"reply\": String(\"Turning on night light.\"), \"router\": Object {\"confidence\": Number(0.8317), \"intent\": String(\"brightness_control\"), \"ms\": Number(173.84), \"scores\": Array [Object {\"confidence\": Number(0.8317), \"intent\": String(\"brightness_control\")}, Object {\"confidence\": Number(0.0258), \"intent\": String(\"execute_command\")}, Object {\"confidence\": Number(0.0237), \"intent\": String(\"shutdown\")}], \"track\":",
+    "line": null
+   },
+   {
+    "intent": "generate_text",
+    "ms": 1108,
+    "reply": "Here you go:",
+    "params": "Object {\"content\": String(\"DNS stands for Domain Name System, which translates human-friendly domain names into IP addresses that computers use to identify each other on the network.\"), \"steps\": Null, \"title\": String(\"DNS Explanation\")}, \"reply\": String(\"Here you go:\"), \"router\": Object {\"confidence\": Number(0.9811), \"intent\": String(\"explain_concept\"), \"ms\": Number(43.82), \"scores\": Array [Object {\"confidence\": Number(0.9811), \"intent\": String(\"generate_text\")}, Object {\"confidence\": Number(0.015), \"in",
+    "line": null
+   },
+   {
+    "intent": "system_status",
+    "ms": 206,
+    "reply": "Here's how your system is doing.",
+    "params": "Object {}, \"reply\": String(\"Here's how your system is doing.\"), \"router\": Object {\"confidence\": Number(0.9903), \"intent\": String(\"system_status\"), \"ms\": Number(161.16), \"scores\": Array [Object {\"confidence\": Number(0.9903), \"intent\": String(\"system_status\")}, Object {\"confidence\": Number(0.0048), \"intent\": String(\"optimize_cpu\")}, Object {\"confidence\": Number(0.0032), \"intent\": String(\"process_list\")}], \"track\": String(\"SYSTEM_COMMAND\")}, \"source\": String(\"fast\")}",
+    "line": null
+   },
+   {
+    "intent": "system_status",
+    "ms": 195,
+    "reply": "Here's how your system is doing.",
+    "params": "Object {}, \"reply\": String(\"Here's how your system is doing.\"), \"router\": Object {\"confidence\": Number(0.9981), \"intent\": String(\"system_status\"), \"ms\": Number(145.77), \"scores\": Array [Object {\"confidence\": Number(0.9981), \"intent\": String(\"system_status\")}, Object {\"confidence\": Number(0.001), \"intent\": String(\"optimize_cpu\")}, Object {\"confidence\": Number(0.0002), \"intent\": String(\"process_list\")}], \"track\": String(\"SYSTEM_COMMAND\")}, \"source\": String(\"fast\")}",
+    "line": null
+   },
+   {
+    "intent": "calculator",
+    "ms": 172,
+    "reply": "(15/100*2400) = 360",
+    "params": "Object {\"expression\": String(\"(15/100*2400)\"), \"result\": Number(360)}, \"reply\": String(\"(15/100*2400) = 360\"), \"router\": Object {\"confidence\": Number(0.9884), \"intent\": String(\"calculator\"), \"ms\": Number(158.1), \"scores\": Array [Object {\"confidence\": Number(0.9884), \"intent\": String(\"calculator\")}, Object {\"confidence\": Number(0.0025), \"intent\": String(\"generate_text\")}, Object {\"confidence\": Number(0.0019), \"intent\": String(\"system_status\")}], \"track\": String(\"SYSTEM_COMMAND\")}, \"source\": String(\"fast\"",
+    "line": null
+   },
+   {
+    "intent": "files",
+    "ms": 716,
+    "reply": "Searching for PDFs over 1 MB in Downloads.",
+    "params": "Object {\"folder\": String(\"~/Downloads\"), \"kind\": String(\"pdf\"), \"min_size_mb\": Number(1), \"op\": String(\"search\"), \"query\": String(\"\"), \"steps\": Null}, \"reply\": String(\"Searching for PDFs over 1 MB in Downloads.\"), \"router\": Object {\"confidence\": Number(0.7342), \"intent\": String(\"file_search\"), \"ms\": Number(67.74), \"scores\": Array [Object {\"confidence\": Number(0.7342), \"intent\": String(\"file_search\")}, Object {\"confidence\": Number(0.2258), \"intent\": String(\"execute_command\")}, Object {\"confidence\": Numbe",
+    "line": null
+   },
+   {
+    "intent": "calendar",
+    "ms": 142,
+    "reply": "Here is the calendar.",
+    "params": "Object {}, \"reply\": String(\"Here is the calendar.\"), \"router\": Object {\"confidence\": Number(0.9692), \"intent\": String(\"calendar\"), \"ms\": Number(127.85), \"scores\": Array [Object {\"confidence\": Number(0.9692), \"intent\": String(\"calendar\")}, Object {\"confidence\": Number(0.0215), \"intent\": String(\"timer\")}, Object {\"confidence\": Number(0.0044), \"intent\": String(\"schedule_event\")}], \"track\": String(\"SYSTEM_COMMAND\")}, \"source\": String(\"fast\")}",
+    "line": null
+   },
+   {
+    "intent": null,
+    "ms": null,
+    "reply": null,
+    "params": null,
+    "line": "Intent classification failed: The model returned no text"
+   },
+   {
+    "intent": "os_action",
+    "ms": 784,
+    "reply": "Turning on night light.",
+    "params": "Object {\"action\": String(\"settings\"), \"op\": String(\"night_light\"), \"steps\": Null, \"value\": Bool(true)}, \"reply\": String(\"Turning on night light.\"), \"router\": Object {\"confidence\": Number(0.8317), \"intent\": String(\"brightness_control\"), \"ms\": Number(183.6), \"scores\": Array [Object {\"confidence\": Number(0.8317), \"intent\": String(\"brightness_control\")}, Object {\"confidence\": Number(0.0258), \"intent\": String(\"execute_command\")}, Object {\"confidence\": Number(0.0237), \"intent\": String(\"shutdown\")}], \"track\": ",
+    "line": null
+   },
+   {
+    "intent": "generate_text",
+    "ms": 1217,
+    "reply": "Here you go:",
+    "params": "Object {\"content\": String(\"DNS stands for Domain Name System, which translates human-friendly domain names to IP addresses that computers use to identify each other on the network.\"), \"steps\": Null, \"title\": String(\"DNS Explanation\")}, \"reply\": String(\"Here you go:\"), \"router\": Object {\"confidence\": Number(0.9811), \"intent\": String(\"explain_concept\"), \"ms\": Number(70.98), \"scores\": Array [Object {\"confidence\": Number(0.9811), \"intent\": String(\"generate_text\")}, Object {\"confidence\": Number(0.015), \"inte",
+    "line": null
+   },
+   {
+    "intent": "system_status",
+    "ms": 180,
+    "reply": "Here's how your system is doing.",
+    "params": "Object {}, \"reply\": String(\"Here's how your system is doing.\"), \"router\": Object {\"confidence\": Number(0.9903), \"intent\": String(\"system_status\"), \"ms\": Number(166.73), \"scores\": Array [Object {\"confidence\": Number(0.9903), \"intent\": String(\"system_status\")}, Object {\"confidence\": Number(0.0048), \"intent\": String(\"optimize_cpu\")}, Object {\"confidence\": Number(0.0032), \"intent\": String(\"process_list\")}], \"track\": String(\"SYSTEM_COMMAND\")}, \"source\": String(\"fast\")}",
+    "line": null
+   },
+   {
+    "intent": "system_status",
+    "ms": 76,
+    "reply": "Here's how your system is doing.",
+    "params": "Object {}, \"reply\": String(\"Here's how your system is doing.\"), \"router\": Object {\"confidence\": Number(0.9981), \"intent\": String(\"system_status\"), \"ms\": Number(65.42), \"scores\": Array [Object {\"confidence\": Number(0.9981), \"intent\": String(\"system_status\")}, Object {\"confidence\": Number(0.001), \"intent\": String(\"optimize_cpu\")}, Object {\"confidence\": Number(0.0002), \"intent\": String(\"process_list\")}], \"track\": String(\"SYSTEM_COMMAND\")}, \"source\": String(\"fast\")}",
+    "line": null
+   },
+   {
+    "intent": "calculator",
+    "ms": 129,
+    "reply": "(15/100*2400) = 360",
+    "params": "Object {\"expression\": String(\"(15/100*2400)\"), \"result\": Number(360)}, \"reply\": String(\"(15/100*2400) = 360\"), \"router\": Object {\"confidence\": Number(0.9884), \"intent\": String(\"calculator\"), \"ms\": Number(119.65), \"scores\": Array [Object {\"confidence\": Number(0.9884), \"intent\": String(\"calculator\")}, Object {\"confidence\": Number(0.0025), \"intent\": String(\"generate_text\")}, Object {\"confidence\": Number(0.0019), \"intent\": String(\"system_status\")}], \"track\": String(\"SYSTEM_COMMAND\")}, \"source\": String(\"fast",
+    "line": null
+   },
+   {
+    "intent": "files",
+    "ms": 772,
+    "reply": "Searching for PDFs over 1 MB in Downloads.",
+    "params": "Object {\"folder\": String(\"~/Downloads\"), \"kind\": String(\"pdf\"), \"min_size_mb\": Number(1), \"op\": String(\"search\"), \"query\": String(\"\"), \"steps\": Null}, \"reply\": String(\"Searching for PDFs over 1 MB in Downloads.\"), \"router\": Object {\"confidence\": Number(0.7342), \"intent\": String(\"file_search\"), \"ms\": Number(52.13), \"scores\": Array [Object {\"confidence\": Number(0.7342), \"intent\": String(\"file_search\")}, Object {\"confidence\": Number(0.2258), \"intent\": String(\"execute_command\")}, Object {\"confidence\": Numbe",
+    "line": null
+   },
+   {
+    "intent": "calendar",
+    "ms": 157,
+    "reply": "Here is the calendar.",
+    "params": "Object {}, \"reply\": String(\"Here is the calendar.\"), \"router\": Object {\"confidence\": Number(0.9692), \"intent\": String(\"calendar\"), \"ms\": Number(142.74), \"scores\": Array [Object {\"confidence\": Number(0.9692), \"intent\": String(\"calendar\")}, Object {\"confidence\": Number(0.0215), \"intent\": String(\"timer\")}, Object {\"confidence\": Number(0.0044), \"intent\": String(\"schedule_event\")}], \"track\": String(\"SYSTEM_COMMAND\")}, \"source\": String(\"fast\")}",
+    "line": null
+   },
+   {
+    "intent": null,
+    "ms": null,
+    "reply": null,
+    "params": null,
+    "line": "Intent classification failed: The model returned no text"
+   },
+   {
+    "intent": "os_action",
+    "ms": 706,
+    "reply": "Turning on night light.",
+    "params": "Object {\"action\": String(\"settings\"), \"op\": String(\"night_light\"), \"steps\": Null, \"value\": Bool(true)}, \"reply\": String(\"Turning on night light.\"), \"router\": Object {\"confidence\": Number(0.8317), \"intent\": String(\"brightness_control\"), \"ms\": Number(72.22), \"scores\": Array [Object {\"confidence\": Number(0.8317), \"intent\": String(\"brightness_control\")}, Object {\"confidence\": Number(0.0258), \"intent\": String(\"execute_command\")}, Object {\"confidence\": Number(0.0237), \"intent\": String(\"shutdown\")}], \"track\": ",
+    "line": null
+   },
+   {
+    "intent": "generate_text",
+    "ms": 1142,
+    "reply": "Here you go:",
+    "params": "Object {\"content\": String(\"DNS stands for Domain Name System, which translates human-friendly domain names into IP addresses that computers use to identify each other on the network.\"), \"steps\": Null, \"title\": String(\"DNS Explanation\")}, \"reply\": String(\"Here you go:\"), \"router\": Object {\"confidence\": Number(0.9811), \"intent\": String(\"explain_concept\"), \"ms\": Number(122.91), \"scores\": Array [Object {\"confidence\": Number(0.9811), \"intent\": String(\"generate_text\")}, Object {\"confidence\": Number(0.015), \"i",
+    "line": null
+   },
+   {
+    "intent": "system_status",
+    "ms": 140,
+    "reply": "Here's how your system is doing.",
+    "params": "Object {}, \"reply\": String(\"Here's how your system is doing.\"), \"router\": Object {\"confidence\": Number(0.9903), \"intent\": String(\"system_status\"), \"ms\": Number(115.9), \"scores\": Array [Object {\"confidence\": Number(0.9903), \"intent\": String(\"system_status\")}, Object {\"confidence\": Number(0.0048), \"intent\": String(\"optimize_cpu\")}, Object {\"confidence\": Number(0.0032), \"intent\": String(\"process_list\")}], \"track\": String(\"SYSTEM_COMMAND\")}, \"source\": String(\"fast\")}",
+    "line": null
+   },
+   {
+    "intent": "system_status",
+    "ms": 79,
+    "reply": "Here's how your system is doing.",
+    "params": "Object {}, \"reply\": String(\"Here's how your system is doing.\"), \"router\": Object {\"confidence\": Number(0.9981), \"intent\": String(\"system_status\"), \"ms\": Number(70.12), \"scores\": Array [Object {\"confidence\": Number(0.9981), \"intent\": String(\"system_status\")}, Object {\"confidence\": Number(0.001), \"intent\": String(\"optimize_cpu\")}, Object {\"confidence\": Number(0.0002), \"intent\": String(\"process_list\")}], \"track\": String(\"SYSTEM_COMMAND\")}, \"source\": String(\"fast\")}",
+    "line": null
+   },
+   {
+    "intent": "calculator",
+    "ms": 189,
+    "reply": "(15/100*2400) = 360",
+    "params": "Object {\"expression\": String(\"(15/100*2400)\"), \"result\": Number(360)}, \"reply\": String(\"(15/100*2400) = 360\"), \"router\": Object {\"confidence\": Number(0.9884), \"intent\": String(\"calculator\"), \"ms\": Number(171.93), \"scores\": Array [Object {\"confidence\": Number(0.9884), \"intent\": String(\"calculator\")}, Object {\"confidence\": Number(0.0025), \"intent\": String(\"generate_text\")}, Object {\"confidence\": Number(0.0019), \"intent\": String(\"system_status\")}], \"track\": String(\"SYSTEM_COMMAND\")}, \"source\": String(\"fast",
+    "line": null
+   },
+   {
+    "intent": "files",
+    "ms": 680,
+    "reply": "Searching for PDFs over 1 MB in Downloads.",
+    "params": "Object {\"folder\": String(\"~/Downloads\"), \"kind\": String(\"pdf\"), \"min_size_mb\": Number(1), \"op\": String(\"search\"), \"query\": String(\"\"), \"steps\": Null}, \"reply\": String(\"Searching for PDFs over 1 MB in Downloads.\"), \"router\": Object {\"confidence\": Number(0.7342), \"intent\": String(\"file_search\"), \"ms\": Number(47.79), \"scores\": Array [Object {\"confidence\": Number(0.7342), \"intent\": String(\"file_search\")}, Object {\"confidence\": Number(0.2258), \"intent\": String(\"execute_command\")}, Object {\"confidence\": Numbe",
+    "line": null
+   }
+  ],
+  "audit": [
+   {
+    "event": "os_action",
+    "data": {
+     "action": "files",
+     "app": null,
+     "name": null,
+     "op": "search",
+     "path": null,
+     "paths": null,
+     "result": {
+      "files": [
+       {
+        "is_dir": false,
+        "modified": 1792759685,
+        "name": "report-april.pdf",
+        "path": "/home/osaima/Downloads/report-april.pdf",
+        "size": 3000009
+       },
+       {
+        "is_dir": false,
+        "modified": 1792759685,
+        "name": "report-march.pdf",
+        "path": "/home/osaima/Downloads/report-march.pdf",
+        "size": 3000009
+       },
+       {
+        "is_dir": false,
+        "modified": 1792759685,
+        "name": "invoice-march.pdf",
+        "path": "/home/osaima/Downloads/invoice-march.pdf",
+        "size": 3000009
+       },
+       {
+        "is_dir": false,
+        "modified": 1792759685,
+        "name": "project-report.pdf",
+        "path": "/home/osaima/Downloads/project-report.pdf",
+        "size": 3000009
+       }
+      ],
+      "folder": "/home/osaima/Downloads",
+      "total": 4
+     },
+     "tier": "read_only",
+     "to": null
+    }
+   },
+   {
+    "event": "os_action",
+    "data": {
+     "action": "settings",
+     "app": null,
+     "name": null,
+     "op": "night_light",
+     "path": null,
+     "paths": null,
+     "result": {
+      "night_light": true
+     },
+     "tier": "reversible",
+     "to": null
+    }
+   },
+   {
+    "event": "os_action",
+    "data": {
+     "action": "files",
+     "app": null,
+     "name": null,
+     "op": "search",
+     "path": null,
+     "paths": null,
+     "result": {
+      "files": [
+       {
+        "is_dir": false,
+        "modified": 1792759685,
+        "name": "report-april.pdf",
+        "path": "/home/osaima/Downloads/report-april.pdf",
+        "size": 3000009
+       },
+       {
+        "is_dir": false,
+        "modified": 1792759685,
+        "name": "report-march.pdf",
+        "path": "/home/osaima/Downloads/report-march.pdf",
+        "size": 3000009
+       },
+       {
+        "is_dir": false,
+        "modified": 1792759685,
+        "name": "invoice-march.pdf",
+        "path": "/home/osaima/Downloads/invoice-march.pdf",
+        "size": 3000009
+       },
+       {
+        "is_dir": false,
+        "modified": 1792759685,
+        "name": "project-report.pdf",
+        "path": "/home/osaima/Downloads/project-report.pdf",
+        "size": 3000009
+       }
+      ],
+      "folder": "/home/osaima/Downloads",
+      "total": 4
+     },
+     "tier": "read_only",
+     "to": null
+    }
+   },
+   {
+    "event": "os_action",
+    "data": {
+     "action": "settings",
+     "app": null,
+     "name": null,
+     "op": "night_light",
+     "path": null,
+     "paths": null,
+     "result": {
+      "night_light": true
+     },
+     "tier": "reversible",
+     "to": null
+    }
+   },
+   {
+    "event": "os_action",
+    "data": {
+     "action": "files",
+     "app": null,
+     "name": null,
+     "op": "search",
+     "path": null,
+     "paths": null,
+     "result": {
+      "files": [
+       {
+        "is_dir": false,
+        "modified": 1792759685,
+        "name": "report-april.pdf",
+        "path": "/home/osaima/Downloads/report-april.pdf",
+        "size": 3000009
+       },
+       {
+        "is_dir": false,
+        "modified": 1792759685,
+        "name": "report-march.pdf",
+        "path": "/home/osaima/Downloads/report-march.pdf",
+        "size": 3000009
+       },
+       {
+        "is_dir": false,
+        "modified": 1792759685,
+        "name": "invoice-march.pdf",
+        "path": "/home/osaima/Downloads/invoice-march.pdf",
+        "size": 3000009
+       },
+       {
+        "is_dir": false,
+        "modified": 1792759685,
+        "name": "project-report.pdf",
+        "path": "/home/osaima/Downloads/project-report.pdf",
+        "size": 3000009
+       }
+      ],
+      "folder": "/home/osaima/Downloads",
+      "total": 4
+     },
+     "tier": "read_only",
+     "to": null
+    }
+   },
+   {
+    "event": "os_action",
+    "data": {
+     "action": "settings",
+     "app": null,
+     "name": null,
+     "op": "night_light",
+     "path": null,
+     "paths": null,
+     "result": {
+      "night_light": true
+     },
+     "tier": "reversible",
+     "to": null
+    }
+   },
+   {
+    "event": "os_action",
+    "data": {
+     "action": "files",
+     "app": null,
+     "name": null,
+     "op": "search",
+     "path": null,
+     "paths": null,
+     "result": {
+      "files": [
+       {
+        "is_dir": false,
+        "modified": 1792759685,
+        "name": "report-april.pdf",
+        "path": "/home/osaima/Downloads/report-april.pdf",
+        "size": 3000009
+       },
+       {
+        "is_dir": false,
+        "modified": 1792759685,
+        "name": "report-march.pdf",
+        "path": "/home/osaima/Downloads/report-march.pdf",
+        "size": 3000009
+       },
+       {
+        "is_dir": false,
+        "modified": 1792759685,
+        "name": "invoice-march.pdf",
+        "path": "/home/osaima/Downloads/invoice-march.pdf",
+        "size": 3000009
+       },
+       {
+        "is_dir": false,
+        "modified": 1792759685,
+        "name": "project-report.pdf",
+        "path": "/home/osaima/Downloads/project-report.pdf",
+        "size": 3000009
+       }
+      ],
+      "folder": "/home/osaima/Downloads",
+      "total": 4
+     },
+     "tier": "read_only",
+     "to": null
+    }
+   },
+   {
+    "event": "os_action",
+    "data": {
+     "action": "settings",
+     "app": null,
+     "name": null,
+     "op": "night_light",
+     "path": null,
+     "paths": null,
+     "result": {
+      "night_light": true
+     },
+     "tier": "reversible",
+     "to": null
+    }
+   },
+   {
+    "event": "os_action",
+    "data": {
+     "action": "files",
+     "app": null,
+     "name": null,
+     "op": "search",
+     "path": null,
+     "paths": null,
+     "result": {
+      "files": [
+       {
+        "is_dir": false,
+        "modified": 1792759685,
+        "name": "report-april.pdf",
+        "path": "/home/osaima/Downloads/report-april.pdf",
+        "size": 3000009
+       },
+       {
+        "is_dir": false,
+        "modified": 1792759685,
+        "name": "report-march.pdf",
+        "path": "/home/osaima/Downloads/report-march.pdf",
+        "size": 3000009
+       },
+       {
+        "is_dir": false,
+        "modified": 1792759685,
+        "name": "invoice-march.pdf",
+        "path": "/home/osaima/Downloads/invoice-march.pdf",
+        "size": 3000009
+       },
+       {
+        "is_dir": false,
+        "modified": 1792759685,
+        "name": "project-report.pdf",
+        "path": "/home/osaima/Downloads/project-report.pdf",
+        "size": 3000009
+       }
+      ],
+      "folder": "/home/osaima/Downloads",
+      "total": 4
+     },
+     "tier": "read_only",
+     "to": null
+    }
+   },
+   {
+    "event": "os_action",
+    "data": {
+     "action": "settings",
+     "app": null,
+     "name": null,
+     "op": "night_light",
+     "path": null,
+     "paths": null,
+     "result": {
+      "night_light": true
+     },
+     "tier": "reversible",
+     "to": null
+    }
+   },
+   {
+    "event": "os_action",
+    "data": {
+     "action": "files",
+     "app": null,
+     "name": null,
+     "op": "search",
+     "path": null,
+     "paths": null,
+     "result": {
+      "files": [
+       {
+        "is_dir": false,
+        "modified": 1792759685,
+        "name": "report-april.pdf",
+        "path": "/home/osaima/Downloads/report-april.pdf",
+        "size": 3000009
+       },
+       {
+        "is_dir": false,
+        "modified": 1792759685,
+        "name": "report-march.pdf",
+        "path": "/home/osaima/Downloads/report-march.pdf",
+        "size": 3000009
+       },
+       {
+        "is_dir": false,
+        "modified": 1792759685,
+        "name": "invoice-march.pdf",
+        "path": "/home/osaima/Downloads/invoice-march.pdf",
+        "size": 3000009
+       },
+       {
+        "is_dir": false,
+        "modified": 1792759685,
+        "name": "project-report.pdf",
+        "path": "/home/osaima/Downloads/project-report.pdf",
+        "size": 3000009
+       }
+      ],
+      "folder": "/home/osaima/Downloads",
+      "total": 4
+     },
+     "tier": "read_only",
+     "to": null
+    }
+   },
+   {
+    "event": "os_action",
+    "data": {
+     "action": "settings",
+     "app": null,
+     "name": null,
+     "op": "night_light",
+     "path": null,
+     "paths": null,
+     "result": {
+      "night_light": true
+     },
+     "tier": "reversible",
+     "to": null
+    }
+   },
+   {
+    "event": "os_action",
+    "data": {
+     "action": "files",
+     "app": null,
+     "name": null,
+     "op": "search",
+     "path": null,
+     "paths": null,
+     "result": {
+      "files": [
+       {
+        "is_dir": false,
+        "modified": 1792759685,
+        "name": "report-april.pdf",
+        "path": "/home/osaima/Downloads/report-april.pdf",
+        "size": 3000009
+       },
+       {
+        "is_dir": false,
+        "modified": 1792759685,
+        "name": "report-march.pdf",
+        "path": "/home/osaima/Downloads/report-march.pdf",
+        "size": 3000009
+       },
+       {
+        "is_dir": false,
+        "modified": 1792759685,
+        "name": "invoice-march.pdf",
+        "path": "/home/osaima/Downloads/invoice-march.pdf",
+        "size": 3000009
+       },
+       {
+        "is_dir": false,
+        "modified": 1792759685,
+        "name": "project-report.pdf",
+        "path": "/home/osaima/Downloads/project-report.pdf",
+        "size": 3000009
+       }
+      ],
+      "folder": "/home/osaima/Downloads",
+      "total": 4
+     },
+     "tier": "read_only",
+     "to": null
+    }
+   },
+   {
+    "event": "os_action",
+    "data": {
+     "action": "settings",
+     "app": null,
+     "name": null,
+     "op": "night_light",
+     "path": null,
+     "paths": null,
+     "result": {
+      "night_light": true
+     },
+     "tier": "reversible",
+     "to": null
+    }
+   },
+   {
+    "event": "os_action",
+    "data": {
+     "action": "files",
+     "app": null,
+     "name": null,
+     "op": "search",
+     "path": null,
+     "paths": null,
+     "result": {
+      "files": [
+       {
+        "is_dir": false,
+        "modified": 1792759685,
+        "name": "report-april.pdf",
+        "path": "/home/osaima/Downloads/report-april.pdf",
+        "size": 3000009
+       },
+       {
+        "is_dir": false,
+        "modified": 1792759685,
+        "name": "report-march.pdf",
+        "path": "/home/osaima/Downloads/report-march.pdf",
+        "size": 3000009
+       },
+       {
+        "is_dir": false,
+        "modified": 1792759685,
+        "name": "invoice-march.pdf",
+        "path": "/home/osaima/Downloads/invoice-march.pdf",
+        "size": 3000009
+       },
+       {
+        "is_dir": false,
+        "modified": 1792759685,
+        "name": "project-report.pdf",
+        "path": "/home/osaima/Downloads/project-report.pdf",
+        "size": 3000009
+       }
+      ],
+      "folder": "/home/osaima/Downloads",
+      "total": 4
+     },
+     "tier": "read_only",
+     "to": null
+    }
+   }
+  ],
+  "wall_s": 1821.4,
+  "shot": "B-soak-30min-b.png",
+  "section": "B",
+  "step": "soak-30min",
+  "expect": "no hang, no memory growth"
+ }
+]

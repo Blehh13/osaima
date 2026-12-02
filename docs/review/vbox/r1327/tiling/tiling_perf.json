@@ -1,0 +1,264 @@
+{
+ "tiling": [
+  {
+   "step": "2 windows",
+   "pass": true,
+   "layout": {
+    "layout": "splith",
+    "children": [
+     "none",
+     "splitv"
+    ]
+   },
+   "geometry": [
+    {
+     "title": "osaima@osaima ~",
+     "x": 10,
+     "y": 75,
+     "w": 786,
+     "h": 815,
+     "floating": false
+    },
+    {
+     "title": "osaima@osaima ~",
+     "x": 804,
+     "y": 75,
+     "w": 786,
+     "h": 815,
+     "floating": false
+    }
+   ],
+   "shot": "tile-2.png"
+  },
+  {
+   "step": "3 windows",
+   "pass": true,
+   "layout": {
+    "layout": "splith",
+    "children": [
+     "none",
+     "splitv"
+    ]
+   },
+   "geometry": [
+    {
+     "title": "osaima@osaima ~",
+     "x": 10,
+     "y": 75,
+     "w": 786,
+     "h": 815,
+     "floating": false
+    },
+    {
+     "title": "osaima@osaima ~",
+     "x": 804,
+     "y": 75,
+     "w": 786,
+     "h": 388,
+     "floating": false
+    },
+    {
+     "title": "osaima@osaima ~",
+     "x": 804,
+     "y": 502,
+     "w": 786,
+     "h": 388,
+     "floating": false
+    }
+   ],
+   "shot": "tile-3.png"
+  },
+  {
+   "step": "5 windows",
+   "pass": true,
+   "layout": {
+    "layout": "splith",
+    "children": [
+     "none",
+     "splitv"
+    ]
+   },
+   "geometry": [
+    {
+     "title": "osaima@osaima ~",
+     "x": 10,
+     "y": 75,
+     "w": 786,
+     "h": 815,
+     "floating": false
+    },
+    {
+     "title": "osaima@osaima ~",
+     "x": 804,
+     "y": 75,
+     "w": 786,
+     "h": 175,
+     "floating": false
+    },
+    {
+     "title": "osaima@osaima ~",
+     "x": 804,
+     "y": 289,
+     "w": 786,
+     "h": 175,
+     "floating": false
+    },
+    {
+     "title": "osaima@osaima ~",
+     "x": 804,
+     "y": 503,
+     "w": 786,
+     "h": 175,
+     "floating": false
+    },
+    {
+     "title": "osaima@osaima ~",
+     "x": 804,
+     "y": 717,
+     "w": 786,
+     "h": 173,
+     "floating": false
+    }
+   ],
+   "shot": "tile-5.png"
+  },
+  {
+   "step": "after closing the master",
+   "pass": true,
+   "layout": {
+    "layout": "splith",
+    "children": [
+     "none",
+     "splitv"
+    ]
+   },
+   "geometry": [
+    {
+     "title": "osaima@osaima ~",
+     "x": 10,
+     "y": 75,
+     "w": 786,
+     "h": 815,
+     "floating": false
+    },
+    {
+     "title": "osaima@osaima ~",
+     "x": 804,
+     "y": 75,
+     "w": 786,
+     "h": 246,
+     "floating": false
+    },
+    {
+     "title": "osaima@osaima ~",
+     "x": 804,
+     "y": 360,
+     "w": 786,
+     "h": 246,
+     "floating": false
+    },
+    {
+     "title": "osaima@osaima ~",
+     "x": 804,
+     "y": 645,
+     "w": 786,
+     "h": 245,
+     "floating": false
+    }
+   ],
+   "shot": "tile-master-closed.png"
+  },
+  {
+   "step": "launcher + control center open",
+   "pass": true,
+   "floating": [
+    {
+     "title": "OSAIMA Launcher",
+     "floating": true,
+     "x": 420,
+     "y": 167,
+     "w": 760,
+     "h": 600
+    },
+    {
+     "title": "OSAIMA Control",
+     "floating": true,
+     "x": 1198,
+     "y": 78,
+     "w": 380,
+     "h": 540
+    }
+   ],
+   "tiles_unchanged": true,
+   "shot": "tile-floats.png"
+  },
+  {
+   "step": "tabbed layout (asked)",
+   "pass": false,
+   "layout": {
+    "layout": "splith",
+    "children": [
+     "none",
+     "splitv"
+    ]
+   },
+   "geometry": [
+    {
+     "title": "osaima@osaima ~",
+     "x": 10,
+     "y": 75,
+     "w": 786,
+     "h": 815,
+     "floating": false
+    },
+    {
+     "title": "osaima@osaima ~",
+     "x": 804,
+     "y": 75,
+     "w": 786,
+     "h": 246,
+     "floating": false
+    },
+    {
+     "title": "osaima@osaima ~",
+     "x": 804,
+     "y": 360,
+     "w": 786,
+     "h": 246,
+     "floating": false
+    },
+    {
+     "title": "osaima@osaima ~",
+     "x": 804,
+     "y": 645,
+     "w": 786,
+     "h": 245,
+     "floating": false
+    },
+    {
+     "title": "OSAIMA Launcher",
+     "x": 420,
+     "y": 167,
+     "w": 760,
+     "h": 600,
+     "floating": true
+    }
+   ],
+   "shot": "tile-tabbed.png"
+  }
+ ],
+ "launcher": {
+  "opened": true,
+  "closed_after_focus_change": false,
+  "shot": "launcher-after-focus.png"
+ },
+ "perf": {
+  "terminal (foot)": 36946,
+  "files (thunar)": 1493,
+  "browser (firefox)": 35439,
+  "settings": 480,
+  "notes": 936,
+  "control center": 695,
+  "idle_top": "%Cpu(s):  0.9 us,  1.0 sy,  0.0 ni, 97.9 id,  0.0 wa,  0.0 hi,  0.2 si,  0.0 st \n%Cpu(s):  0.9 us,  2.1 sy,  0.0 ni, 96.7 id,  0.0 wa,  0.0 hi,  0.3 si,  0.0 st \n    974 osaima    20   0 1059740 192940  42588 S  19.3   3.2   0:30.62 python\n   7002 osaima    20   0    7788   5124   3052 R   9.6   0.1   0:00.02 top\n   7004 osaima    20   0   15788  11888   6656 S   9.6   0.2   0:00.02 python3\n   1077 osaima    20   0 1247252  48832  39520 S   4.8   0.8   0:03.21 waybar\n   1521 osaima    20   0 1041232  23844  15856 S   4.8   0.4   0:01.05 osaima-+\n      1 root      20   0   17068  12448   9196 S   0.0   0.2   0:02.67 systemd\n      2 root      20   0       0      0      0 S   0.0   0.0   0:00.16 kthreadd\nMem:            5890        1059        3048          70        2071        4830\n"
+ }
+}

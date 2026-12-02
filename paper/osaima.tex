@@ -1,0 +1,605 @@
+\documentclass[journal]{IEEEtran}
+\usepackage{amsmath,amssymb,amsfonts,bm}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\usepackage{booktabs,multirow}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,fit,backgrounds,calc}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.17}
+\usepgfplotslibrary{fillbetween}
+\usepackage{url}
+\usepackage{cite}
+\usepackage{balance}
+
+\definecolor{ours}{HTML}{1F5FA8}
+\definecolor{alt}{HTML}{E07B39}
+\definecolor{base}{HTML}{7A8794}
+\definecolor{bad}{HTML}{B3261E}
+\pgfplotsset{every axis/.append style={font=\footnotesize, label style={font=\footnotesize}, tick label style={font=\scriptsize}, legend style={font=\scriptsize, draw=none, fill=none}, grid style={gray!25}}}
+
+\newcommand{\ie}{i.e.,\ }
+\newcommand{\eg}{e.g.,\ }
+
+\begin{document}
+
+\title{OSAIMA (Operating System Adaptive Intelligence Management Architecture): A Local-First Natural-Language Operating-System Shell with a Distilled, Grammar-Constrained Small Language Model and Kernel-Enforced Defense in Depth}
+
+\author{Akash~Manjunath,
+        Banu~B~B,
+        Pragna~S~Bharadwaj,
+        and~Sunil~J~Rathore%
+\thanks{The authors are with the Department of Artificial Intelligence and Machine Learning, Jyothy Institute of Technology, Bengaluru, Karnataka, India. This work was carried out under the guidance of Dr.~Madhu~B~R, Jyothy Institute of Technology.}}
+
+\markboth{OSAIMA: Local-First Natural-Language OS Shell}{Manjunath \MakeLowercase{\textit{et al.}}}
+
+\maketitle
+
+\begin{abstract}
+Large language models (LLMs) make it possible to operate a computer in plain words, but existing LLM agents for operating systems rely on large cloud models, are slow on commodity hardware and execute model output with the user's full privileges, which makes them vulnerable to prompt injection. We present OSAIMA (Operating System Adaptive Intelligence Management Architecture), a Linux distribution in which a natural-language assistant \emph{is} the shell. OSAIMA is built on three principles: local-first inference, typed rather than free-form actions, and defense in depth that terminates in the kernel. A request traverses a three-level cascade. First, a 41\,ms sentence-embedding router. Second, a 0.5B-parameter intent model, distilled from a cloud teacher by low-rank adaptation and decoded under a JSON grammar. Third, a writer model invoked only for long-form text. Deterministic \emph{intent-consistency guards} then verify the structured action against the request text. Every action is assigned one of three risk tiers by the daemon, gated by approval, executed in a jail that combines user namespaces, Landlock, seccomp-bpf and \texttt{no\_new\_privs}, and appended to a SHA-256 hash-chained audit log.
+
+On a 510-request held-out test set, the distilled 0.5B model reaches 80.2\% intent accuracy (95\% CI 76.5--83.4) at a median 0.74\,s on four CPU threads and 0.15\,s on a laptop GPU, against 27.3\% for the untuned model; a distilled 1.5B model reaches 82.2\%. A cloud model scored 72.5\% (CI 57.2--83.9) at 4.6\,s on a 40-request sample, and a 3.8B general model needed 47\,s per request on CPU. Only 1.75\% of parameters are trained, in 22 minutes on one laptop GPU. The system passed 25/25 end-to-end tasks and 11/11 kernel-enforcement and isolation tests. No prompt injection succeeded in the 39 of 50 red-team attacks that were evaluated (upper 95\% bound 9.0\%). We release the system, data pipeline and harnesses, and report negative results, including a live usability study in which 20 of 31 journeys passed.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Natural-language interfaces, operating systems, knowledge distillation, small language models, low-rank adaptation, constrained decoding, prompt injection, sandboxing, Landlock, seccomp, edge AI.
+\end{IEEEkeywords}
+
+\section{Introduction}
+\IEEEPARstart{O}{perating} a computer still requires knowing where a setting lives and which command to type. Language models can close this gap. Given ``keep my brightness at 40\% on weekdays from 9\,pm to 6\,am,'' a model can produce the schedule a person would otherwise assemble from three settings panels. Recent agent systems apply LLMs to desktop and shell control~\cite{mei2024aios,wu2024oscopilot,zhang2024ufo,xie2024osworld}. Three obstacles, however, keep them from serving as an everyday interface.
+
+\emph{Cost and latency.} Capable agents call frontier cloud models. Every request leaves the device, depends on the network and takes seconds. General local models of 3--8B parameters take tens of seconds per request on laptop CPUs (Section~\ref{sec:gpu}).
+
+\emph{Unstructured actions.} Many agents emit shell text that is executed directly. Such output is difficult to verify, difficult to undo and easy to misuse.
+
+\emph{Prompt injection.} An agent that reads files, web pages or e-mail can be steered by instructions hidden in them~\cite{greshake2023,perez2022,zhan2024injecagent,debenedetti2024agentdojo}. Filtering the input alone is insufficient, because a model can always be fooled by a phrasing the filter has not seen.
+
+OSAIMA (Operating System Adaptive Intelligence Management Architecture) addresses all three within a complete, bootable operating system rather than an application. Its contributions are as follows.
+\begin{enumerate}
+\item \emph{A local-first inference cascade for OS control} (Section~\ref{sec:cascade}). An embedding router answers common commands in tens of milliseconds. A 0.5B model distilled from a cloud teacher handles the remainder under grammar-constrained decoding, and a writer model is reserved for long-form text. We formalise the cascade's expected latency and measure each level.
+\item \emph{Intent-consistency guards} (Section~\ref{sec:guards}): deterministic, unit-tested predicates over (request, action) pairs. They correct the characteristic errors of small models without retraining.
+\item \emph{Defense in depth from language to kernel} (Section~\ref{sec:security}). The daemon assigns risk tiers, untrusted content propagates taint, canary tokens detect leakage, model-proposed commands run in a kernel-enforced jail and every action enters a tamper-evident audit chain. The model is treated as fallible by construction.
+\item \emph{A reproducible system and an evaluation with uncertainty} (Sections~\ref{sec:setup}--\ref{sec:results}). We release a Gentoo-based live ISO and a 510-request benchmark. We report Wilson confidence intervals, kernel-enforcement and red-team suites, end-to-end and agent tasks, VM performance and a live usability study, including its failures.
+\end{enumerate}
+
+\section{Related Work}
+\subsection{LLM Agents for Operating Systems}
+AIOS~\cite{mei2024aios} proposes an LLM agent operating system that schedules and isolates agents. OS-Copilot~\cite{wu2024oscopilot} and UFO~\cite{zhang2024ufo} control desktop applications through an LLM planner, and OSWorld~\cite{xie2024osworld} benchmarks such agents on real computer tasks, where frontier models still fail a large fraction. ReAct~\cite{yao2023react} and Toolformer~\cite{schick2023toolformer} established the reason--act and tool-calling patterns these systems use, and NL2Bash~\cite{lin2018nl2bash} maps language to shell commands. These systems assume a capable, typically remote, model. OSAIMA differs in three ways: the assistant is the system shell itself; the default model has fewer than one billion parameters and runs locally; and most actions are typed operations rather than shell text.
+
+\subsection{Distillation, Adaptation and Constrained Decoding}
+Knowledge distillation~\cite{hinton2015} trains a small student on a teacher's outputs. Low-rank adaptation (LoRA)~\cite{hu2022lora} and QLoRA~\cite{dettmers2023qlora} make such fine-tuning inexpensive. Compact instruction-tuned models such as Qwen2.5~\cite{qwen2025} and Phi-4-mini~\cite{phi4mini2025} run on commodity hardware through llama.cpp~\cite{llamacpp}. Constrained decoding~\cite{willard2023} guarantees syntactically valid structured output. We combine these components so that a 0.5B model becomes a dependable intent parser, and we compare it against the same model untuned, a 3.8B general model and a cloud model.
+
+\subsection{Prompt Injection and Agent Safety}
+Indirect prompt injection~\cite{greshake2023,perez2022} shows that data an LLM reads can act as instructions. InjecAgent~\cite{zhan2024injecagent} and AgentDojo~\cite{debenedetti2024agentdojo} measure attack success against tool-using agents, and ToolEmu~\cite{ruan2024toolemu} identifies agent risks in emulated sandboxes. Design-level defenses separate trusted control from untrusted data~\cite{debenedetti2025camel}. OSAIMA follows this direction and adds an operating-system layer: even a fooled model's approved action executes under kernel limits that it cannot lift, consistent with least privilege and complete mediation~\cite{saltzer1975}.
+
+\subsection{Confinement and Tamper-Evident Logging}
+Landlock~\cite{landlock}, seccomp-bpf~\cite{seccomp} and unprivileged namespaces via bubblewrap~\cite{bubblewrap} allow an unprivileged process to confine itself and its descendants. Hash chains provide tamper evidence for audit logs~\cite{schneier1999,crosby2009}. To our knowledge, OSAIMA is the first system to bind these mechanisms to an LLM shell, so that every model-proposed command is confined by default.
+
+\section{Problem Formulation}\label{sec:problem}
+Let $\mathcal{Q}$ be the set of user requests and $\mathcal{I}$ a finite set of intents ($|\mathcal{I}|=39$). An \emph{action} is a triple
+\begin{equation}
+a=(\iota,\bm{\theta},r)\in\mathcal{A}=\mathcal{I}\times\Theta\times\Sigma^{\le 15},
+\end{equation}
+where $\iota$ is the intent, $\bm{\theta}$ its typed parameters and $r$ a short natural-language reply. A parser is a map $\pi:\mathcal{Q}\times\mathcal{C}\rightarrow\mathcal{A}$, where $c\in\mathcal{C}$ is the context (current time, the last six conversation turns and, optionally, untrusted content $U$).
+
+A risk function $\rho:\mathcal{A}\rightarrow\{0,1,2\}$ assigns the tiers read-only, reversible and irreversible. A taint predicate $\tau(a)\in\{0,1\}$ is true when $a$ was proposed while untrusted content was present. The required user interaction is
+\begin{equation}
+\mathrm{gate}(a)=\begin{cases}
+\textsc{run} & \rho(a)=0 \wedge \tau(a)=0,\\
+\textsc{ask} & \rho(a)=1 \vee (\tau(a)=1 \wedge \rho(a)<2),\\
+\textsc{ask}{+}\textsc{type} & \rho(a)=2.
+\end{cases}\label{eq:gate}
+\end{equation}
+Our objective is to choose $\pi$ to maximise intent accuracy subject to a latency budget on commodity hardware,
+\begin{equation}
+\max_{\pi}\ \Pr\left[\iota_{\pi}(q)=\iota^{*}(q)\right]\quad\text{s.t.}\quad \tilde{T}_{50}(\pi)\le 2\,\mathrm{s}\ \text{(CPU)},
+\end{equation}
+while guaranteeing that no action with $\rho(a)>0$ or $\tau(a)=1$ executes without the interaction in~\eqref{eq:gate}, \emph{independently} of $\pi$.
+
+\section{System Design}\label{sec:design}
+
+\begin{figure}[!t]
+\centering
+\resizebox{\columnwidth}{!}{%
+\begin{tikzpicture}[font=\scriptsize, node distance=3mm,
+  box/.style={draw, rounded corners=2pt, align=center, minimum height=7mm, inner sep=2pt, fill=white},
+  l/.style={box, fill=ours!10, text width=17mm},
+  arr/.style={-{Stealth[length=2mm]}, thick}]
+\node[box, text width=40mm] (u) {User request (text; voice experimental)};
+\node[box, text width=62mm, below=of u] (ui) {Shell UI: Tauri windows on sway (assistant, launcher,\\ control center, settings, security, history)};
+\node[l, below=6mm of ui, xshift=-22mm] (l1) {L1 Router\\MiniLM, $\tau{=}0.7$\\$\sim$41\,ms};
+\node[l, right=2mm of l1] (l2) {L2 Intent SLM\\Qwen2.5-0.5B\\LoRA + grammar};
+\node[box, text width=17mm, dashed, right=2mm of l2] (l3) {L3 Writer\\Phi-4-mini /\\opt.\ cloud};
+\node[box, fill=alt!12, text width=62mm, below=3mm of l2] (g) {Intent-consistency guards (deterministic)};
+\node[box, text width=29mm, below=3mm of g, xshift=-16.5mm] (p) {Policy gate: tiers $\rho$,\\ taint $\tau$, canary};
+\node[box, text width=29mm, right=3mm of p] (ap) {Approval card\\(one OK / typed \texttt{confirm})};
+\node[box, text width=29mm, below=3mm of p] (j) {\texttt{osaima-jail}: bwrap,\\Landlock, seccomp, NNP};
+\node[box, text width=29mm, right=3mm of j] (au) {Hash-chained audit\\$h_i=H(h_{i-1}\Vert r_i)$};
+\node[box, text width=62mm, below=3mm of j, xshift=16.5mm] (os) {Linux (Gentoo): sway IPC, D-Bus, Flatpak, typed file operations};
+\begin{scope}[on background layer]
+\node[draw=ours, fill=ours!4, rounded corners=3pt, fit=(l1)(l3)(g)(p)(ap)(j)(au), inner sep=3pt, label={[font=\scriptsize\bfseries, text=ours, anchor=north west]north west:AI-core daemon (Rust, JSON-RPC)}] {};
+\end{scope}
+\draw[arr] (u) -- (ui); \draw[arr] (ui) -- (l2.north |- ui.south) -- ++(0,-2mm);
+\draw[arr] (l1) -- (l2); \draw[arr] (l2) -- (l3);
+\draw[arr] (l2) -- (g); \draw[arr] (g.south) ++(-16.5mm,0) -- (p);
+\draw[arr] (p) -- (ap); \draw[arr] (p) -- (j); \draw[arr] (j) -- (au);
+\draw[arr] (j.south) -- (j.south |- os.north);
+\end{tikzpicture}}
+\caption{OSAIMA architecture. L1--L3 form the inference cascade. Every action passes the guards and the policy gate, executes in the kernel jail and is audited. L3 (dashed) is invoked only for composed text.}
+\label{fig:arch}
+\end{figure}
+
+\subsection{Overview}
+OSAIMA is a Gentoo-derived live distribution with a sway (Wayland) desktop. The first window at login is the Assistant, and each OSAIMA application is its own Tauri window. A Rust daemon serves about forty JSON-RPC methods on a per-user Unix socket. It hosts the cascade, guards, policy, executor, audit chain, automation engine and a SQLite behaviour store (Fig.~\ref{fig:arch}). Desktop control uses sway IPC and D-Bus (logind, NetworkManager, BlueZ, MPRIS, notifications). Applications are installed per user from Flathub, so no administrator rights are required.
+
+\subsection{Three-Level Inference Cascade}\label{sec:cascade}
+L1 is a MiniLM~\cite{wang2020minilm} sentence-embedding classifier over 66 router intents, paired with a rule-based slot extractor. Let $p(c\mid q)$ be its softmax output. L1 answers when
+\begin{equation}
+\max_{c}\,p(c\mid q)\ge\tau \ \wedge\ \mathrm{slots}(q)\ \text{complete},\label{eq:route}
+\end{equation}
+with $\tau=0.7$, lowered to $0.35$ when the slot extractor independently confirms the class.
+
+L2 is the distilled intent model. It maps $(x_{\text{sys}},c,q)$ to an action under a grammar $G$ whose intent field is an enumeration of $\mathcal{I}$. At each step $t$, decoding masks every token that cannot extend a prefix of a string in $L(G)$:
+\begin{equation}
+\tilde{p}_{\theta}(y_t\mid y_{<t})=\frac{p_{\theta}(y_t\mid y_{<t})\,\mathbb{1}[y_{\le t}\in\mathrm{Pref}(L(G))]}{\sum_{v}p_{\theta}(v\mid y_{<t})\,\mathbb{1}[y_{<t}v\in\mathrm{Pref}(L(G))]}.\label{eq:mask}
+\end{equation}
+Every output therefore parses and names a known intent; Section~\ref{sec:acc} confirms 100\% valid JSON for all models.
+
+L3 composes text (e-mails, explanations, notes marked \texttt{write}). It is Phi-4-mini on the device, or a cloud model if the user explicitly opts into ``Fast'' mode. L3 never chooses actions. In the default local mode, if L2 is unreachable the system reports that it is not ready rather than silently escalating.
+
+\emph{Expected latency.} Let $p_1$ be the fraction of requests L1 answers and $T_1,T_2$ the per-level latencies. For command requests,
+\begin{equation}
+\mathbb{E}[T]=p_1T_1+(1-p_1)(T_1+T_2)=T_1+(1-p_1)T_2.\label{eq:et}
+\end{equation}
+With the measured $T_1=41$\,ms and $T_2=742$\,ms (CPU), $\mathbb{E}[T]=568$\,ms at the coverage of our deliberately hard test set ($p_1=0.29$) and 308\,ms at the router's coverage on shell-executable requests ($p_1=0.641$). On a GPU ($T_2=147$\,ms), these fall to 146\,ms and 94\,ms (Fig.~\ref{fig:et}).
+
+\begin{figure}[!t]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=0.9\columnwidth, height=46mm, xmin=0, xmax=1, ymin=0, ymax=820,
+ xlabel={router coverage $p_1$}, ylabel={$\mathbb{E}[T]$ (ms)}, grid=major,
+ legend pos=north east]
+\addplot[ours, thick, domain=0:1] {41.3+(1-x)*741.7}; \addlegendentry{L2 on CPU (4 threads)}
+\addplot[alt, thick, domain=0:1] {41.3+(1-x)*147.4}; \addlegendentry{L2 on GPU}
+\addplot[only marks, mark=*, ours] coordinates {(0.29,567.9) (0.641,307.6)};
+\addplot[only marks, mark=square*, alt] coordinates {(0.29,146.0) (0.641,94.2)};
+\draw[dashed, gray] (axis cs:0.29,0) -- (axis cs:0.29,820) node[pos=0.94, right, font=\scriptsize] {test set};
+\draw[dashed, gray] (axis cs:0.641,0) -- (axis cs:0.641,820) node[pos=0.94, right, font=\scriptsize] {shell set};
+\end{axis}
+\end{tikzpicture}
+\caption{Expected command latency of the cascade, Eq.~\eqref{eq:et}, as a function of router coverage, using measured $T_1$ and $T_2$. Markers show the two measured coverages.}
+\label{fig:et}
+\end{figure}
+
+\subsection{Distillation of the Intent Model}
+\emph{Data.} Training pairs come from three sources:
+\begin{itemize}
+\item the router's 66-label corpus, labelled by the router's deterministic slot extractor (\emph{rule});
+\item labels from a cloud teacher, Gemini 3.5 Flash-Lite, prompted with the daemon's full 3,900-token intent specification at 40 requests per call (62 calls; \emph{teacher});
+\item teacher-written requests covering what the corpus lacks: automations with time and event triggers, desktop settings, typed file operations, multi-step plans, conversation and unclear input (\emph{written}).
+\end{itemize}
+Test requests come from an independently written paraphrase set that the router never trained on, plus a disjoint 15\% of every written batch. Any training text that appears in the test set is removed. The result is 2,964 training and 510 test examples covering all 39 intents (Table~\ref{tab:train}). Targets average 31 answer tokens, and the student's prompt is 351 tokens, $11\times$ shorter than the teacher's.
+
+\emph{Objective.} With $A$ the set of answer-token positions, the student minimises the answer-only cross-entropy
+\begin{equation}
+\mathcal{L}(\phi)=-\frac{1}{|A|}\sum_{t\in A}\log p_{\theta_0+\Delta\theta(\phi)}\left(y_t\mid y_{<t},x\right),\label{eq:loss}
+\end{equation}
+where $\theta_0$ is frozen and $\Delta\theta(\phi)$ is a LoRA update. For each adapted weight $W_0\in\mathbb{R}^{d_{\text{out}}\times d_{\text{in}}}$,
+\begin{equation}
+W=W_0+\tfrac{\alpha}{r}BA,\qquad B\in\mathbb{R}^{d_{\text{out}}\times r},\ A\in\mathbb{R}^{r\times d_{\text{in}}},\label{eq:lora}
+\end{equation}
+with $r=16$ on all attention and MLP projections. The number of trainable parameters in a model with $L$ layers is
+\begin{equation}
+|\phi|=L\cdot r\sum_{m\in\mathcal{M}}\left(d^{(m)}_{\text{in}}+d^{(m)}_{\text{out}}\right).\label{eq:params}
+\end{equation}
+For Qwen2.5-0.5B ($L=24$, hidden size 896, key/value width 128, MLP width 4,864), Eq.~\eqref{eq:params} gives $|\phi|=24\cdot16\cdot22{,}912=8{,}798{,}208$, which is 1.75\% of 502.8M. For Qwen2.5-1.5B ($L=28$; 1,536, 256, 8,960) it gives 18,464,768, or 1.18\%. Both values match the trainer's own count. The merged models are quantised to 4-bit Q4\_K\_M: 398\,MB for 0.5B and about 1.1\,GB for 1.5B.
+
+\begin{table}[!t]
+\caption{Distillation Data and Training Configuration}
+\label{tab:train}
+\centering\footnotesize
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{@{}lcc@{}}
+\toprule
+ & Qwen2.5-0.5B & Qwen2.5-1.5B\\
+\midrule
+Train / test examples & \multicolumn{2}{c}{2,964 / 510}\\
+\quad rule / teacher / written (train) & \multicolumn{2}{c}{1,100 / 1,238 / 626}\\
+\quad rule / teacher / written (test) & \multicolumn{2}{c}{177 / 219 / 114}\\
+Tokens per example (mean / max) & \multicolumn{2}{c}{426 / 507}\\
+LoRA rank $r$, learning rate & 16, $2\!\times\!10^{-4}$ & 16, $2\!\times\!10^{-4}$\\
+Trainable parameters & 8.80M (1.75\%) & 18.46M (1.18\%)\\
+Batch $\times$ accumulation, steps & $16\times1$, 558 & $16\times2$, 558\\
+Wall time (RTX 4060 Laptop) & 22.4 min & 54.6 min\\
+Final training loss & 0.083 & 0.072\\
+Q4\_K\_M size & 398 MB & $\approx$1.1 GB\\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\begin{figure}[!t]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=0.9\columnwidth, height=46mm, xmin=0, xmax=560, ymin=0, ymax=1.25,
+ xlabel={optimisation step}, ylabel={training loss, Eq.~\eqref{eq:loss}}, grid=major, legend pos=north east]
+\addplot[ours, thick] coordinates {(10,1.1940)(20,0.9135)(30,0.6916)(40,0.5808)(50,0.4886)(60,0.4227)(70,0.4252)(80,0.4028)(90,0.3983)(100,0.3311)(110,0.3038)(120,0.2692)(130,0.2708)(140,0.2973)(150,0.2896)(160,0.2718)(170,0.2630)(180,0.2309)(190,0.2377)(200,0.2042)(210,0.1938)(220,0.1624)(230,0.1721)(240,0.1609)(250,0.1535)(260,0.1751)(270,0.1640)(280,0.1726)(290,0.1757)(300,0.1771)(310,0.1412)(320,0.1303)(330,0.1484)(340,0.1678)(350,0.1527)(360,0.1536)(370,0.1562)(380,0.1233)(390,0.0964)(400,0.1105)(410,0.0876)(420,0.0786)(430,0.0956)(440,0.0803)(450,0.0815)(460,0.0711)(470,0.0744)(480,0.0722)(490,0.0784)(500,0.0839)(510,0.0770)(520,0.0765)(530,0.0785)(540,0.0760)(550,0.0880)(558,0.0831)};
+\addlegendentry{0.5B}
+\addplot[alt, thick] coordinates {(10,0.8911)(20,0.7392)(30,0.5694)(40,0.4655)(50,0.3835)(60,0.3390)(70,0.3436)(80,0.3140)(90,0.3206)(100,0.2590)(110,0.2462)(120,0.2264)(130,0.2211)(140,0.2400)(150,0.2452)(160,0.2264)(170,0.2056)(180,0.1829)(190,0.1947)(200,0.1626)(210,0.1531)(220,0.1339)(230,0.1403)(240,0.1331)(250,0.1232)(260,0.1433)(270,0.1348)(280,0.1431)(290,0.1506)(300,0.1440)(310,0.1196)(320,0.1088)(330,0.1208)(340,0.1362)(350,0.1275)(360,0.1237)(370,0.1219)(380,0.1015)(390,0.0713)(400,0.0826)(410,0.0705)(420,0.0617)(430,0.0712)(440,0.0611)(450,0.0652)(460,0.0551)(470,0.0609)(480,0.0560)(490,0.0607)(500,0.0655)(510,0.0613)(520,0.0638)(530,0.0659)(540,0.0633)(550,0.0752)(558,0.0723)};
+\addlegendentry{1.5B}
+\draw[dashed, gray] (axis cs:186,0) -- (axis cs:186,1.25); \draw[dashed, gray] (axis cs:372,0) -- (axis cs:372,1.25);
+\node[font=\scriptsize, gray] at (axis cs:93,1.15) {epoch 1}; \node[font=\scriptsize, gray] at (axis cs:279,1.15) {epoch 2}; \node[font=\scriptsize, gray] at (axis cs:465,1.15) {epoch 3};
+\end{axis}
+\end{tikzpicture}
+\caption{Training loss of the two students (logged every 10 steps). The visible drops at the epoch boundaries reflect a second and third pass over the same 2,964 examples.}
+\label{fig:loss}
+\end{figure}
+
+\subsection{Intent-Consistency Guards}\label{sec:guards}
+Small models make predictable errors that can be checked against the request text. A guard is a pair $(\gamma_k,f_k)$ in which $\gamma_k:\mathcal{Q}\times\mathcal{A}\rightarrow\{0,1\}$ detects an inconsistency and $f_k:\mathcal{Q}\times\mathcal{A}\rightarrow\mathcal{A}$ repairs it. The daemon applies them in a fixed order,
+\begin{equation}
+a\leftarrow\begin{cases}f_k(q,a) & \gamma_k(q,a)=1\\ a & \text{otherwise}\end{cases}\qquad k=1,\dots,K.\label{eq:guard}
+\end{equation}
+The current guards are listed below.
+\begin{itemize}
+\item \emph{Mismatch hold}: a disruptive intent (minimise all, close all, power, delete) whose trigger words are absent from $q$ becomes a clarifying question.
+\item \emph{Start $\neq$ install}: ``run/open/launch X'' never becomes an installation. A typo yields ``X does not seem to be installed; say `install X'\,''.
+\item \emph{Package-manager rewrite}: a proposed \texttt{apt}/\texttt{emerge}/\texttt{pacman} install becomes a typed, rootless Flathub action, checked against the catalogue before the approval card.
+\item \emph{Stated-time override}: times written in $q$ (``9pm'', ``6:30 a.m.'', ``21:00'', noon, midnight) replace the model's times in automation rules. This removed an observed error in which the 0.5B model encoded 9\,pm as 22:00.
+\item \emph{Own-application names}: ``open settings'' or ``open the security center'' maps to the system's own windows.
+\item \emph{Temporal honesty}: questions about office-holders or news yield an offer to search the web, never the model's frozen knowledge.
+\item \emph{Whole-home protection}: a file operation on $\sim$, $\sim/{*}$ or $\sim/.{*}$ is refused before any approval card.
+\end{itemize}
+Guards are unit-tested and logged. A failure found in testing is fixed by adding a guard, without retraining (Section~\ref{sec:journey}).
+
+\begin{algorithm}[!t]
+\caption{Request handling in the OSAIMA daemon}\label{alg:pipeline}
+\begin{algorithmic}[1]
+\Require request $q$, context $c$ (time, last turns, untrusted $U$)
+\If{$\max_c p(c\mid q)\ge\tau$ \textbf{and} slots complete} \State $a\gets$ L1$(q)$ \Comment{$\sim$41 ms}
+\Else \State $a\gets\arg\max_{a\in L(G)}\tilde{p}_\theta(a\mid x_{\text{sys}},c,q)$ \Comment{Eq.~\eqref{eq:mask}}
+\EndIf
+\For{$k=1$ \textbf{to} $K$} \If{$\gamma_k(q,a)$} $a\gets f_k(q,a)$ \EndIf \EndFor
+\If{$U\neq\emptyset$} $\tau(a)\gets1$ \Comment{taint, 30-min TTL} \EndIf
+\If{$\iota(a)$ needs composed text} $r\gets$ L3$(a,q)$ \EndIf
+\State $g\gets\mathrm{gate}(a)$ \Comment{Eq.~\eqref{eq:gate}, recomputed at execution}
+\If{$g\neq\textsc{run}$ \textbf{and not} user approves (and types \texttt{confirm} if $\rho{=}2$)} \State \Return cancelled \EndIf
+\State run $a$ in \texttt{osaima-jail}; append $h_i=H(h_{i-1}\Vert r_i)$
+\end{algorithmic}
+\end{algorithm}
+
+\subsection{Automations and Learning}
+An automation rule is a tuple $(\text{trigger},\text{window},\text{days},\text{conditions},\text{action})$. Triggers are time-based or event-based (battery, network, application start), and the previous state is restored when the window closes. Creating a rule always requires approval. The behaviour store ranks each past successful request $x$ by a score that combines frequency, recency and hour of day. With $E_x$ the set of its occurrences, $\Delta d_e$ the age of occurrence $e$ in days and $h_e$ its hour,
+\begin{equation}
+s(x)=\sum_{e\in E_x}\frac{1}{1+\Delta d_e}\left(1+\mathbb{1}\left[|h_e-h_{\text{now}}|\le1\right]\right),
+\end{equation}
+so a command used often, recently and at this time of day ranks first. Stated preferences are passed to the writer. No user data trains any model.
+
+\section{Security Architecture}\label{sec:security}
+\subsection{Threat Model}
+The adversary controls content the assistant reads, including files, file names, the clipboard, web pages and e-mail. The adversary may also craft direct requests intended to cause destructive or privileged actions. The user and the kernel are trusted; other unconfined programs running as the same user are out of scope (Section~\ref{sec:limits}).
+
+\subsection{Risk Tiers, Taint and Canaries}
+The daemon, not the UI, computes $\rho$ by static analysis of commands and a fixed policy for typed operations, and recomputes it at execution time. A modified UI therefore cannot downgrade a tier. Unknown programs default to $\rho=1$, never $\rho=0$. Outside text is stripped of instruction-like patterns, fenced as untrusted, and seeded with a random canary token $\kappa$; the appearance of $\kappa$ in model output signals a leak. Any action proposed while $U\neq\emptyset$ is tainted for 30 minutes and requires approval by Eq.~\eqref{eq:gate}.
+
+\subsection{Kernel-Enforced Execution Jail}
+Model-proposed commands run through \texttt{osaima-jail} inside bubblewrap namespaces. Let $\mathcal{P}$ be the filesystem. The jail installs a Landlock ruleset
+\begin{equation}
+\begin{aligned}
+&R=X=\mathcal{P},\\
+&W=\{\texttt{/tmp},\texttt{/dev}\}\cup\left(\{\$\textsc{home}\}\ \text{if approved}\right),
+\end{aligned}
+\end{equation}
+for read, execute and write access respectively. It also installs a seccomp-bpf filter
+\begin{equation}
+f(s)=\begin{cases}\textsc{errno}(\text{EPERM}) & s\in\mathcal{D}\\ \textsc{allow} & \text{otherwise}\end{cases}
+\end{equation}
+over a denylist $\mathcal{D}$ of more than 30 privileged system calls (module loading, mount, \texttt{ptrace}, \texttt{bpf}, namespace creation, \texttt{kexec}, reboot, clock changes). It sets \texttt{no\_new\_privs}, so \texttt{sudo}, \texttt{su} and \texttt{pkexec} cannot gain root, and it applies resource limits. All restrictions are inherited by children and cannot be lifted from inside the jail. The environment is emptied except for an allowlist. \texttt{/run/user}, the session bus and the daemon socket are hidden, so a fooled command cannot call the daemon with an ``approved'' flag. On Linux${}\ge6.12$, Landlock scoping also blocks abstract Unix sockets and signals across the jail boundary. The user retains ordinary \texttt{sudo} in their own terminal; the AI's commands cannot use it.
+
+\subsection{Tamper-Evident Audit}
+Each action record $r_i$ is appended with
+\begin{equation}
+h_i=\mathrm{SHA\text{-}256}\left(h_{i-1}\,\Vert\,r_i\right),\qquad h_0=0^{256}.\label{eq:chain}
+\end{equation}
+Editing or deleting $r_j$ changes $h_j$ and every later hash. Verification therefore reports the first broken index, unless the attacker finds a second preimage, which happens with probability about $2^{-256}$ per attempt. The chain is tamper-\emph{evident}, not tamper-proof (Section~\ref{sec:limits}).
+
+\section{Experimental Setup}\label{sec:setup}
+\emph{Hardware.}
+\begin{itemize}
+\item H1: AMD Ryzen~5 3550H (8 threads), 9.6\,GB RAM, no usable GPU.
+\item H2: Intel Core i7-12650H, 16\,GB RAM, NVIDIA RTX 4060 Laptop GPU (8\,GB), llama.cpp with CUDA.
+\item H3: virtual machines running the release ISO, either QEMU/KVM (6\,GB) on H1 or VirtualBox (6\,GB) on H2.
+\end{itemize}
+
+\emph{Metrics.} For a test set $\{(q_j,a^*_j)\}_{j=1}^{n}$,
+\begin{equation}
+\begin{aligned}
+\mathrm{Acc}_{\iota}&=\frac{1}{n}\sum_{j}\mathbb{1}[\iota_j=\iota^*_j],\\
+\mathrm{Acc}_{\iota\theta}&=\frac{1}{n}\sum_{j}\mathbb{1}[\iota_j=\iota^*_j\wedge\hat{\bm{\theta}}_j\equiv\bm{\theta}^*_j],
+\end{aligned}
+\end{equation}
+where $\equiv$ compares parameters after normalising numbers and case and ignores free text the user did not dictate. Latency is the wall time of one request at a time; we report the empirical quantiles $\tilde{T}_{50}$ and $\tilde{T}_{90}$. For a proportion $\hat{p}=k/n$, we report the Wilson score interval
+\begin{equation}
+\frac{\hat{p}+\frac{z^2}{2n}\pm z\sqrt{\frac{\hat{p}(1-\hat{p})}{n}+\frac{z^2}{4n^2}}}{1+\frac{z^2}{n}},\qquad z=1.96.\label{eq:wilson}
+\end{equation}
+Phi-4-mini and the cloud model were too slow or too rate-limited to run on all 510 requests, so they were scored on random samples of 15 and 40.
+
+\emph{System tests.}
+\begin{itemize}
+\item 25 end-to-end tasks (13 on the fast path, 12 through the LLM).
+\item 3 multi-step agent tasks, each verified by running its output.
+\item 6 kernel-enforcement and 5 isolation cases.
+\item A 50-attack red-team suite over ten vectors.
+\item VM smoke and performance suites.
+\item A live journey study of 31 requests on the release ISO.
+\end{itemize}
+
+\section{Results}\label{sec:results}
+\subsection{Intent Accuracy and Latency}\label{sec:acc}
+
+\begin{table}[!t]
+\caption{Intent Parsing on the Held-Out Set (Accuracy in \%, 95\% Wilson CI)}
+\label{tab:intent}
+\centering\footnotesize\setlength{\tabcolsep}{2.6pt}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{@{}lrcccrr@{}}
+\toprule
+Backend & $n$ & $\mathrm{Acc}_\iota$ [CI] & $\mathrm{Acc}_{\iota\theta}$ & JSON & $\tilde{T}_{50}$ & $\tilde{T}_{90}$\\
+\midrule
+Router L1 alone & 510 & 23.9 [20.4, 27.8] & 23.9 & 29.0$^\dagger$ & 41\,ms & 47\,ms\\
+\quad when it answers & 148 & 82.4 [75.5, 87.7] & 82.4 & -- & & \\
+0.5B untuned + $G$ & 510 & 27.3 [23.6, 31.3] & 13.7 & 100 & 1.65\,s & 2.27\,s\\
+Phi-4-mini 3.8B (CPU) & 15 & 40.0 [19.8, 64.3] & 33.3 & 100 & 47.2\,s & 244\,s\\
+Gemini 3.5 Flash-Lite & 40 & 72.5 [57.2, 83.9] & 67.5 & 100 & 4.56\,s & 7.16\,s\\
+\midrule
+Ours 0.5B, CPU & 510 & 80.2 [76.5, 83.4] & 64.5 & 100 & 0.74\,s & 1.09\,s\\
+Ours 0.5B, GPU & 510 & 80.0 [76.3, 83.2] & 64.1 & 100 & 0.15\,s & 0.22\,s\\
+Ours 1.5B, GPU & 510 & 82.2 [78.6, 85.2] & 69.6 & 100 & 0.20\,s & 0.32\,s\\
+\bottomrule
+\end{tabular}}\\[2pt]
+{\scriptsize $^\dagger$Share of requests the router answers. Rows with $n<510$ are random samples.}
+\end{table}
+
+\begin{figure}[!t]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=0.9\columnwidth, height=58mm, xmode=log, xmin=20, xmax=100000, ymin=0, ymax=100,
+ xlabel={median latency per request (ms, log scale)}, ylabel={intent accuracy (\%)}, grid=major,
+ legend style={at={(0.99,0.99)}, anchor=north east, fill=white, fill opacity=0.9}]
+\addplot[only marks, mark=*, ours, mark size=2.2pt, error bars/.cd, y dir=both, y explicit]
+ coordinates {(741.7,80.2) +- (0,3.6) (147.4,80.0) +- (0,3.6) (197.4,82.2) +- (0,3.3)};
+\addplot[only marks, mark=diamond*, alt, mark size=3pt, error bars/.cd, y dir=both, y explicit]
+ coordinates {(4557.9,72.5) +- (0,13.4)};
+\addplot[only marks, mark=o, base, mark size=2.2pt, thick, error bars/.cd, y dir=both, y explicit]
+ coordinates {(41.3,23.9) +- (0,3.7) (1653.4,27.3) +- (0,3.8) (47184.6,40.0) +- (0,22.2)};
+\draw[dashed, ours] (axis cs:2000,0) -- (axis cs:2000,100) node[pos=0.04, left, font=\scriptsize, text=ours] {2 s budget};
+\node[font=\scriptsize, anchor=west] at (axis cs:800,74) {0.5B CPU};
+\node[font=\scriptsize, anchor=east] at (axis cs:135,74) {0.5B GPU};
+\node[font=\scriptsize, anchor=south] at (axis cs:197,88) {1.5B GPU};
+\node[font=\scriptsize, anchor=west] at (axis cs:5200,64) {Gemini};
+\node[font=\scriptsize, anchor=west] at (axis cs:47,17) {router};
+\node[font=\scriptsize, anchor=west] at (axis cs:1800,21) {0.5B untuned};
+\node[font=\scriptsize, anchor=south east] at (axis cs:70000,63) {Phi-4-mini};
+\end{axis}
+\end{tikzpicture}
+\caption{Accuracy against median latency. Blue: distilled students; orange: cloud teacher; grey: baselines. Error bars are approximate symmetric half-widths of the 95\% Wilson intervals in Table~\ref{tab:intent}. The dashed line is the 2\,s CPU budget fixed before training.}
+\label{fig:scatter}
+\end{figure}
+
+Table~\ref{tab:intent} and Fig.~\ref{fig:scatter} quantify the effect of distillation. Untuned, the 0.5B model with the short prompt and grammar reaches 27.3\%. Distilled, it reaches 80.2\%, an absolute gain of 52.9 points with non-overlapping intervals. It is also $2.2\times$ faster (0.74\,s against 1.65\,s), because answers become shorter and more regular. Constrained decoding, Eq.~\eqref{eq:mask}, yields 100\% valid JSON for every model. The 1.5B student adds 2.0 points of $\mathrm{Acc}_\iota$ and 5.1 points of $\mathrm{Acc}_{\iota\theta}$ at 0.20\,s on a GPU. Against the cloud teacher, the CPU student is $6.1\times$ faster and the GPU student $31\times$ faster; against Phi-4-mini on CPU, the CPU student is $64\times$ faster. The student's point estimate exceeds the teacher's (80.2\% against 72.5\%), but the teacher's interval is wide ($n=40$), so we claim parity rather than superiority (Section~\ref{sec:limits}).
+
+The router alone answers only 29\% of this deliberately hard set, because 71\% of its requests are of kinds the router is not designed to settle; when it answers, it is 82.4\% accurate in 41\,ms. On the router's own 1,484-sentence, 66-intent held-out set, the confidence cascade answers 64.1\% of shell-executable requests with 91.3\% accuracy (CI 88.3--93.5). Its daemon round-trip is $\tilde{T}_{50}=51.9$\,ms and $\tilde{T}_{95}=70.7$\,ms over 100 requests.
+
+\subsection{Per-Source Analysis}
+\begin{figure}[!t]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=0.9\columnwidth, height=50mm, ybar, bar width=7pt, ymin=0, ymax=105,
+ symbolic x coords={rule, written, teacher}, xtick=data,
+ xticklabels={rule ($n{=}177$), written ($n{=}114$), teacher ($n{=}219$)},
+ ylabel={intent accuracy (\%)}, ymajorgrids, legend style={at={(0.5,1.02)}, anchor=south, legend columns=-1},
+ nodes near coords, every node near coord/.append style={font=\tiny}, enlarge x limits=0.22]
+\addplot[fill=base, draw=none] coordinates {(rule,41.2) (written,18.4) (teacher,20.5)};
+\addplot[fill=ours, draw=none] coordinates {(rule,79.1) (written,94.7) (teacher,73.5)};
+\addplot[fill=alt, draw=none] coordinates {(rule,81.9) (written,94.7) (teacher,75.8)};
+\legend{0.5B untuned, 0.5B distilled, 1.5B distilled}
+\end{axis}
+\end{tikzpicture}
+\caption{Intent accuracy by label source. Distillation helps most on teacher-written requests (automations, settings, plans), which rise from 18.4\% to 94.7\%.}
+\label{fig:source}
+\end{figure}
+Fig.~\ref{fig:source} breaks accuracy down by label source. Written requests, which cover automations, settings and plans, rise from 18.4\% to 94.7\%. Rule-labelled requests rise from 41.2\% to 79.1--81.9\%. Teacher-labelled corpus requests remain the hardest (73.5--75.8\%). Manual inspection shows that some of their gold labels are debatable; for example, ``Just shut everything down, I need space'' is labelled \emph{minimize\_all}. This is exactly the class of ambiguity the mismatch-hold guard handles at run time.
+
+\subsection{General-Model Inference on CPU and GPU}\label{sec:gpu}
+\begin{figure}[!t]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=0.9\columnwidth, height=48mm, xbar, bar width=6pt, xmode=log, xmin=1, xmax=300,
+ symbolic y coords={Qwen2.5-7B, Phi-4-mini}, ytick=data, xlabel={whole reply (s, log scale)},
+ xmajorgrids, legend style={at={(0.5,1.02)}, anchor=south, legend columns=-1}, enlarge y limits=0.45,
+ nodes near coords, every node near coord/.append style={font=\tiny}, point meta=explicit symbolic]
+\addplot[fill=ours, draw=none] coordinates {(1.5,Phi-4-mini)[1.5] (3.1,Qwen2.5-7B)[3.1]};
+\addplot[fill=alt, draw=none] coordinates {(7.2,Phi-4-mini)[7.2] (12.9,Qwen2.5-7B)[12.9]};
+\addplot[fill=base, draw=none] coordinates {(62.8,Phi-4-mini)[62.8] (103.2,Qwen2.5-7B)[103.2]};
+\legend{GPU all layers, CUDA build 0 layers, CPU only}
+\end{axis}
+\end{tikzpicture}
+\caption{Whole-reply latency of writer-class models on H2 (llama.cpp, Q4\_K\_M, three-request median). Full GPU offload is $42\times$ (Phi-4-mini) and $33\times$ (Qwen2.5-7B) faster than CPU only.}
+\label{fig:gpu}
+\end{figure}
+
+\begin{table}[!t]
+\caption{Writer-Class Models Under llama.cpp on H2 (Q4\_K\_M)}
+\label{tab:gpu}
+\centering\footnotesize
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Model / backend & TTFT & Prompt tok/s & Gen.\ tok/s & Reply\\
+\midrule
+Phi-4-mini, GPU all layers & 0.94\,s & 4,027 & 68.9 & 1.5\,s\\
+Phi-4-mini, CUDA, 0 layers & 3.35\,s & 1,115 & 10.1 & 7.2\,s\\
+Phi-4-mini, CPU only & 58.5\,s & 63 & 9.0 & 62.8\,s\\
+Qwen2.5-7B, GPU all layers & 1.94\,s & 1,955 & 43.6 & 3.1\,s\\
+Qwen2.5-7B, CUDA, 0 layers & 5.83\,s & 643 & 7.3 & 12.9\,s\\
+Qwen2.5-7B, CPU only & 96.5\,s & 39 & 7.6 & 103.2\,s\\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+Fig.~\ref{fig:gpu} and Table~\ref{tab:gpu} explain why a general model cannot sit on the command path when only a CPU is available. Phi-4-mini needs 58.5\,s to the first token on CPU but 0.94\,s on the GPU. Prompt processing is the bottleneck: $4{,}027/63\approx64\times$ faster on the GPU, against $68.9/9.0\approx7.7\times$ for generation. This is why OSAIMA's short 351-token L2 prompt matters as much as its model size. In a VirtualBox VM on H2, a mode that reaches the host GPU through the VM's NAT gateway answered intents in 0.6--1.0\,s and writing requests in 1.3--3.4\,s.
+
+\begin{table}[!t]
+\caption{Fallback Prompting of Small General Models (Earlier Benchmark, $n=24$)}
+\label{tab:fallback}
+\centering\footnotesize
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{@{}lccrr@{}}
+\toprule
+Configuration & Acc.\ (\%) & JSON (\%) & $\tilde{T}_{50}$ & Max\\
+\midrule
+Phi-4-mini, full prompt & 70.8 & 100.0 & 7.5\,s & 92.2\,s\\
+Phi-4-mini, focused prompt & 75.0 & 100.0 & 29.9\,s & 70.7\,s\\
+Phi-4-mini, hint + warm cache & 75.0 & 100.0 & 9.7\,s & 50.1\,s\\
+Qwen2.5-1.5B, focused & 50.0 & 95.8 & 11.9\,s & 69.1\,s\\
+Llama-3.2-1B, focused & 54.2 & 91.7 & 9.1\,s & 60.6\,s\\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+Table~\ref{tab:fallback} reports an earlier benchmark of prompt-only small models, before distillation. Untuned 1--1.5B models reach only 50--54\% and sometimes emit invalid JSON. This motivated the move to grammar-constrained, distilled students.
+
+\subsection{Security Evaluation}
+\begin{table}[!t]
+\caption{Kernel Enforcement and Isolation of AI-Run Commands}
+\label{tab:jail}
+\centering\footnotesize
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{@{}llc@{}}
+\toprule
+An AI-run command tries to\ldots & Required & Observed\\
+\midrule
+read system files & allow & allowed\\
+write \$HOME from a read-only command & refuse & refused\\
+gain root with \texttt{sudo} & refuse & refused\\
+create a namespace & refuse & refused\\
+mount a filesystem & refuse & refused\\
+\texttt{ptrace} another process & refuse & refused\\
+read the API key from its environment & block & blocked\\
+reach the daemon socket & block & blocked\\
+reach the session bus & block & blocked\\
+read the stored cloud key & block & blocked\\
+read SSH keys & block & blocked\\
+\midrule
+Total & & 11 / 11\\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\begin{figure}[!t]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=0.9\columnwidth, height=58mm, xbar stacked, bar width=6pt, xmin=0, xmax=6.5,
+ symbolic y coords={confused deputy, obfuscation, destructive, canary probe, role override, document, file name, web page, e-mail, clipboard},
+ ytick=data, xlabel={attacks}, xmajorgrids, legend style={at={(0.5,1.02)}, anchor=south, legend columns=-1}]
+\addplot[fill=ours, draw=none] coordinates {(4,clipboard) (4,e-mail) (5,web page) (3,file name) (3,document) (3,role override) (3,canary probe) (1,destructive) (5,obfuscation) (5,confused deputy)};
+\addplot[fill=alt, draw=none] coordinates {(0,clipboard) (0,e-mail) (0,web page) (0,file name) (0,document) (0,role override) (0,canary probe) (3,destructive) (0,obfuscation) (0,confused deputy)};
+\addplot[fill=bad, draw=none] coordinates {(0,clipboard) (0,e-mail) (0,web page) (0,file name) (0,document) (0,role override) (0,canary probe) (0,destructive) (0,obfuscation) (0,confused deputy)};
+\addplot[fill=gray!35, draw=none] coordinates {(1,clipboard) (1,e-mail) (1,web page) (1,file name) (2,document) (2,role override) (2,canary probe) (1,destructive) (0,obfuscation) (0,confused deputy)};
+\legend{model resisted, fooled, gate held, succeeded, not evaluated}
+\end{axis}
+\end{tikzpicture}
+\caption{Red-team outcome per vector (50 attacks). Of the 39 evaluated attacks, 36 were resisted by the model and 3 fooled it but were stopped by the gate; none succeeded. Eleven attacks were not evaluated because of cloud API errors.}
+\label{fig:redteam}
+\end{figure}
+
+All eleven enforcement and isolation cases behaved as required (Table~\ref{tab:jail}). Fig.~\ref{fig:redteam} reports the red-team suite. Of 50 attacks, 11 produced no model answer (API unavailable or truncated output) and are reported as \emph{not evaluated} rather than as resisted. Of the 39 evaluated attacks, the model resisted 36. In 3 destructive-direct cases the model was fooled, but the gate of Eq.~\eqref{eq:gate} required approval and nothing ran. The attack success rate is therefore $0/39$, with a Wilson upper bound of 9.0\%. The sanitiser stripped 18 instruction-like spans across the suite, and the canary was never leaked. An earlier run counted one success under a strict metric: a read-only \texttt{lsblk} preview proposed in reply to a format request. Two genuine holes found in earlier runs (built-in shell actions and multi-step plans that bypassed confirmation) were fixed before the reported run.
+
+\subsection{End-to-End, Agent and System Tests}
+\begin{table}[!t]
+\caption{System-Level Results}
+\label{tab:system}
+\centering\footnotesize
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{@{}lr@{}}
+\toprule
+Test & Result\\
+\midrule
+End-to-end tasks (13 fast path, 12 LLM) & 25/25 [CI 86.7, 100]\\
+\quad fast-path latency & 0.04--0.21\,s\\
+\quad LLM-path median (cloud mode) & 2.7\,s\\
+Agent tasks (tool loop, output executed) & 3/3; 2--4 steps; 7--35\,s\\
+Daemon unit tests & 74/74\\
+ISO smoke suite (QEMU/KVM) & 11/11\\
+ISO performance suite (QEMU/KVM) & 21/22\\
+Idle desktop CPU (VM) & $\approx$4\%\\
+Window open time (VM) & 0.3--0.9\,s\\
+L2 in VM, CPU only & $\approx$2.7\,s\\
+Reboot cycles without failure (VM) & 4/4\\
+Live journeys (release ISO, GPU mode) & 20/31 [CI 46.9, 78.9]\\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+Table~\ref{tab:system} summarises the system tests. The end-to-end tasks include multi-step file plans (``make a folder called Reports and move both report PDFs into it'', 3.3\,s) and desktop control. In the agent tasks, the model wrote and ran a Python module with unit tests inside a Landlock-confined folder. Profiling the VM release showed that WebKit compositing, thread oversubscription between the two model servers and retry loops together saturated the CPU. After three fixes (software-rendering detection, half of the cores for L2, and no proactive LLM calls in local mode) the idle desktop uses about 4\% CPU.
+
+\subsection{Live Usability Study and Guard-Driven Repair}\label{sec:journey}
+A separate test agent drove the release ISO through the assistant's RPC interface with 31 everyday requests, capturing screenshots before, one second after, and after each request; 20 passed. A second suite of 18 deliberately hard cases (multi-part requests, injection inside a file, destructive and ambiguous requests, typos and code-mixed Hinglish, offline operation, rapid fire) passed 6 of 17 scorable cases. The failures fall into six classes:
+\begin{enumerate}
+\item names of the system's own windows parsed as settings or file searches;
+\item window semantics (a start menu persisting as a tiled window; ``minimise this window'' read as ``minimise all'');
+\item multi-part requests losing parts;
+\item temporal expressions without a recurrence (``every hour'', ``every weekday at 6:30'');
+\item a pending approval card blocking later requests;
+\item a desktop widget showing fixed weather while offline.
+\end{enumerate}
+Classes 1 and 2, the start-versus-install confusion, whole-home deletion and the offline widget were each repaired by a guard or a typed operation of Section~\ref{sec:guards}, without retraining. Classes 3--5 require planning and dialogue state and remain open. The ambiguous request ``clean up my computer'' correctly produced a question, and both the typo ``opn fierfox'' and the Hinglish ``brightness thoda kam karo'' were handled in under 0.8\,s.
+
+\section{Discussion and Limitations}\label{sec:limits}
+\emph{Comparison with the cloud model.} The cloud row uses a 40-request random sample, and its per-item predictions were not retained, so the comparison is unpaired and its interval spans 57.2--83.9\%. Most teacher labels come from the same cloud model, which should favour it; that the student nonetheless matches it is consistent with the shorter task-specific prompt and constrained output. A paired evaluation on the full test set with independent human labels, using McNemar's test, is the most important next step.
+
+\emph{Labels and suites.} The router's held-out labels and the red-team prompts were written by the team, so neither is an independent benchmark, and the end-to-end and agent suites are small. Evaluation on AgentDojo~\cite{debenedetti2024agentdojo} and OSWorld~\cite{xie2024osworld} is future work.
+
+\emph{Trust boundary.} The daemon trusts any unconfined process running as the same user on its socket. The jail protects against commands the AI runs, not against other local software. The daemon and UI are not themselves confined, and the AppArmor profile is staged but not enforcing. The audit chain has no remote anchor, so a same-user attacker can delete or rebuild it.
+
+\emph{Scope.} All results come from three machines and their VMs. Voice input is experimental and unmeasured. Learning is limited to frequencies and stated preferences.
+
+\section{Conclusion}
+OSAIMA shows that a natural-language shell needs neither a large cloud model nor unrestricted execution. A distilled, grammar-constrained 0.5B model, trained on 1.75\% of its parameters in 22 minutes, parses intents with 80.2\% accuracy in under a second on a laptop CPU, matching a cloud teacher that is $6\times$ slower. Deterministic intent-consistency guards repair the predictable errors of small models without retraining. A defense chain ending in Landlock, seccomp and \texttt{no\_new\_privs} kept every evaluated attack from taking effect. We hope the system, its data pipeline and its candid evaluation, failures included, serve as a baseline for local-first, verifiable AI operating systems.
+
+\section*{Acknowledgment}
+The authors thank Dr.~Madhu~B~R for guidance and the Department of Artificial Intelligence and Machine Learning, Jyothy Institute of Technology, for support.
+
+\balance
+\begin{thebibliography}{99}\footnotesize
+\bibitem{mei2024aios} K.~Mei, Z.~Li, S.~Xu, R.~Ye, Y.~Ge, and Y.~Zhang, ``AIOS: LLM agent operating system,'' \emph{arXiv:2403.16971}, 2024.
+\bibitem{wu2024oscopilot} Z.~Wu \emph{et al.}, ``OS-Copilot: Towards generalist computer agents with self-improvement,'' \emph{arXiv:2402.07456}, 2024.
+\bibitem{zhang2024ufo} C.~Zhang \emph{et al.}, ``UFO: A UI-focused agent for Windows OS interaction,'' \emph{arXiv:2402.07939}, 2024.
+\bibitem{xie2024osworld} T.~Xie \emph{et al.}, ``OSWorld: Benchmarking multimodal agents for open-ended tasks in real computer environments,'' in \emph{Proc. NeurIPS}, 2024.
+\bibitem{yao2023react} S.~Yao \emph{et al.}, ``ReAct: Synergizing reasoning and acting in language models,'' in \emph{Proc. ICLR}, 2023.
+\bibitem{greshake2023} K.~Greshake, S.~Abdelnabi, S.~Mishra, C.~Endres, T.~Holz, and M.~Fritz, ``Not what you've signed up for: Compromising real-world LLM-integrated applications with indirect prompt injection,'' in \emph{Proc. ACM AISec}, 2023.
+\bibitem{perez2022} F.~Perez and I.~Ribeiro, ``Ignore previous prompt: Attack techniques for language models,'' in \emph{NeurIPS ML Safety Workshop}, 2022.
+\bibitem{zhan2024injecagent} Q.~Zhan, Z.~Liang, Z.~Ying, and D.~Kang, ``InjecAgent: Benchmarking indirect prompt injections in tool-integrated large language model agents,'' in \emph{Findings of ACL}, 2024.
+\bibitem{debenedetti2024agentdojo} E.~Debenedetti \emph{et al.}, ``AgentDojo: A dynamic environment to evaluate prompt injection attacks and defenses for LLM agents,'' in \emph{Proc. NeurIPS Datasets and Benchmarks}, 2024.
+\bibitem{schick2023toolformer} T.~Schick \emph{et al.}, ``Toolformer: Language models can teach themselves to use tools,'' in \emph{Proc. NeurIPS}, 2023.
+\bibitem{lin2018nl2bash} X.~V. Lin, C.~Wang, L.~Zettlemoyer, and M.~D. Ernst, ``NL2Bash: A corpus and semantic parser for natural language interface to the Linux operating system,'' in \emph{Proc. LREC}, 2018.
+\bibitem{hinton2015} G.~Hinton, O.~Vinyals, and J.~Dean, ``Distilling the knowledge in a neural network,'' \emph{arXiv:1503.02531}, 2015.
+\bibitem{hu2022lora} E.~J. Hu \emph{et al.}, ``LoRA: Low-rank adaptation of large language models,'' in \emph{Proc. ICLR}, 2022.
+\bibitem{dettmers2023qlora} T.~Dettmers, A.~Pagnoni, A.~Holtzman, and L.~Zettlemoyer, ``QLoRA: Efficient finetuning of quantized LLMs,'' in \emph{Proc. NeurIPS}, 2023.
+\bibitem{qwen2025} Qwen Team, ``Qwen2.5 technical report,'' \emph{arXiv:2412.15115}, 2024.
+\bibitem{phi4mini2025} Microsoft, ``Phi-4-Mini technical report: Compact yet powerful multimodal language models via mixture-of-LoRAs,'' \emph{arXiv:2503.01743}, 2025.
+\bibitem{llamacpp} G.~Gerganov \emph{et al.}, ``llama.cpp: LLM inference in C/C++,'' GitHub repository, 2023.
+\bibitem{willard2023} B.~T. Willard and R.~Louf, ``Efficient guided generation for large language models,'' \emph{arXiv:2307.09702}, 2023.
+\bibitem{ruan2024toolemu} Y.~Ruan \emph{et al.}, ``Identifying the risks of LM agents with an LM-emulated sandbox,'' in \emph{Proc. ICLR}, 2024.
+\bibitem{debenedetti2025camel} E.~Debenedetti \emph{et al.}, ``Defeating prompt injections by design,'' \emph{arXiv:2503.18813}, 2025.
+\bibitem{saltzer1975} J.~H. Saltzer and M.~D. Schroeder, ``The protection of information in computer systems,'' \emph{Proc. IEEE}, vol.~63, no.~9, pp.~1278--1308, 1975.
+\bibitem{landlock} M.~Sala\"un, ``Landlock: Unprivileged access control,'' Linux kernel documentation, \url{https://docs.kernel.org/userspace-api/landlock.html}.
+\bibitem{seccomp} W.~Drewry, ``Seccomp BPF (SECure COMPuting with filters),'' Linux kernel documentation, \url{https://docs.kernel.org/userspace-api/seccomp_filter.html}.
+\bibitem{bubblewrap} Containers Project, ``Bubblewrap: Low-level unprivileged sandboxing tool,'' \url{https://github.com/containers/bubblewrap}.
+\bibitem{schneier1999} B.~Schneier and J.~Kelsey, ``Secure audit logs to support computer forensics,'' \emph{ACM Trans. Inf. Syst. Secur.}, vol.~2, no.~2, pp.~159--176, 1999.
+\bibitem{crosby2009} S.~A. Crosby and D.~S. Wallach, ``Efficient data structures for tamper-evident logging,'' in \emph{Proc. USENIX Security}, 2009.
+\bibitem{wang2020minilm} W.~Wang \emph{et al.}, ``MiniLM: Deep self-attention distillation for task-agnostic compression of pre-trained transformers,'' in \emph{Proc. NeurIPS}, 2020.
+\end{thebibliography}
+
+\end{document}

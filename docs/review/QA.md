@@ -4,7 +4,7 @@ Short answers. Numbers come from `ai-core/evaluation/RESULTS.md`; the evidence
 for each is in `CLAIMS.md`. If you do not know, say "we did not measure that".
 
 **1. What is OSAIMA, in one sentence?**
-A Linux-based OS (Interstellar OS, a Gentoo derivative) in which an AI assistant
+A Linux-based OS (OSAIMA, a Gentoo derivative) in which an AI assistant
 is the shell: you say what you want in plain words, it shows exactly what it
 will do and how risky that is, you approve, and it acts on the real desktop,
 files and system.
@@ -19,13 +19,14 @@ changed it because we wanted to ship a bootable image of our own desktop, not a
 set of scripts on top of someone else's.
 
 **3. Why Gemini and not a local model? The PDR says fully local.**
-Speed. On our hardware (Ryzen 5, no fast GPU) the on-device model took 10-150 s
-per answer; Gemini 3.5 Flash-Lite answers in a few seconds (median 3.7 s in the
-evaluation). A shell that takes 30 seconds to answer is not usable. So
-Fast (Gemini) is available as an option with the user's own key, and Private
-mode, the free default, keeps everything on the machine at the cost of speed. The router that handles most simple
-commands is always local. We say openly that this departs from the PDR's
-"fully local" goal.
+Speed. On our hardware (Ryzen 5, no fast GPU) the general on-device model took
+10-150 s per answer; Gemini 3.5 Flash-Lite answers in a few seconds (median
+3.7 s in the evaluation). Private mode is the free local default (using the
+distilled 0.5B intent model for fast local command routing and the on-device
+general model on demand), while Fast (Gemini) is an opt-in mode in Settings once
+the user supplies an API key (and GPU demo mode runs 1.5B + Phi-4-mini on a host
+NVIDIA GPU). The MiniLM intent router that handles most simple commands is always
+local. We say openly that Fast mode departs from the PDR's "fully local" goal.
 
 **4. What about privacy, then?**
 In Fast mode, what you type, the last six conversation turns and any file text

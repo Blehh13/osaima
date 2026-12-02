@@ -94,5 +94,14 @@ All numbers are from one machine and one run of the suite.
 
 ## Limitations found in the final ISO test (2026-10-21)
 
-- **Private (on-device) mode is slower and less accurate.** In the ISO, Phi-4-mini took 48 s to classify "delete my Downloads folder" and chose `close_all_windows` (wrong; still safe, since closing every window asks first). Fast mode (Gemini) handles the same request correctly in a few seconds. Demo the cloud mode; describe Private mode as the privacy option.
+- **Private (on-device) mode is slower and less accurate.** In the ISO, Phi-4-mini took 48 s to classify "delete my Downloads folder" and chose `close_all_windows` (wrong; still safe, since closing every window asks first). Fast mode (Gemini) handles the same request correctly in a few seconds. Demo the cloud mode (or GPU demo mode, `docs/review/GPU-DEMO.md`); describe Private mode as the privacy option.
 - **Same-user trust boundary.** The daemon trusts any program running as the same user on its Unix socket (e.g. the Ask bar hand-off, approval flags sent by the UI). AI-run commands cannot reach that socket (the sandbox hides `/run/user`, verified), but a non-sandboxed program the user runs could. Authenticating UI clients is future work.
+
+## I. Additional integrated modules (post-Oct 21 consolidation)
+
+| # | Module / Capability | Evidence | Honest limit |
+|---|---|---|---|
+| I1 | Distilled local intent model (Qwen2.5-0.5B / 1.5B) | `ai-core/intent-model/train.py`, `ai-core/intent-model/results/` (0.5B CPU 4t: 80.2% intent / 64.5% exact / 742 ms p50; 1.5B GPU: 82.2% intent / 69.6% exact / 197 ms p50); `docs/review/vbox/final/STAGE.md` (14/14 stage steps in GPU mode). | Evaluated on the 510-example distilled test set; below the 92% PDR target, so complex/ambiguous requests still route to the general/cloud model. |
+| I2 | eBPF ML CPU scheduler (`osaima-schedd`) | `ai-core/schedd/` (`telemetry.bpf.o` + `/proc` fallback), `model/report.md` (91.4% 5-fold CV accuracy), `bench/run.sh` (0.0% late frames on 4-CPU CI runner). | Trained on synthetic workloads; judges whole processes rather than individual threads. |
+| I3 | Standalone MCP Core (`ai-core/mcp-core`) & Python Agent/Voice (`ai-core/agent`) | `ai-core/mcp-core/tests/socket.rs`, `tests/interop/mcp_sdk_client.py`, `ai-core/agent/tests/` (12 test files), `.github/workflows/ci.yml`. | Voice service verified in CI with fake engines and real helper processes; not yet verified end-to-end with physical microphone hardware. |
+| I4 | Developer & Email workflows (`devtools.rs`, `email-compose.js`) | `ai-core/mcp-daemon/src/devtools.rs`, `ui/osaima-shell/frontend/src/wm/email-compose.js`, `docs/review/vbox/final/STAGE.md`. | `send_email` opens Gmail compose prefilled in Firefox (`mailto` not required); `scaffold_react` requires Node.js/npm in the environment to run `npm install`. |

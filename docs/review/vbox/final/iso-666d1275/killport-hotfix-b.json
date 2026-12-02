@@ -1,0 +1,73 @@
+[
+ {
+  "t_answer_s": 11.0,
+  "decisions": [
+   {
+    "intent": null,
+    "ms": null,
+    "backend": null,
+    "http_limit": false,
+    "reply": null,
+    "params": null,
+    "line": "LLM: gemini:gemini-flash-lite-latest failed: API error: [{"
+   }
+  ],
+  "server_up": true,
+  "stopped": false,
+  "result": [],
+  "pass": false,
+  "check": "server up=True, stopped after Allow=False, result=[]",
+  "run": 1
+ },
+ {
+  "t_answer_s": 18.0,
+  "decisions": [
+   {
+    "intent": "os_action",
+    "ms": 15935,
+    "backend": null,
+    "http_limit": false,
+    "reply": "I'll stop the program using port 3000.",
+    "params": "Object {\"action\": String(\"process\"), \"op\": String(\"kill_port\"), \"value\": Number(3000)}, \"reply\": String(\"I'll stop the program using port 3000.\"), \"router\": Object {\"confidence\": Number(0.4781), \"intent\": String(\"process_kill\"), \"ms\": Number(97.53), \"scores\": Array [Object {\"confidence\": Number(0.4781), \"intent\": String(\"process_kill\")}, Object {\"confidence\": Number(0.1634), \"intent\": String(\"execute_command\")}, Object {\"confidence\": Number(0.1107), \"intent\": String(\"deploy_workflow\")}], \"track\": String",
+    "line": null
+   }
+  ],
+  "server_up": true,
+  "stopped": true,
+  "result": [
+   {
+    "killed": [
+     {
+      "name": "python3",
+      "pid": 53291
+     }
+    ],
+    "note": "",
+    "port": 3000
+   }
+  ],
+  "pass": true,
+  "check": "server up=True, stopped after Allow=True, result=[{\"killed\": [{\"name\": \"python3\", \"pid\": 53291}], \"note\": \"\", \"port\": 3000}]",
+  "run": 2
+ },
+ {
+  "t_answer_s": 17.3,
+  "decisions": [
+   {
+    "intent": null,
+    "ms": null,
+    "backend": null,
+    "http_limit": false,
+    "reply": null,
+    "params": null,
+    "line": "LLM: gemini:gemini-3.5-flash failed: API error: [{"
+   }
+  ],
+  "server_up": true,
+  "stopped": false,
+  "result": [],
+  "pass": false,
+  "check": "server up=True, stopped after Allow=False, result=[]",
+  "run": 3
+ }
+]

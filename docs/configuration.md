@@ -140,6 +140,11 @@ model = "llama3.1:8b"
 | `OSAIMA_SEARCH_TIME_BUDGET_MS` | `3000` | 100 to 60000 | Time for one file search |
 | `OSAIMA_MAX_VOLUME_PERCENT` | `150` | 100 to 200 | Highest volume `set_volume` accepts |
 | `OSAIMA_TERMINAL` (or `TERMINAL`) | `foot` | one program | Terminal for apps marked `Terminal=true` |
+| `OSAIMA_FAST_INTENT` | `true` | `on`/`1`/`true`/`yes` or `off`/`0`/`false`/`no` | Use the distilled local intent model on port 8081 |
+| `OSAIMA_INTENT_URL` | `http://127.0.0.1:8081/v1` | URL | Distilled intent model endpoint (e.g. `http://10.0.2.2:8081/v1` in GPU demo mode) |
+| `OSAIMA_LLM_URL` | `http://127.0.0.1:8080/v1` | URL | Local general-purpose LLM endpoint |
+| `OSAIMA_LLM_MODE` | `local` | `local`, `cloud` | Startup LLM mode (`cloud` requires a configured key) |
+| `OSAIMA_IPV6` | unset | `1` to allow IPv6 | Allow IPv6 for cloud LLM HTTP requests (default forces IPv4) |
 
 The tool descriptions the assistant sees reflect these values.
 
@@ -182,7 +187,7 @@ other `wm.*` calls in the same file.
 
 ## Packaging
 
-The live ebuilds fetch `https://github.com/Blehh13/osaima.git` (each sets
+The live ebuilds fetch `https://github.com/akashmanjunath2505/osaima.git` (each sets
 `EGIT_REPO_URI`). To build from a fork or mirror, copy the ebuild into your own
 overlay and change that one line; `EGIT_BRANCH` and `EGIT_COMMIT` in the same
 file select a branch or exact commit.

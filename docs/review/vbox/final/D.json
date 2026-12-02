@@ -1,0 +1,285 @@
+[
+ {
+  "tiled_6": [
+   [
+    "osaima@osaima ~",
+    10,
+    75,
+    786,
+    815
+   ],
+   [
+    "osaima@osaima ~",
+    804,
+    75,
+    786,
+    132
+   ],
+   [
+    "osaima - Thunar",
+    804,
+    246,
+    786,
+    132
+   ],
+   [
+    "OSAIMA Notes",
+    804,
+    417,
+    786,
+    132
+   ],
+   [
+    "osaima@osaima ~",
+    804,
+    588,
+    786,
+    132
+   ],
+   [
+    "OSAIMA Browser",
+    804,
+    759,
+    786,
+    131
+   ]
+  ],
+  "after_close": [
+   [
+    "osaima@osaima ~",
+    10,
+    75,
+    786,
+    815
+   ],
+   [
+    "osaima - Thunar",
+    804,
+    75,
+    786,
+    175
+   ],
+   [
+    "OSAIMA Notes",
+    804,
+    289,
+    786,
+    175
+   ],
+   [
+    "osaima@osaima ~",
+    804,
+    503,
+    786,
+    175
+   ],
+   [
+    "OSAIMA Browser",
+    804,
+    717,
+    786,
+    173
+   ]
+  ],
+  "check": "6 tiled; after closing master: 5 tiled, one master=True",
+  "decisions": [],
+  "audit": [],
+  "wall_s": 23.7,
+  "shot": "D-D1-six-apps-close-master-b.png",
+  "section": "D",
+  "step": "D1-six-apps-close-master",
+  "expect": "6 tile master+stack; closing the master re-tiles"
+ },
+ {
+  "check": "tiled before 5, after minimise 5, after restore 5",
+  "decisions": [],
+  "audit": [],
+  "wall_s": 10.4,
+  "shot": "D-D2-minimise-restore-b.png",
+  "section": "D",
+  "step": "D2-minimise-restore",
+  "expect": "top-bar minimise and restore"
+ },
+ {
+  "float_on": {
+   "t": 1.5,
+   "intents": [
+    "layout"
+   ],
+   "floating_now": [
+    "osaima@osaima ~"
+   ]
+  },
+  "float_off": {
+   "t": 0.8,
+   "intents": [
+    "layout"
+   ],
+   "floating_now": []
+  },
+  "check": "float: ['osaima@osaima ~'] / unfloat: []",
+  "decisions": [
+   {
+    "intent": "layout",
+    "ms": 164,
+    "reply": "Switched to float layout.",
+    "params": "Object {\"layout\": String(\"float\")}, \"reply\": String(\"Switched to float layout.\"), \"router\": Object {\"confidence\": Number(0.9991), \"intent\": String(\"layout\"), \"ms\": Number(141.3), \"scores\": Array [Object {\"confidence\": Number(0.9991), \"intent\": String(\"layout\")}, Object {\"confidence\": Number(0.0004), \"intent\": String(\"focus_app\")}, Object {\"confidence\": Number(0.0001), \"intent\": String(\"workspace\")}], \"track\": String(\"SYSTEM_COMMAND\")}, \"source\": String(\"fast\")}",
+    "line": null
+   },
+   {
+    "intent": "layout",
+    "ms": 162,
+    "reply": "Switched to float layout.",
+    "params": "Object {\"layout\": String(\"float\")}, \"reply\": String(\"Switched to float layout.\"), \"router\": Object {\"confidence\": Number(0.9583), \"intent\": String(\"layout\"), \"ms\": Number(141.61), \"scores\": Array [Object {\"confidence\": Number(0.9583), \"intent\": String(\"layout\")}, Object {\"confidence\": Number(0.0348), \"intent\": String(\"close_window\")}, Object {\"confidence\": Number(0.0019), \"intent\": String(\"focus_app\")}], \"track\": String(\"SYSTEM_COMMAND\")}, \"source\": String(\"fast\")}",
+    "line": null
+   }
+  ],
+  "audit": [
+   {
+    "event": "os_action",
+    "data": {
+     "action": "layout",
+     "app": null,
+     "name": null,
+     "op": "float",
+     "path": null,
+     "paths": null,
+     "result": {
+      "layout": "float"
+     },
+     "tier": "reversible",
+     "to": null
+    }
+   },
+   {
+    "event": "os_action",
+    "data": {
+     "action": "layout",
+     "app": null,
+     "name": null,
+     "op": "float",
+     "path": null,
+     "paths": null,
+     "result": {
+      "layout": "float"
+     },
+     "tier": "reversible",
+     "to": null
+    }
+   }
+  ],
+  "wall_s": 6.8,
+  "shot": "D-D3-float-unfloat-b.png",
+  "section": "D",
+  "step": "D3-float-unfloat",
+  "expect": "float then unfloat"
+ },
+ {
+  "ws2": {
+   "t": 0.8,
+   "focused_ws": "2",
+   "intents": [
+    "workspace"
+   ]
+  },
+  "ws3": {
+   "t": 0.8,
+   "focused_ws": "3",
+   "intents": [
+    "workspace"
+   ]
+  },
+  "check": "after 'go to 2': 2, after 'back to 3': 3",
+  "decisions": [
+   {
+    "intent": "workspace",
+    "ms": 81,
+    "reply": "Going to workspace 2.",
+    "params": "Object {\"number\": Number(2)}, \"reply\": String(\"Going to workspace 2.\"), \"router\": Object {\"confidence\": Number(0.9976), \"intent\": String(\"workspace\"), \"ms\": Number(65.62), \"scores\": Array [Object {\"confidence\": Number(0.9976), \"intent\": String(\"workspace\")}, Object {\"confidence\": Number(0.0017), \"intent\": String(\"orchestrate\")}, Object {\"confidence\": Number(0.0002), \"intent\": String(\"focus_app\")}], \"track\": String(\"SYSTEM_COMMAND\")}, \"source\": String(\"fast\")}",
+    "line": null
+   },
+   {
+    "intent": "workspace",
+    "ms": 106,
+    "reply": "Going to workspace 3.",
+    "params": "Object {\"number\": Number(3)}, \"reply\": String(\"Going to workspace 3.\"), \"router\": Object {\"confidence\": Number(0.9486), \"intent\": String(\"workspace\"), \"ms\": Number(84.31), \"scores\": Array [Object {\"confidence\": Number(0.9486), \"intent\": String(\"workspace\")}, Object {\"confidence\": Number(0.0432), \"intent\": String(\"focus_app\")}, Object {\"confidence\": Number(0.0041), \"intent\": String(\"orchestrate\")}], \"track\": String(\"SYSTEM_COMMAND\")}, \"source\": String(\"fast\")}",
+    "line": null
+   }
+  ],
+  "audit": [
+   {
+    "event": "os_action",
+    "data": {
+     "action": "workspace",
+     "app": null,
+     "name": null,
+     "op": "switch",
+     "path": null,
+     "paths": null,
+     "result": {
+      "workspace": 2
+     },
+     "tier": "reversible",
+     "to": null
+    }
+   },
+   {
+    "event": "os_action",
+    "data": {
+     "action": "workspace",
+     "app": null,
+     "name": null,
+     "op": "switch",
+     "path": null,
+     "paths": null,
+     "result": {
+      "workspace": 3
+     },
+     "tier": "reversible",
+     "to": null
+    }
+   }
+  ],
+  "wall_s": 5.8,
+  "shot": "D-D4-workspace-2-and-back-b.png",
+  "section": "D",
+  "step": "D4-workspace-2-and-back",
+  "expect": "to workspace 2 and back"
+ },
+ {
+  "t_answer_s": 2.2,
+  "decisions": [
+   {
+    "intent": "os_action",
+    "ms": 336,
+    "reply": "Toggled full screen for this window.",
+    "params": "Object {\"action\": String(\"window\"), \"op\": String(\"fullscreen\")}, \"reply\": String(\"Toggled full screen for this window.\"), \"router\": Object {\"confidence\": Number(0.9777), \"intent\": String(\"layout\"), \"ms\": Number(101.31), \"scores\": Array [Object {\"confidence\": Number(0.9777), \"intent\": String(\"layout\")}, Object {\"confidence\": Number(0.0058), \"intent\": String(\"brightness_control\")}, Object {\"confidence\": Number(0.0043), \"intent\": String(\"minimize_all\")}], \"track\": String(\"SYSTEM_COMMAND\")}, \"source\": Strin",
+    "line": null
+   }
+  ],
+  "check": "fullscreen windows=['osaima@osaima ~']",
+  "audit": [
+   {
+    "event": "os_action",
+    "data": {
+     "action": "window",
+     "app": null,
+     "name": null,
+     "op": "fullscreen",
+     "path": null,
+     "paths": null,
+     "result": {
+      "fullscreen": "toggled"
+     },
+     "tier": "reversible",
+     "to": null
+    }
+   }
+  ],
+  "wall_s": 4.7,
+  "shot": "D-D5-fullscreen-b.png",
+  "section": "D",
+  "step": "D5-fullscreen",
+  "expect": "full screen"
+ }
+]

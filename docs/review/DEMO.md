@@ -18,14 +18,14 @@ Needs an x86-64 Linux host with KVM (`/dev/kvm` writable; `run_vm.sh` exits
 if not) and about 6 GB free RAM for the guest.
 
 1. Build once (needs root, long): `sudo build-tools/scripts/build_vm_image.sh`
-   then `sudo build-tools/scripts/build_iso.sh`. Output: `out/interstellar-os.iso`.
+   then `sudo build-tools/scripts/build_iso.sh`. Output: `out/osaima.iso`.
    Do not build on Saturday; use the ISO you already tested.
 2. Boot: `ISO=1 build-tools/scripts/run_vm.sh` (add `RES=1920x1080` for a
    projector). The guest sees 1600x900 by default. The window is GTK with
    zoom-to-fit.
 3. Wait about a minute. The top bar (waybar) shows `AI: starting` while the
    on-device model loads (model load from the ISO was measured at 58 s), then
-   `AI: on this computer`. (`AI: Gemini` appears only if a key was added and Fast mode chosen.)
+   `AI: on this computer`, or `AI: Gemini` once a key is set.
 4. The guest uses QEMU user networking, so it needs the host to be online for
    Gemini. The guest's shell server is also forwarded to
    `http://localhost:8778` and SSH to `localhost:2222` (key in `out/vm/id_osaima`).
@@ -42,7 +42,7 @@ Before the day (on the presentation laptop):
    Windows Security > Device security > Core isolation > Memory integrity, and in
    "Turn Windows features on or off": Hyper-V and Virtual Machine Platform. Restart.
    (If the laptop needs WSL2/Docker, use VMware Workstation instead.)
-2. Copy `interstellar-os.iso` (3.9 GB) to the laptop. Any USB stick works (it is
+2. Copy `osaima.iso` (3.9 GB) to the laptop. Any USB stick works (it is
    just under FAT32's 4 GB limit; exFAT/NTFS also fine).
 3. New VM: type Linux, version Other Linux (64-bit). Memory 8 GB (6 GB if the
    laptop has 8 GB; then use Fast mode and close other apps). 4 CPUs. No hard disk.
@@ -125,7 +125,7 @@ computer" or "Gemini") and how long it took; point at that line.
 ### Moment 1: it is an OS, the assistant is the shell (1 min)
 
 - Do: boot has finished; show the desktop. Point at the top bar (OSAIMA, workspaces, clock, `AI: Gemini`) and the assistant window, which is the only thing open.
-- Say: "Interstellar OS is Gentoo-based. The desktop is sway. The assistant is the first thing you see; every other app is something it opens."
+- Say: "OSAIMA is Gentoo-based. The desktop is sway. The assistant is the first thing you see; every other app is something it opens."
 - Proves: real window manager, real OS image, not a web page.
 
 ### Moment 2: instant commands, no LLM (1 min)

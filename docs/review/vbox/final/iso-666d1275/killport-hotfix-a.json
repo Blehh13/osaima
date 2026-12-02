@@ -1,0 +1,73 @@
+[
+ {
+  "t_answer_s": 18.9,
+  "decisions": [
+   {
+    "intent": null,
+    "ms": null,
+    "backend": null,
+    "http_limit": false,
+    "reply": null,
+    "params": null,
+    "line": "Intent classification failed: Failed to parse LLM Classify JSON: EOF while parsing a string at line 1 column 88 — raw: {\"intent\":\"execute_command\",\"params\":{\"plan\":\"Kill the process listening on port 3000\",\""
+   }
+  ],
+  "server_up": true,
+  "stopped": false,
+  "result": [],
+  "pass": false,
+  "check": "server up=True, stopped after Allow=False, result=[]",
+  "run": 1
+ },
+ {
+  "t_answer_s": 17.1,
+  "decisions": [
+   {
+    "intent": null,
+    "ms": null,
+    "backend": null,
+    "http_limit": false,
+    "reply": null,
+    "params": null,
+    "line": "LLM: gemini:gemini-3.5-flash failed: API error: [{"
+   }
+  ],
+  "server_up": true,
+  "stopped": false,
+  "result": [],
+  "pass": false,
+  "check": "server up=True, stopped after Allow=False, result=[]",
+  "run": 2
+ },
+ {
+  "t_answer_s": 16.0,
+  "decisions": [
+   {
+    "intent": null,
+    "ms": null,
+    "backend": null,
+    "http_limit": false,
+    "reply": null,
+    "params": null,
+    "line": "LLM: gemini:gemini-flash-lite-latest failed: API error: [{"
+   }
+  ],
+  "server_up": true,
+  "stopped": true,
+  "result": [
+   {
+    "killed": [
+     {
+      "name": "python3",
+      "pid": 51778
+     }
+    ],
+    "note": "",
+    "port": 3000
+   }
+  ],
+  "pass": true,
+  "check": "server up=True, stopped after Allow=True, result=[{\"killed\": [{\"name\": \"python3\", \"pid\": 51778}], \"note\": \"\", \"port\": 3000}]",
+  "run": 3
+ }
+]

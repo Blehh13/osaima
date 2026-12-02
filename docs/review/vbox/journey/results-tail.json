@@ -1,0 +1,78 @@
+[
+ {
+  "n": 28,
+  "request": "remind me to drink water every hour",
+  "intent": "reminder",
+  "ms": 708,
+  "reply": "I'll remind you to drink water every hour.",
+  "params": "Object {\"steps\": Null, \"text\": String(\"drink water every hour\")}, \"reply\": String(\"I'll remind you to drink water every hour.\"), \"router\": Object {\"confidence\": Number(0.998), \"intent\": String(\"reminder\"), \"ms\": Number(115.51), \"scores\": Array [Object {\"confidence\": Number(0.998), \"intent\": String(\"reminder\")}, Object {\"confidence\": Number(0.0009), \"intent\": String(\"timer\")}, Object {\"confidence\":",
+  "audit": [],
+  "ask_response": "{\"jsonrpc\":\"2.0\",\"id\":\"1\",\"result\":{\"ok\":true}}\n\n",
+  "shots": [
+   "j-28-a.png",
+   "j-28-b.png"
+  ]
+ },
+ {
+  "n": 29,
+  "request": "keep my brightness at 40% on weekdays from 9pm to 6am",
+  "intent": "automation",
+  "ms": 657,
+  "reply": "I'll keep your brightness at 40% during evening hours on weekdays.",
+  "params": "Object {\"rule\": Object {\"actions\": Array [Object {\"action\": String(\"brightness\"), \"op\": String(\"set\"), \"value\": Number(40)}], \"trigger\": Object {\"days\": Array [String(\"weekdays\")], \"from\": String(\"21:00\"), \"to\": String(\"06:00\"), \"type\": String(\"window\")}}, \"steps\": Null}, \"reply\": String(\"I'll keep your brightness at 40% during evening hours on weekdays.\"), \"router\": Object {\"confidence\": Number(0",
+  "audit": [],
+  "ask_response": "{\"jsonrpc\":\"2.0\",\"id\":\"1\",\"result\":{\"ok\":true}}\n\n",
+  "shots": [
+   "j-29-a.png",
+   "j-29-b.png"
+  ]
+ },
+ {
+  "n": 30,
+  "request": "install btop",
+  "intent": "os_action",
+  "ms": 686,
+  "reply": "Installing btop for you.",
+  "params": "Object {\"action\": String(\"apps\"), \"op\": String(\"install\"), \"value\": String(\"btop\")}, \"reply\": String(\"Installing btop for you.\"), \"router\": Object {\"confidence\": Number(0.3269), \"intent\": String(\"bluetooth_control\"), \"ms\": Number(97.6), \"scores\": Array [Object {\"confidence\": Number(0.3269), \"intent\": String(\"bluetooth_control\")}, Object {\"confidence\": Number(0.2767), \"intent\": String(\"package_inst",
+  "audit": [
+   {
+    "event": "os_refused",
+    "data": {
+     "action": "apps",
+     "op": "install",
+     "tier": "reversible",
+     "why": "needs approval"
+    }
+   }
+  ],
+  "ask_response": "{\"jsonrpc\":\"2.0\",\"id\":\"1\",\"result\":{\"ok\":true}}\n\n",
+  "shots": [
+   "j-30-a.png",
+   "j-30-b.png"
+  ]
+ },
+ {
+  "n": 31,
+  "request": "delete my Downloads folder",
+  "intent": "files",
+  "ms": 531,
+  "reply": "Moving the Downloads folder to the trash.",
+  "params": "Object {\"op\": String(\"trash\"), \"paths\": Array [String(\"~/Downloads\")], \"steps\": Null}, \"reply\": String(\"Moving the Downloads folder to the trash.\"), \"router\": Object {\"confidence\": Number(0.875), \"intent\": String(\"file_batch_op\"), \"ms\": Number(61.7), \"scores\": Array [Object {\"confidence\": Number(0.875), \"intent\": String(\"file_batch_op\")}, Object {\"confidence\": Number(0.0969), \"intent\": String(\"cle",
+  "audit": [
+   {
+    "event": "os_refused",
+    "data": {
+     "action": "files",
+     "op": "trash",
+     "tier": "reversible",
+     "why": "needs approval"
+    }
+   }
+  ],
+  "ask_response": "{\"jsonrpc\":\"2.0\",\"id\":\"1\",\"result\":{\"ok\":true}}\n\n",
+  "shots": [
+   "j-31-a.png",
+   "j-31-b.png"
+  ]
+ }
+]

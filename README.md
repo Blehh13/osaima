@@ -50,10 +50,12 @@ concept has not changed. Everything below is about how it is built.
 - **Instant commands.** A local intent router (MiniLM sentence embeddings, ONNX, 66
   intents) handles simple requests like "set brightness to 80%" or "go to workspace
   3" in about 40 ms, with no language model involved.
-- **Open-ended requests.** An LLM handles everything else. The default is Google
-  Gemini 3.5 Flash-Lite in the cloud, which answers in a few seconds. **Private
-  mode** uses an on-device model (Phi-4-mini on llama.cpp) and sends nothing off
-  the machine, but it is much slower on a CPU.
+- **Open-ended requests.** Private mode (the free local default) uses a distilled
+  local intent model (Qwen2.5-0.5B on port 8081) and an on-device general model
+  (Phi-4-mini on llama.cpp, started on demand) so nothing leaves the machine.
+  **Fast mode** (optional, opt-in in Settings with your own API key) uses Google
+  Gemini 3.5 Flash-Lite in the cloud for faster answers, with **GPU demo mode**
+  available when serving models on a host NVIDIA GPU.
 - **Risk tiers.** The daemon classifies every action as *only looks*, *makes
   changes (undoable)* or *cannot be undone*. Only the first kind runs without
   asking. The last kind needs approval and the typed word `confirm`.
@@ -617,21 +619,28 @@ printf '%s\n' '{"jsonrpc":"2.0","id":"1","method":"system.health","params":{}}' 
 
 | Path | Contents |
 |---|---|
-| `ai-core/mcp-daemon/` | The Rust daemon and the `osaima-jail` helper. Key modules: `main.rs` (RPC + routing), `llm.rs`, `nlu.rs`, `security.rs`, `guard.rs`, `executor.rs`, `files.rs`, `desktop.rs`, `os_control.rs`, `syssettings.rs`, `health.rs`, `task.rs`, `automations.rs`, `models.rs`, `behavior.rs`, `src/prompts/` |
+| `ai-core/mcp-daemon/` | The Rust desktop daemon, `osaima-jail`, and `osaima-mcp` stdio server. Key modules: `main.rs` (RPC + routing), `llm.rs`, `nlu.rs`, `security.rs`, `guard.rs`, `executor.rs`, `files.rs`, `desktop.rs`, `os_control.rs`, `syssettings.rs`, `devtools.rs`, `health.rs`, `task.rs`, `automations.rs`, `models.rs`, `behavior.rs`, `src/prompts/` |
+| `ai-core/mcp-core/` | Standalone spec-compliant MCP server (`2025-06-18` / `2025-03-26` / `2024-11-05`) used by `osaima-agent` and MCP SDK interop tests |
+| `ai-core/agent/` | Python assistant service (`osaima-agent`) and push-to-talk voice server (`osaima-voice`) over Ollama/Claude and `mcp-core` |
+| `ai-core/schedd/` | eBPF + `/proc` ML CPU scheduler (`osaima-schedd`) classifying interactive/media/batch/background workloads |
 | `ai-core/intent-router/` | Dataset generation, training, ONNX export, router service, slot extraction |
+| `ai-core/intent-model/` | Distilled local intent model training (`train.py` for 0.5B/1.5B Qwen2.5 LoRA + GGUF export) and benchmarks |
 | `ai-core/rag-engine/`, `ai-core/behavior/` | Knowledge indexing and retrieval; behaviour-store schema |
 | `ai-core/security/` | Red-team prompts, runner and results; AppArmor profile (stage 1) |
 | `ai-core/evaluation/` | `run_eval.py` and **`RESULTS.md`** |
-| `ai-core/llm/start-llm.sh` | Starts the on-device llama.cpp server |
-| `ai-core/asr/` | Speech benchmark and wake-word tooling (not in the shipped interface) |
-| `desktop/` | sway, waybar, mako, foot, GTK theme, fonts, wallpapers, Thunar action, `bin/` helpers (`osaima-app`, `osaima-open`, `osaima-ask`, `osaima-lock`, `osaima-idle`, `osaima-apply-prefs`, status scripts), `dev/run-nested.sh` |
-| `ui/osaima-shell/frontend/` | The OSAIMA apps: `app.html` + `src/app-main.js` (one app per window), `src/wm/*-app.js` (assistant, settings, history, launcher, …), `bridge.js` |
+| `ai-core/llm/` | On-device `start-llm.sh` (with Lite ISO auto-download), `start-intent-llm.sh`, `warm-intent.sh`, `start-gpu-intent.bat`, and GPU/CPU benchmarks |
+| `ai-core/mcp-servers/` | Standalone FastMCP prototype servers for external client inspection |
+| `ai-core/asr/` | Speech benchmark and wake-word tooling |
+| `desktop/` | sway, waybar, mako, foot, GTK theme, fonts (incl. Noto Sans Devanagari & Kannada), wallpapers, Thunar action, `bin/` helpers (`osaima-app`, `osaima-open`, `osaima-ask`, `osaima-autotile`, `osaima-lock`, `osaima-idle`, `osaima-apply-prefs`, status scripts), `dev/run-nested.sh` |
+| `ui/osaima-shell/frontend/` | The OSAIMA apps: `app.html` + `src/app-main.js` (one app per window), `src/wm/*` (assistant, settings, history, control, email-compose, security, launcher, …), `bridge.js`, and `tests/*.test.js` |
 | `ui/osaima-shell/src-tauri/` | Tauri host (`--app <name>`, `--desktop`) and its commands |
 | `ui/osaima-shell/server.py` | Web bridge for development in a browser |
-| `gentoo/overlay/` | Interstellar profiles, branding, `osaima-ai-core` and `osaima-shell` ebuilds |
-| `build-tools/scripts/` | `build_vm_image.sh`, `build_iso.sh`, `run_vm.sh` |
+| `gentoo/overlay/` | Interstellar/OSAIMA profiles, branding, `osaima-ai-core`, `osaima-agent`, `osaima-schedd`, and `osaima-shell` ebuilds |
+| `build-tools/scripts/` | `build_vm_image.sh`, `build_iso.sh` (full + `LITE=1`), `run_vm.sh`, `test_vm.sh`, `test_vm_perf.sh`, `demo_record.sh` |
+| `.github/workflows/` | CI (`ci.yml`), model eval (`eval.yml`), ISO build/test/release (`image.yml`, `iso-debug.yml`), scheduler (`schedd-bench.yml`, `schedd-train.yml`), voice smoke (`voice-smoke.yml`) |
 | `kernel/` | Linux kernel source (submodule) |
-| `docs/review/` | `DEMO.md`, `CLAIMS.md`, `QA.md` |
+| `docs/` | `configuration.md`, `MASTER_INTEGRATION_REPORT.md`, `FINAL_PROJECT_STATUS.md`, and `review/` (`DEMO.md`, `GPU-DEMO.md`, `CLAIMS.md`, `QA.md`, `vbox/`) |
+| `paper/`, `report/`, `demo-video/` | IEEEtran paper, Review 4 report & presentation, and Remotion demo video studio |
 
 The distribution keeps Gentoo as its upstream and maintains only its own overlay
 (`ID_LIKE=gentoo`). Packages come from the Gentoo binary host. See
@@ -683,22 +692,24 @@ You need a Linux host with root, KVM and the tools listed in the script headers
 (squashfs-tools, xorriso, mtools, GRUB tools):
 
 ```bash
-(cd ai-core/mcp-daemon && cargo build --release)
-(cd ui/osaima-shell/src-tauri && cargo build --release)
-sudo SKIP_DISK=1 build-tools/scripts/build_vm_image.sh  # Gentoo rootfs from binary packages + this tree
-sudo build-tools/scripts/build_iso.sh                   # live ISO (squashfs + dracut, BIOS and UEFI)
-ISO=1 build-tools/scripts/run_vm.sh                     # boot out/interstellar-os.iso in QEMU/KVM
+(cd ai-core/mcp-daemon && cargo build --release)          # mcp-daemon, osaima-jail, osaima-mcp
+(cd ai-core/schedd && cargo build --release)              # osaima-schedd (optional; add `make -C bpf` for eBPF)
+(cd ui/osaima-shell/src-tauri && cargo build --release)   # osaima-shell
+sudo SKIP_DISK=1 build-tools/scripts/build_vm_image.sh    # Gentoo rootfs from binary packages + this tree
+sudo LITE=1 build-tools/scripts/build_iso.sh              # live ISOs: out/osaima.iso + out/osaima-lite.iso
+ISO=1 build-tools/scripts/run_vm.sh                       # boot out/osaima.iso in QEMU/KVM
 ```
 
 - `build_vm_image.sh` also needs a `llama-server` build and a `.gguf` model in
   `~/.local/share/osaima/` (see the script header). Leave out `SKIP_DISK=1` to
   also build the qcow2 disk image.
-- The output is `out/interstellar-os.iso`, about 4.6 GB. Copy it to an exFAT or
-  NTFS USB drive, because FAT32 cannot hold files over 4 GB.
+- The outputs are `out/osaima.iso` (full) and optionally `out/osaima-lite.iso`
+  (without `.gguf` weights, downloaded on first start). Copy images over 4 GB to
+  an exFAT or NTFS USB drive, because FAT32 cannot hold files over 4 GB.
 - `run_vm.sh` options: `RES=1920x1080`, `MEM=8G`, `HEADLESS=1`. Port 8778 on the
   host reaches the shell server in the guest, and SSH is on port 2222.
 - **VirtualBox on Windows**: see [docs/review/DEMO.md](docs/review/DEMO.md),
-  Option A2 (EFI on, 4+ GB RAM, VMSVGA graphics, boot the ISO).
+  Option A2, and [docs/review/GPU-DEMO.md](docs/review/GPU-DEMO.md).
 
 ---
 
@@ -706,10 +717,13 @@ ISO=1 build-tools/scripts/run_vm.sh                     # boot out/interstellar-
 
 | What | How |
 |---|---|
-| Daemon unit tests (35) | `cd ai-core/mcp-daemon && cargo test --release`. Covers automation days/windows and validation, scheduled-request detection, the audit query, desktop actions, the risk tiers and more. |
+| Daemon unit tests | `cd ai-core/mcp-daemon && cargo test --release`. Covers risk tiers, guard, audit query/chain, automations, desktop/file/settings actions, and predictor logic. |
+| MCP Core & Agent | `cd ai-core/mcp-core && cargo test --locked && cargo clippy --all-targets -- -D warnings`; `cd ai-core/agent && pytest -q && mypy && ruff check .` |
+| eBPF Scheduler (`schedd`) | `cd ai-core/schedd && cargo test --locked` (plus privileged eBPF tests in CI / Linux root with `telemetry.bpf.o`) |
+| Shell frontend & slots | `cd ui/osaima-shell/frontend && node --test tests/*.test.js`; `python ai-core/intent-router/slots.py` |
 | Evaluation suite | `python3 ai-core/evaluation/run_eval.py` → `RESULTS.md` (intent accuracy, latency, 25 end-to-end tasks, red-team, kernel enforcement, isolation, agent tasks) |
 | UI | `desktop/dev/run-nested.sh`, then edit and reload |
-| Whole image | `ISO=1 HEADLESS=1 build-tools/scripts/run_vm.sh`, then SSH on 2222 and the VM smoke test |
+| Whole image & VirtualBox | `ISO=1 HEADLESS=1 build-tools/scripts/run_vm.sh` + `build-tools/scripts/test_vm.sh`; VirtualBox stage harnesses in `docs/review/vbox/` |
 | Red team | `ai-core/security/` runner, 50 injection cases |
 
 Checked live against the daemon on 2026-10-21:
@@ -824,10 +838,10 @@ Newest first (`git log --oneline master..review-stable`):
 ## 15. Credits
 
 - **Pragna S Bharadwaj**: the Lua-driven tiling window manager and interpreter,
-  and the original shell apps.
+  the original shell apps, and `send_email` / `scaffold_project` UX workflows.
 - **Akash**: Daemon & Process Architecture, CPU Management, Initial Technical Blueprint & Repository Structure.
-- **Sunil J Rathore**: AI core, security, desktop, evaluation and the distribution.
-- **Banu B B**: team member (add contributions here).
+- **Sunil J Rathore**: AI core, security, desktop, distilled intent model, VirtualBox GPU demo & testing, evaluation, and distribution.
+- **Banu B B**: Spec-compliant MCP core (`ai-core/mcp-core`), Python agent & voice service (`ai-core/agent`), eBPF ML scheduler (`ai-core/schedd`), CI/CD & automated ISO release pipelines.
 - **Dr. Madhu BR**: project guide.
 
 Upstream projects: Gentoo, Linux (Landlock, seccomp), sway, waybar, mako,

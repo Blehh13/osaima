@@ -1,0 +1,16 @@
+01_title.wav
+01_title 2.676463
+02_problem.wav
+02_problem 7.222132
+03_assistant.wav
+03_assistant 13.277098
+04_local.wav
+04_local 11.413333
+05_automate.wav
+05_automate 7.970612
+06_security.wav
+06_security 10.020136
+07_desktop.wav
+07_desktop 7.935782
+08_close.wav
+08_close 5.051791

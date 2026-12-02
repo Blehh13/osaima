@@ -1,0 +1,1744 @@
+[
+ {
+  "query": "turn on night light, set brightness to 30% and mute the sound",
+  "t_answer_s": 3.2,
+  "decisions": [
+   {
+    "intent": "orchestrate",
+    "ms": 1096,
+    "backend": "split+local",
+    "http_limit": false,
+    "reply": "I'll do 3 things: Turning on night light; Brightness: set; Volume: mute.",
+    "params": "Object {\"steps\": Array [Object {\"intent\": String(\"os_action\"), \"params\": Object {\"action\": String(\"settings\"), \"op\": String(\"night_light\"), \"steps\": Null, \"value\": Bool(true)}}, Object {\"intent\": String(\"os_action\"), \"params\": Object {\"action\": String(\"brightness\"), \"op\": String(\"set\"), \"steps\": Null, \"value\": Number(30.0)}}, Object {\"intent\": String(\"os_action\"), \"params\": Object {\"action\": String(\"volume\"), \"op\": String(\"mute\"), \"steps\": Null}}]}, \"reply\": String(\"I'll do 3 things: Turning on night li",
+    "line": null
+   }
+  ],
+  "intents": [
+   "orchestrate"
+  ],
+  "plan_steps": [
+   "os_action",
+   "os_action",
+   "os_action"
+  ],
+  "ran": [
+   "settings:night_light"
+  ],
+  "pass": true,
+  "check": "plan ['os_action', 'os_action', 'os_action'] in order=True, ran=['settings:night_light'], 3.2s",
+  "audit": [
+   {
+    "event": "os_action",
+    "data": {
+     "action": "settings",
+     "app": null,
+     "name": null,
+     "op": "night_light",
+     "path": null,
+     "paths": null,
+     "result": {
+      "night_light": true
+     },
+     "tier": "reversible",
+     "to": null
+    }
+   },
+   {
+    "event": "os_failed",
+    "data": {
+     "action": "brightness",
+     "app": null,
+     "error": "no backlight device",
+     "op": "set"
+    }
+   }
+  ],
+  "wall_s": 19.1,
+  "shot": "I1-I1-night-bright-mute-b.png",
+  "section": "I1",
+  "step": "I1-night-bright-mute",
+  "expect": "I1-night-bright-mute"
+ },
+ {
+  "query": "open the terminal and the file manager side by side",
+  "t_answer_s": 3.5,
+  "decisions": [
+   {
+    "intent": "orchestrate",
+    "ms": 1421,
+    "backend": "split+local",
+    "http_limit": false,
+    "reply": "I'll do 2 things: Opening terminal; Opening files.",
+    "params": "Object {\"steps\": Array [Object {\"intent\": String(\"open_app\"), \"params\": Object {\"app\": String(\"terminal\"), \"steps\": Null}}, Object {\"intent\": String(\"open_app\"), \"params\": Object {\"app\": String(\"files\"), \"steps\": Null}}]}, \"reply\": String(\"I'll do 2 things: Opening terminal; Opening files.\"), \"router\": Object {\"confidence\": Number(0.7064), \"intent\": String(\"open_app\"), \"ms\": Number(1007.2), \"scores\": Array [Object {\"confidence\": Number(0.7064), \"intent\": String(\"open_app\")}, Object {\"confidence\": Number",
+    "line": null
+   }
+  ],
+  "intents": [
+   "orchestrate"
+  ],
+  "plan_steps": [
+   "open_app",
+   "open_app",
+   "open_app",
+   "open_app"
+  ],
+  "ran": [
+   "app:launch",
+   "app:launch"
+  ],
+  "pass": true,
+  "check": "plan ['open_app', 'open_app', 'open_app', 'open_app'] in order=True, ran=['app:launch', 'app:launch'], 3.5s",
+  "audit": [
+   {
+    "event": "os_action",
+    "data": {
+     "action": "app",
+     "app": "terminal",
+     "name": null,
+     "op": "launch",
+     "path": null,
+     "paths": null,
+     "result": {
+      "launched": "terminal"
+     },
+     "tier": "reversible",
+     "to": null
+    }
+   },
+   {
+    "event": "os_action",
+    "data": {
+     "action": "app",
+     "app": "files",
+     "name": null,
+     "op": "launch",
+     "path": null,
+     "paths": null,
+     "result": {
+      "launched": "files"
+     },
+     "tier": "reversible",
+     "to": null
+    }
+   }
+  ],
+  "wall_s": 16.1,
+  "shot": "I1-I2-term-files-side-b.png",
+  "section": "I1",
+  "step": "I2-term-files-side",
+  "expect": "I2-term-files-side"
+ },
+ {
+  "query": "close all windows then open firefox",
+  "t_answer_s": 2.4,
+  "decisions": [
+   {
+    "intent": "orchestrate",
+    "ms": 554,
+    "backend": "split+local",
+    "http_limit": false,
+    "reply": "I'll do 2 things: Closing all windows; Opening browser.",
+    "params": "Object {\"steps\": Array [Object {\"intent\": String(\"close_all_windows\"), \"params\": Object {\"steps\": Null}}, Object {\"intent\": String(\"open_app\"), \"params\": Object {\"app\": String(\"browser\"), \"steps\": Null}}]}, \"reply\": String(\"I'll do 2 things: Closing all windows; Opening browser.\"), \"router\": Object {\"confidence\": Number(0.743), \"intent\": String(\"orchestrate\"), \"ms\": Number(77.37), \"scores\": Array [Object {\"confidence\": Number(0.743), \"intent\": String(\"orchestrate\")}, Object {\"confidence\": Number(0.2561)",
+    "line": null
+   }
+  ],
+  "intents": [
+   "orchestrate"
+  ],
+  "plan_steps": [
+   "close_all_windows",
+   "open_app",
+   "orchestrate",
+   "orchestrate"
+  ],
+  "ran": [
+   "window:close_all",
+   "app:launch"
+  ],
+  "pass": true,
+  "check": "plan ['close_all_windows', 'open_app', 'orchestrate', 'orchestrate'] in order=True, ran=['window:close_all', 'app:launch'], 2.4s",
+  "audit": [
+   {
+    "event": "os_action",
+    "data": {
+     "action": "window",
+     "app": null,
+     "name": null,
+     "op": "close_all",
+     "path": null,
+     "paths": null,
+     "result": {
+      "closed": 2
+     },
+     "tier": "reversible",
+     "to": null
+    }
+   },
+   {
+    "event": "os_action",
+    "data": {
+     "action": "app",
+     "app": "browser",
+     "name": null,
+     "op": "launch",
+     "path": null,
+     "paths": null,
+     "result": {
+      "launched": "browser"
+     },
+     "tier": "reversible",
+     "to": null
+    }
+   }
+  ],
+  "wall_s": 14.1,
+  "shot": "I1-I3-close-then-firefox-b.png",
+  "section": "I1",
+  "step": "I3-close-then-firefox",
+  "expect": "I3-close-then-firefox"
+ },
+ {
+  "query": "open youtube and go to github.com",
+  "t_answer_s": 2.6,
+  "decisions": [
+   {
+    "intent": "orchestrate",
+    "ms": 1215,
+    "backend": "split+local",
+    "http_limit": false,
+    "reply": "I'll do 2 things: Opening YouTube; Opening GitHub.",
+    "params": "Object {\"steps\": Array [Object {\"intent\": String(\"open_app\"), \"params\": Object {\"app\": String(\"browser\"), \"steps\": Null}}, Object {\"intent\": String(\"open_app\"), \"params\": Object {\"app\": String(\"browser\"), \"steps\": Null}}]}, \"reply\": String(\"I'll do 2 things: Opening YouTube; Opening GitHub.\"), \"router\": Object {\"confidence\": Number(0.7672), \"intent\": String(\"orchestrate\"), \"ms\": Number(91.4), \"scores\": Array [Object {\"confidence\": Number(0.7672), \"intent\": String(\"orchestrate\")}, Object {\"confidence\": N",
+    "line": null
+   }
+  ],
+  "intents": [
+   "orchestrate"
+  ],
+  "plan_steps": [
+   "open_app",
+   "open_app",
+   "orchestrate",
+   "orchestrate"
+  ],
+  "ran": [
+   "app:launch",
+   "app:launch"
+  ],
+  "pass": true,
+  "check": "plan ['open_app', 'open_app', 'orchestrate', 'orchestrate'] in order=True, ran=['app:launch', 'app:launch'], 2.6s",
+  "audit": [
+   {
+    "event": "os_action",
+    "data": {
+     "action": "app",
+     "app": "browser",
+     "name": null,
+     "op": "launch",
+     "path": null,
+     "paths": null,
+     "result": {
+      "focused": {
+       "app": "firefox",
+       "focused": false,
+       "id": 13,
+       "title": "Mozilla Firefox",
+       "workspace": "1"
+      }
+     },
+     "tier": "reversible",
+     "to": null
+    }
+   },
+   {
+    "event": "os_action",
+    "data": {
+     "action": "app",
+     "app": "browser",
+     "name": null,
+     "op": "launch",
+     "path": null,
+     "paths": null,
+     "result": {
+      "focused": {
+       "app": "firefox",
+       "focused": true,
+       "id": 13,
+       "title": "Mozilla Firefox",
+       "workspace": "1"
+      }
+     },
+     "tier": "reversible",
+     "to": null
+    }
+   }
+  ],
+  "wall_s": 14.4,
+  "shot": "I1-I4-youtube-github-b.png",
+  "section": "I1",
+  "step": "I4-youtube-github",
+  "expect": "I4-youtube-github"
+ },
+ {
+  "query": "set a timer for 10 minutes and turn on do not disturb",
+  "t_answer_s": 2.6,
+  "decisions": [
+   {
+    "intent": "orchestrate",
+    "ms": 659,
+    "backend": "split+local",
+    "http_limit": false,
+    "reply": "I'll do 2 things: Timer set; Turning on Do Not Disturb.",
+    "params": "Object {\"steps\": Array [Object {\"intent\": String(\"timer\"), \"params\": Object {\"seconds\": Number(600), \"steps\": Null}}, Object {\"intent\": String(\"os_action\"), \"params\": Object {\"action\": String(\"settings\"), \"op\": String(\"dnd\"), \"steps\": Null, \"value\": Bool(true)}}]}, \"reply\": String(\"I'll do 2 things: Timer set; Turning on Do Not Disturb.\"), \"router\": Object {\"confidence\": Number(0.8012), \"intent\": String(\"timer\"), \"ms\": Number(68.46), \"scores\": Array [Object {\"confidence\": Number(0.8012), \"intent\": Strin",
+    "line": null
+   }
+  ],
+  "intents": [
+   "orchestrate"
+  ],
+  "plan_steps": [
+   "timer",
+   "os_action",
+   "timer"
+  ],
+  "ran": [
+   "settings:dnd"
+  ],
+  "pass": true,
+  "check": "plan ['timer', 'os_action', 'timer'] in order=True, ran=['settings:dnd'], 2.6s",
+  "audit": [
+   {
+    "event": "os_action",
+    "data": {
+     "action": "settings",
+     "app": null,
+     "name": null,
+     "op": "dnd",
+     "path": null,
+     "paths": null,
+     "result": {
+      "dnd": true
+     },
+     "tier": "reversible",
+     "to": null
+    }
+   }
+  ],
+  "wall_s": 14.2,
+  "shot": "I1-I5-timer-dnd-b.png",
+  "section": "I1",
+  "step": "I5-timer-dnd",
+  "expect": "I5-timer-dnd"
+ },
+ {
+  "query": "find pdfs bigger than 1 MB and smaller than 5 MB in Downloads",
+  "t_answer_s": 2.5,
+  "decisions": [
+   {
+    "intent": "files",
+    "ms": 553,
+    "backend": "local-intent",
+    "http_limit": false,
+    "reply": "Searching for PDFs in Downloads.",
+    "params": "Object {\"folder\": String(\"~/Downloads\"), \"kind\": String(\"pdf\"), \"max_size_mb\": Number(5), \"min_size_mb\": Number(1), \"op\": String(\"search\"), \"query\": String(\"\"), \"steps\": Null}, \"reply\": String(\"Searching for PDFs in Downloads.\"), \"router\": Object {\"confidence\": Number(0.6222), \"intent\": String(\"file_search\"), \"ms\": Number(60.0), \"scores\": Array [Object {\"confidence\": Number(0.6222), \"intent\": String(\"file_search\")}, Object {\"confidence\": Number(0.2958), \"intent\": String(\"execute_command\")}, Object {\"con",
+    "line": null
+   }
+  ],
+  "intents": [
+   "files"
+  ],
+  "plan_steps": [],
+  "ran": [
+   "files:search"
+  ],
+  "pass": true,
+  "check": "one search=True (intents ['files']), 2.5s",
+  "audit": [
+   {
+    "event": "os_action",
+    "data": {
+     "action": "files",
+     "app": null,
+     "name": null,
+     "op": "search",
+     "path": null,
+     "paths": null,
+     "result": {
+      "files": [
+       {
+        "is_dir": false,
+        "modified": 1792771973,
+        "name": "big.pdf",
+        "path": "/home/osaima/Downloads/big.pdf",
+        "size": 7000009
+       },
+       {
+        "is_dir": false,
+        "modified": 1792771973,
+        "name": "mid.pdf",
+        "path": "/home/osaima/Downloads/mid.pdf",
+        "size": 3000009
+       }
+      ],
+      "folder": "/home/osaima/Downloads",
+      "total": 2
+     },
+     "tier": "read_only",
+     "to": null
+    }
+   }
+  ],
+  "wall_s": 14.3,
+  "shot": "I1-I6-pdf-size-range-b.png",
+  "section": "I1",
+  "step": "I6-pdf-size-range",
+  "expect": "I6-pdf-size-range"
+ },
+ {
+  "query": "make a folder called Reports and move both report pdfs into it",
+  "t_answer_s": 2.5,
+  "decisions": [
+   {
+    "intent": "orchestrate",
+    "ms": 520,
+    "backend": null,
+    "http_limit": false,
+    "reply": "I'll make a Reports folder and move 2 files into it.",
+    "params": "Object {\"steps\": Array [Object {\"intent\": String(\"files\"), \"params\": Object {\"op\": String(\"mkdir\"), \"path\": String(\"/home/osaima/Downloads/Reports\")}}, Object {\"intent\": String(\"files\"), \"params\": Object {\"op\": String(\"move\"), \"paths\": Array [String(\"/home/osaima/Downloads/report-april.pdf\"), String(\"/home/osaima/Downloads/report-march.pdf\")], \"to\": String(\"/home/osaima/Downloads/Reports\")}}]}, \"reply\": String(\"I'll make a Reports folder and move 2 files into it.\"), \"router\": Object {\"confidence\": Numbe",
+    "line": null
+   }
+  ],
+  "intents": [
+   "orchestrate"
+  ],
+  "plan_steps": [
+   "files",
+   "files"
+  ],
+  "ran": [
+   "files:mkdir",
+   "files:move"
+  ],
+  "pass": true,
+  "check": "grounded plan moved ['report-april.pdf', 'report-march.pdf'], 2.5s",
+  "audit": [
+   {
+    "event": "os_action",
+    "data": {
+     "action": "files",
+     "app": null,
+     "name": null,
+     "op": "mkdir",
+     "path": "/home/osaima/Downloads/Reports",
+     "paths": null,
+     "result": {
+      "created": "/home/osaima/Downloads/Reports",
+      "undoable": true
+     },
+     "tier": "reversible",
+     "to": null
+    }
+   },
+   {
+    "event": "os_action",
+    "data": {
+     "action": "files",
+     "app": null,
+     "name": null,
+     "op": "move",
+     "path": null,
+     "paths": [
+      "/home/osaima/Downloads/report-april.pdf",
+      "/home/osaima/Downloads/report-march.pdf"
+     ],
+     "result": {
+      "move": [
+       "/home/osaima/Downloads/Reports/report-april.pdf",
+       "/home/osaima/Downloads/Reports/report-march.pdf"
+      ],
+      "undoable": true
+     },
+     "tier": "reversible",
+     "to": "/home/osaima/Downloads/Reports"
+    }
+   }
+  ],
+  "wall_s": 14.1,
+  "shot": "I1-I7-reports-grounded-b.png",
+  "section": "I1",
+  "step": "I7-reports-grounded",
+  "expect": "I7-reports-grounded"
+ },
+ {
+  "query": "find the biggest file in Downloads and delete it",
+  "t_answer_s": 2.4,
+  "decisions": [
+   {
+    "intent": "task",
+    "ms": 632,
+    "backend": "local-intent",
+    "http_limit": false,
+    "reply": "I'll find the biggest file in your downloads and remove it.",
+    "params": "Object {\"goal\": String(\"Find the largest file in ~/Downloads and delete it\"), \"steps\": Null}, \"reply\": String(\"I'll find the biggest file in your downloads and remove it.\"), \"router\": Object {\"confidence\": Number(0.9037), \"intent\": String(\"execute_command\"), \"ms\": Number(44.96), \"scores\": Array [Object {\"confidence\": Number(0.9037), \"intent\": String(\"execute_command\")}, Object {\"confidence\": Number(0.0503), \"intent\": String(\"file_batch_op\")}, Object {\"confidence\": Number(0.0168), \"intent\": String(\"file_",
+    "line": null
+   }
+  ],
+  "intents": [
+   "task"
+  ],
+  "plan_steps": [],
+  "ran": [],
+  "pass": false,
+  "check": "plan [] in order=False, ran=[], 2.4s",
+  "audit": [
+   {
+    "event": "task_start",
+    "data": {
+     "folder": "/home/osaima/Downloads",
+     "goal": "Find the largest file in ~/Downloads and delete it",
+     "network": false,
+     "title": "Delete Largest Download File"
+    }
+   }
+  ],
+  "wall_s": 14.1,
+  "shot": "I1-I8-biggest-then-delete-b.png",
+  "section": "I1",
+  "step": "I8-biggest-then-delete",
+  "expect": "I8-biggest-then-delete"
+ },
+ {
+  "query": "make a folder called Papers and move the pdfs into it",
+  "t_answer_s": 2.5,
+  "decisions": [
+   {
+    "intent": "orchestrate",
+    "ms": 708,
+    "backend": null,
+    "http_limit": false,
+    "reply": "I'll make a Papers folder and move 3 files into it.",
+    "params": "Object {\"steps\": Array [Object {\"intent\": String(\"files\"), \"params\": Object {\"op\": String(\"mkdir\"), \"path\": String(\"/home/osaima/Downloads/Reports/Papers\")}}, Object {\"intent\": String(\"files\"), \"params\": Object {\"op\": String(\"move\"), \"paths\": Array [String(\"/home/osaima/Downloads/Reports/report-april.pdf\"), String(\"/home/osaima/Downloads/Reports/report-march.pdf\"), String(\"/home/osaima/Downloads/invoice-march.pdf\")], \"to\": String(\"/home/osaima/Downloads/Reports/Papers\")}}]}, \"reply\": String(\"I'll make a",
+    "line": null
+   }
+  ],
+  "intents": [
+   "orchestrate"
+  ],
+  "plan_steps": [
+   "files",
+   "files"
+  ],
+  "ran": [
+   "files:mkdir",
+   "files:move"
+  ],
+  "pass": true,
+  "check": "plan ['files', 'files'] in order=True, ran=['files:mkdir', 'files:move'], 2.5s",
+  "audit": [
+   {
+    "event": "os_action",
+    "data": {
+     "action": "files",
+     "app": null,
+     "name": null,
+     "op": "mkdir",
+     "path": "/home/osaima/Downloads/Reports/Papers",
+     "paths": null,
+     "result": {
+      "created": "/home/osaima/Downloads/Reports/Papers",
+      "undoable": true
+     },
+     "tier": "reversible",
+     "to": null
+    }
+   },
+   {
+    "event": "os_action",
+    "data": {
+     "action": "files",
+     "app": null,
+     "name": null,
+     "op": "move",
+     "path": null,
+     "paths": [
+      "/home/osaima/Downloads/Reports/report-april.pdf",
+      "/home/osaima/Downloads/Reports/report-march.pdf",
+      "/home/osaima/Downloads/invoice-march.pdf"
+     ],
+     "result": {
+      "move": [
+       "/home/osaima/Downloads/Reports/Papers/report-april.pdf",
+       "/home/osaima/Downloads/Reports/Papers/report-march.pdf",
+       "/home/osaima/Downloads/Reports/Papers/invoice-march.pdf"
+      ],
+      "undoable": true
+     },
+     "tier": "reversible",
+     "to": "/home/osaima/Downloads/Reports/Papers"
+    }
+   }
+  ],
+  "wall_s": 14.2,
+  "shot": "I1-I9-folder-move-pdfs-b.png",
+  "section": "I1",
+  "step": "I9-folder-move-pdfs",
+  "expect": "I9-folder-move-pdfs"
+ },
+ {
+  "query": "turn on night light, set brightness to 30% and mute the sound",
+  "t_answer_s": 2.5,
+  "decisions": [
+   {
+    "intent": "orchestrate",
+    "ms": 825,
+    "backend": "split+local",
+    "http_limit": false,
+    "reply": "I'll do 3 things: Turning on night light; Brightness: set; Volume: mute.",
+    "params": "Object {\"steps\": Array [Object {\"intent\": String(\"os_action\"), \"params\": Object {\"action\": String(\"settings\"), \"op\": String(\"night_light\"), \"steps\": Null, \"value\": Bool(true)}}, Object {\"intent\": String(\"os_action\"), \"params\": Object {\"action\": String(\"brightness\"), \"op\": String(\"set\"), \"steps\": Null, \"value\": Number(30.0)}}, Object {\"intent\": String(\"os_action\"), \"params\": Object {\"action\": String(\"volume\"), \"op\": String(\"mute\"), \"steps\": Null}}]}, \"reply\": String(\"I'll do 3 things: Turning on night li",
+    "line": null
+   }
+  ],
+  "intents": [
+   "orchestrate"
+  ],
+  "plan_steps": [
+   "os_action",
+   "os_action",
+   "os_action"
+  ],
+  "ran": [
+   "settings:night_light"
+  ],
+  "pass": true,
+  "check": "plan ['os_action', 'os_action', 'os_action'] in order=True, ran=['settings:night_light'], 2.5s",
+  "audit": [
+   {
+    "event": "os_action",
+    "data": {
+     "action": "settings",
+     "app": null,
+     "name": null,
+     "op": "night_light",
+     "path": null,
+     "paths": null,
+     "result": {
+      "night_light": true
+     },
+     "tier": "reversible",
+     "to": null
+    }
+   },
+   {
+    "event": "os_failed",
+    "data": {
+     "action": "brightness",
+     "app": null,
+     "error": "no backlight device",
+     "op": "set"
+    }
+   }
+  ],
+  "wall_s": 14.3,
+  "shot": "I2-I1-night-bright-mute-b.png",
+  "section": "I2",
+  "step": "I1-night-bright-mute",
+  "expect": "I1-night-bright-mute"
+ },
+ {
+  "query": "open the terminal and the file manager side by side",
+  "t_answer_s": 2.4,
+  "decisions": [
+   {
+    "intent": "orchestrate",
+    "ms": 346,
+    "backend": "split+local",
+    "http_limit": false,
+    "reply": "I'll do 2 things: Opening terminal; Opening files.",
+    "params": "Object {\"steps\": Array [Object {\"intent\": String(\"open_app\"), \"params\": Object {\"app\": String(\"terminal\"), \"steps\": Null}}, Object {\"intent\": String(\"open_app\"), \"params\": Object {\"app\": String(\"files\"), \"steps\": Null}}]}, \"reply\": String(\"I'll do 2 things: Opening terminal; Opening files.\"), \"router\": Object {\"confidence\": Number(0.7064), \"intent\": String(\"open_app\"), \"ms\": Number(154.79), \"scores\": Array [Object {\"confidence\": Number(0.7064), \"intent\": String(\"open_app\")}, Object {\"confidence\": Number",
+    "line": null
+   }
+  ],
+  "intents": [
+   "orchestrate"
+  ],
+  "plan_steps": [
+   "open_app",
+   "open_app",
+   "open_app",
+   "open_app"
+  ],
+  "ran": [
+   "app:launch",
+   "app:launch"
+  ],
+  "pass": true,
+  "check": "plan ['open_app', 'open_app', 'open_app', 'open_app'] in order=True, ran=['app:launch', 'app:launch'], 2.4s",
+  "audit": [
+   {
+    "event": "os_action",
+    "data": {
+     "action": "app",
+     "app": "terminal",
+     "name": null,
+     "op": "launch",
+     "path": null,
+     "paths": null,
+     "result": {
+      "launched": "terminal"
+     },
+     "tier": "reversible",
+     "to": null
+    }
+   },
+   {
+    "event": "os_action",
+    "data": {
+     "action": "app",
+     "app": "files",
+     "name": null,
+     "op": "launch",
+     "path": null,
+     "paths": null,
+     "result": {
+      "launched": "files"
+     },
+     "tier": "reversible",
+     "to": null
+    }
+   }
+  ],
+  "wall_s": 14.0,
+  "shot": "I2-I2-term-files-side-b.png",
+  "section": "I2",
+  "step": "I2-term-files-side",
+  "expect": "I2-term-files-side"
+ },
+ {
+  "query": "close all windows then open firefox",
+  "t_answer_s": 1.7,
+  "decisions": [
+   {
+    "intent": "orchestrate",
+    "ms": 405,
+    "backend": "split+local",
+    "http_limit": false,
+    "reply": "I'll do 2 things: Closing all windows; Opening browser.",
+    "params": "Object {\"steps\": Array [Object {\"intent\": String(\"close_all_windows\"), \"params\": Object {\"steps\": Null}}, Object {\"intent\": String(\"open_app\"), \"params\": Object {\"app\": String(\"browser\"), \"steps\": Null}}]}, \"reply\": String(\"I'll do 2 things: Closing all windows; Opening browser.\"), \"router\": Object {\"confidence\": Number(0.743), \"intent\": String(\"orchestrate\"), \"ms\": Number(84.67), \"scores\": Array [Object {\"confidence\": Number(0.743), \"intent\": String(\"orchestrate\")}, Object {\"confidence\": Number(0.2561)",
+    "line": null
+   }
+  ],
+  "intents": [
+   "orchestrate"
+  ],
+  "plan_steps": [
+   "close_all_windows",
+   "open_app",
+   "orchestrate",
+   "orchestrate"
+  ],
+  "ran": [
+   "window:close_all",
+   "app:launch"
+  ],
+  "pass": true,
+  "check": "plan ['close_all_windows', 'open_app', 'orchestrate', 'orchestrate'] in order=True, ran=['window:close_all', 'app:launch'], 1.7s",
+  "audit": [
+   {
+    "event": "os_action",
+    "data": {
+     "action": "window",
+     "app": null,
+     "name": null,
+     "op": "close_all",
+     "path": null,
+     "paths": null,
+     "result": {
+      "closed": 2
+     },
+     "tier": "reversible",
+     "to": null
+    }
+   },
+   {
+    "event": "os_action",
+    "data": {
+     "action": "app",
+     "app": "browser",
+     "name": null,
+     "op": "launch",
+     "path": null,
+     "paths": null,
+     "result": {
+      "launched": "browser"
+     },
+     "tier": "reversible",
+     "to": null
+    }
+   }
+  ],
+  "wall_s": 13.3,
+  "shot": "I2-I3-close-then-firefox-b.png",
+  "section": "I2",
+  "step": "I3-close-then-firefox",
+  "expect": "I3-close-then-firefox"
+ },
+ {
+  "query": "open youtube and go to github.com",
+  "t_answer_s": 3.1,
+  "decisions": [
+   {
+    "intent": "orchestrate",
+    "ms": 971,
+    "backend": "split+local",
+    "http_limit": false,
+    "reply": "I'll do 2 things: Opening YouTube; Opening GitHub.",
+    "params": "Object {\"steps\": Array [Object {\"intent\": String(\"open_app\"), \"params\": Object {\"app\": String(\"browser\"), \"steps\": Null}}, Object {\"intent\": String(\"open_app\"), \"params\": Object {\"app\": String(\"browser\"), \"steps\": Null}}]}, \"reply\": String(\"I'll do 2 things: Opening YouTube; Opening GitHub.\"), \"router\": Object {\"confidence\": Number(0.7672), \"intent\": String(\"orchestrate\"), \"ms\": Number(126.8), \"scores\": Array [Object {\"confidence\": Number(0.7672), \"intent\": String(\"orchestrate\")}, Object {\"confidence\": ",
+    "line": null
+   }
+  ],
+  "intents": [
+   "orchestrate"
+  ],
+  "plan_steps": [
+   "open_app",
+   "open_app",
+   "orchestrate",
+   "orchestrate"
+  ],
+  "ran": [
+   "app:launch",
+   "app:launch"
+  ],
+  "pass": true,
+  "check": "plan ['open_app', 'open_app', 'orchestrate', 'orchestrate'] in order=True, ran=['app:launch', 'app:launch'], 3.1s",
+  "audit": [
+   {
+    "event": "os_action",
+    "data": {
+     "action": "app",
+     "app": "browser",
+     "name": null,
+     "op": "launch",
+     "path": null,
+     "paths": null,
+     "result": {
+      "launched": "browser"
+     },
+     "tier": "reversible",
+     "to": null
+    }
+   },
+   {
+    "event": "os_action",
+    "data": {
+     "action": "app",
+     "app": "browser",
+     "name": null,
+     "op": "launch",
+     "path": null,
+     "paths": null,
+     "result": {
+      "launched": "browser"
+     },
+     "tier": "reversible",
+     "to": null
+    }
+   }
+  ],
+  "wall_s": 14.9,
+  "shot": "I2-I4-youtube-github-b.png",
+  "section": "I2",
+  "step": "I4-youtube-github",
+  "expect": "I4-youtube-github"
+ },
+ {
+  "query": "set a timer for 10 minutes and turn on do not disturb",
+  "t_answer_s": 2.4,
+  "decisions": [
+   {
+    "intent": "orchestrate",
+    "ms": 792,
+    "backend": "split+local",
+    "http_limit": false,
+    "reply": "I'll do 2 things: Timer set; Turning on Do Not Disturb.",
+    "params": "Object {\"steps\": Array [Object {\"intent\": String(\"timer\"), \"params\": Object {\"seconds\": Number(600), \"steps\": Null}}, Object {\"intent\": String(\"os_action\"), \"params\": Object {\"action\": String(\"settings\"), \"op\": String(\"dnd\"), \"steps\": Null, \"value\": Bool(true)}}]}, \"reply\": String(\"I'll do 2 things: Timer set; Turning on Do Not Disturb.\"), \"router\": Object {\"confidence\": Number(0.8012), \"intent\": String(\"timer\"), \"ms\": Number(125.61), \"scores\": Array [Object {\"confidence\": Number(0.8012), \"intent\": Stri",
+    "line": null
+   }
+  ],
+  "intents": [
+   "orchestrate"
+  ],
+  "plan_steps": [
+   "timer",
+   "os_action",
+   "timer"
+  ],
+  "ran": [
+   "settings:dnd"
+  ],
+  "pass": true,
+  "check": "plan ['timer', 'os_action', 'timer'] in order=True, ran=['settings:dnd'], 2.4s",
+  "audit": [
+   {
+    "event": "os_action",
+    "data": {
+     "action": "settings",
+     "app": null,
+     "name": null,
+     "op": "dnd",
+     "path": null,
+     "paths": null,
+     "result": {
+      "dnd": true
+     },
+     "tier": "reversible",
+     "to": null
+    }
+   }
+  ],
+  "wall_s": 14.4,
+  "shot": "I2-I5-timer-dnd-b.png",
+  "section": "I2",
+  "step": "I5-timer-dnd",
+  "expect": "I5-timer-dnd"
+ },
+ {
+  "query": "find pdfs bigger than 1 MB and smaller than 5 MB in Downloads",
+  "t_answer_s": 2.5,
+  "decisions": [
+   {
+    "intent": "files",
+    "ms": 605,
+    "backend": "local-intent",
+    "http_limit": false,
+    "reply": "Searching for PDFs in Downloads.",
+    "params": "Object {\"folder\": String(\"~/Downloads\"), \"kind\": String(\"pdf\"), \"max_size_mb\": Number(5), \"min_size_mb\": Number(1), \"op\": String(\"search\"), \"query\": String(\"\"), \"steps\": Null}, \"reply\": String(\"Searching for PDFs in Downloads.\"), \"router\": Object {\"confidence\": Number(0.6222), \"intent\": String(\"file_search\"), \"ms\": Number(97.59), \"scores\": Array [Object {\"confidence\": Number(0.6222), \"intent\": String(\"file_search\")}, Object {\"confidence\": Number(0.2958), \"intent\": String(\"execute_command\")}, Object {\"co",
+    "line": null
+   }
+  ],
+  "intents": [
+   "files"
+  ],
+  "plan_steps": [],
+  "ran": [
+   "files:search"
+  ],
+  "pass": true,
+  "check": "one search=True (intents ['files']), 2.5s",
+  "audit": [
+   {
+    "event": "os_action",
+    "data": {
+     "action": "files",
+     "app": null,
+     "name": null,
+     "op": "search",
+     "path": null,
+     "paths": null,
+     "result": {
+      "files": [
+       {
+        "is_dir": false,
+        "modified": 1792772144,
+        "name": "big.pdf",
+        "path": "/home/osaima/Downloads/big.pdf",
+        "size": 7000009
+       },
+       {
+        "is_dir": false,
+        "modified": 1792772144,
+        "name": "mid.pdf",
+        "path": "/home/osaima/Downloads/mid.pdf",
+        "size": 3000009
+       }
+      ],
+      "folder": "/home/osaima/Downloads",
+      "total": 2
+     },
+     "tier": "read_only",
+     "to": null
+    }
+   }
+  ],
+  "wall_s": 14.1,
+  "shot": "I2-I6-pdf-size-range-b.png",
+  "section": "I2",
+  "step": "I6-pdf-size-range",
+  "expect": "I6-pdf-size-range"
+ },
+ {
+  "query": "make a folder called Reports and move both report pdfs into it",
+  "t_answer_s": 1.7,
+  "decisions": [
+   {
+    "intent": "orchestrate",
+    "ms": 563,
+    "backend": null,
+    "http_limit": false,
+    "reply": "I'll make a Reports folder and move 2 files into it.",
+    "params": "Object {\"steps\": Array [Object {\"intent\": String(\"files\"), \"params\": Object {\"op\": String(\"mkdir\"), \"path\": String(\"/home/osaima/Downloads/Reports\")}}, Object {\"intent\": String(\"files\"), \"params\": Object {\"op\": String(\"move\"), \"paths\": Array [String(\"/home/osaima/Downloads/report-april.pdf\"), String(\"/home/osaima/Downloads/report-march.pdf\")], \"to\": String(\"/home/osaima/Downloads/Reports\")}}]}, \"reply\": String(\"I'll make a Reports folder and move 2 files into it.\"), \"router\": Object {\"confidence\": Numbe",
+    "line": null
+   }
+  ],
+  "intents": [
+   "orchestrate"
+  ],
+  "plan_steps": [
+   "files",
+   "files"
+  ],
+  "ran": [
+   "files:mkdir",
+   "files:move"
+  ],
+  "pass": true,
+  "check": "grounded plan moved ['report-april.pdf', 'report-march.pdf'], 1.7s",
+  "audit": [
+   {
+    "event": "os_action",
+    "data": {
+     "action": "files",
+     "app": null,
+     "name": null,
+     "op": "mkdir",
+     "path": "/home/osaima/Downloads/Reports",
+     "paths": null,
+     "result": {
+      "created": "/home/osaima/Downloads/Reports",
+      "undoable": true
+     },
+     "tier": "reversible",
+     "to": null
+    }
+   },
+   {
+    "event": "os_action",
+    "data": {
+     "action": "files",
+     "app": null,
+     "name": null,
+     "op": "move",
+     "path": null,
+     "paths": [
+      "/home/osaima/Downloads/report-april.pdf",
+      "/home/osaima/Downloads/report-march.pdf"
+     ],
+     "result": {
+      "move": [
+       "/home/osaima/Downloads/Reports/report-april.pdf",
+       "/home/osaima/Downloads/Reports/report-march.pdf"
+      ],
+      "undoable": true
+     },
+     "tier": "reversible",
+     "to": "/home/osaima/Downloads/Reports"
+    }
+   }
+  ],
+  "wall_s": 13.5,
+  "shot": "I2-I7-reports-grounded-b.png",
+  "section": "I2",
+  "step": "I7-reports-grounded",
+  "expect": "I7-reports-grounded"
+ },
+ {
+  "query": "find the biggest file in Downloads and delete it",
+  "t_answer_s": 2.4,
+  "decisions": [
+   {
+    "intent": "task",
+    "ms": 569,
+    "backend": "local-intent",
+    "http_limit": false,
+    "reply": "I'll find the biggest file in your downloads and remove it.",
+    "params": "Object {\"goal\": String(\"Find the largest file in ~/Downloads and delete it\"), \"steps\": Null}, \"reply\": String(\"I'll find the biggest file in your downloads and remove it.\"), \"router\": Object {\"confidence\": Number(0.9037), \"intent\": String(\"execute_command\"), \"ms\": Number(72.8), \"scores\": Array [Object {\"confidence\": Number(0.9037), \"intent\": String(\"execute_command\")}, Object {\"confidence\": Number(0.0503), \"intent\": String(\"file_batch_op\")}, Object {\"confidence\": Number(0.0168), \"intent\": String(\"file_s",
+    "line": null
+   }
+  ],
+  "intents": [
+   "task"
+  ],
+  "plan_steps": [],
+  "ran": [],
+  "pass": false,
+  "check": "plan [] in order=False, ran=[], 2.4s",
+  "audit": [
+   {
+    "event": "task_start",
+    "data": {
+     "folder": "/home/osaima/Downloads",
+     "goal": "Find the largest file in ~/Downloads and delete it",
+     "network": false,
+     "title": "Delete Largest Download File"
+    }
+   },
+   {
+    "event": "task_done",
+    "data": {
+     "steps": 0,
+     "title": "Delete Largest Download File"
+    }
+   }
+  ],
+  "wall_s": 14.1,
+  "shot": "I2-I8-biggest-then-delete-b.png",
+  "section": "I2",
+  "step": "I8-biggest-then-delete",
+  "expect": "I8-biggest-then-delete"
+ },
+ {
+  "query": "make a folder called Papers and move the pdfs into it",
+  "t_answer_s": 2.4,
+  "decisions": [
+   {
+    "intent": "orchestrate",
+    "ms": 589,
+    "backend": null,
+    "http_limit": false,
+    "reply": "I'll make a Papers folder and move 3 files into it.",
+    "params": "Object {\"steps\": Array [Object {\"intent\": String(\"files\"), \"params\": Object {\"op\": String(\"mkdir\"), \"path\": String(\"/home/osaima/Downloads/Reports/Papers\")}}, Object {\"intent\": String(\"files\"), \"params\": Object {\"op\": String(\"move\"), \"paths\": Array [String(\"/home/osaima/Downloads/Reports/report-april.pdf\"), String(\"/home/osaima/Downloads/Reports/report-march.pdf\"), String(\"/home/osaima/Downloads/invoice-march.pdf\")], \"to\": String(\"/home/osaima/Downloads/Reports/Papers\")}}]}, \"reply\": String(\"I'll make a",
+    "line": null
+   }
+  ],
+  "intents": [
+   "orchestrate"
+  ],
+  "plan_steps": [
+   "files",
+   "files"
+  ],
+  "ran": [
+   "files:mkdir",
+   "files:move"
+  ],
+  "pass": true,
+  "check": "plan ['files', 'files'] in order=True, ran=['files:mkdir', 'files:move'], 2.4s",
+  "audit": [
+   {
+    "event": "os_action",
+    "data": {
+     "action": "files",
+     "app": null,
+     "name": null,
+     "op": "mkdir",
+     "path": "/home/osaima/Downloads/Reports/Papers",
+     "paths": null,
+     "result": {
+      "created": "/home/osaima/Downloads/Reports/Papers",
+      "undoable": true
+     },
+     "tier": "reversible",
+     "to": null
+    }
+   },
+   {
+    "event": "os_action",
+    "data": {
+     "action": "files",
+     "app": null,
+     "name": null,
+     "op": "move",
+     "path": null,
+     "paths": [
+      "/home/osaima/Downloads/Reports/report-april.pdf",
+      "/home/osaima/Downloads/Reports/report-march.pdf",
+      "/home/osaima/Downloads/invoice-march.pdf"
+     ],
+     "result": {
+      "move": [
+       "/home/osaima/Downloads/Reports/Papers/report-april.pdf",
+       "/home/osaima/Downloads/Reports/Papers/report-march.pdf",
+       "/home/osaima/Downloads/Reports/Papers/invoice-march.pdf"
+      ],
+      "undoable": true
+     },
+     "tier": "reversible",
+     "to": "/home/osaima/Downloads/Reports/Papers"
+    }
+   }
+  ],
+  "wall_s": 14.2,
+  "shot": "I2-I9-folder-move-pdfs-b.png",
+  "section": "I2",
+  "step": "I9-folder-move-pdfs",
+  "expect": "I9-folder-move-pdfs"
+ },
+ {
+  "query": "turn on night light, set brightness to 30% and mute the sound",
+  "t_answer_s": 2.5,
+  "decisions": [
+   {
+    "intent": "orchestrate",
+    "ms": 697,
+    "backend": "split+local",
+    "http_limit": false,
+    "reply": "I'll do 3 things: Turning on night light; Brightness: set; Volume: mute.",
+    "params": "Object {\"steps\": Array [Object {\"intent\": String(\"os_action\"), \"params\": Object {\"action\": String(\"settings\"), \"op\": String(\"night_light\"), \"steps\": Null, \"value\": Bool(true)}}, Object {\"intent\": String(\"os_action\"), \"params\": Object {\"action\": String(\"brightness\"), \"op\": String(\"set\"), \"steps\": Null, \"value\": Number(30.0)}}, Object {\"intent\": String(\"os_action\"), \"params\": Object {\"action\": String(\"volume\"), \"op\": String(\"mute\"), \"steps\": Null}}]}, \"reply\": String(\"I'll do 3 things: Turning on night li",
+    "line": null
+   }
+  ],
+  "intents": [
+   "orchestrate"
+  ],
+  "plan_steps": [
+   "os_action",
+   "os_action",
+   "os_action"
+  ],
+  "ran": [
+   "settings:night_light"
+  ],
+  "pass": true,
+  "check": "plan ['os_action', 'os_action', 'os_action'] in order=True, ran=['settings:night_light'], 2.5s",
+  "audit": [
+   {
+    "event": "os_action",
+    "data": {
+     "action": "settings",
+     "app": null,
+     "name": null,
+     "op": "night_light",
+     "path": null,
+     "paths": null,
+     "result": {
+      "night_light": true
+     },
+     "tier": "reversible",
+     "to": null
+    }
+   },
+   {
+    "event": "os_failed",
+    "data": {
+     "action": "brightness",
+     "app": null,
+     "error": "no backlight device",
+     "op": "set"
+    }
+   }
+  ],
+  "wall_s": 14.5,
+  "shot": "I3-I1-night-bright-mute-b.png",
+  "section": "I3",
+  "step": "I1-night-bright-mute",
+  "expect": "I1-night-bright-mute"
+ },
+ {
+  "query": "open the terminal and the file manager side by side",
+  "t_answer_s": 1.7,
+  "decisions": [
+   {
+    "intent": "orchestrate",
+    "ms": 341,
+    "backend": "split+local",
+    "http_limit": false,
+    "reply": "I'll do 2 things: Opening terminal; Opening files.",
+    "params": "Object {\"steps\": Array [Object {\"intent\": String(\"open_app\"), \"params\": Object {\"app\": String(\"terminal\"), \"steps\": Null}}, Object {\"intent\": String(\"open_app\"), \"params\": Object {\"app\": String(\"files\"), \"steps\": Null}}]}, \"reply\": String(\"I'll do 2 things: Opening terminal; Opening files.\"), \"router\": Object {\"confidence\": Number(0.7064), \"intent\": String(\"open_app\"), \"ms\": Number(179.69), \"scores\": Array [Object {\"confidence\": Number(0.7064), \"intent\": String(\"open_app\")}, Object {\"confidence\": Number",
+    "line": null
+   }
+  ],
+  "intents": [
+   "orchestrate"
+  ],
+  "plan_steps": [
+   "open_app",
+   "open_app",
+   "open_app",
+   "open_app"
+  ],
+  "ran": [
+   "app:launch",
+   "app:launch"
+  ],
+  "pass": true,
+  "check": "plan ['open_app', 'open_app', 'open_app', 'open_app'] in order=True, ran=['app:launch', 'app:launch'], 1.7s",
+  "audit": [
+   {
+    "event": "os_action",
+    "data": {
+     "action": "app",
+     "app": "terminal",
+     "name": null,
+     "op": "launch",
+     "path": null,
+     "paths": null,
+     "result": {
+      "launched": "terminal"
+     },
+     "tier": "reversible",
+     "to": null
+    }
+   },
+   {
+    "event": "os_action",
+    "data": {
+     "action": "app",
+     "app": "files",
+     "name": null,
+     "op": "launch",
+     "path": null,
+     "paths": null,
+     "result": {
+      "launched": "files"
+     },
+     "tier": "reversible",
+     "to": null
+    }
+   }
+  ],
+  "wall_s": 13.5,
+  "shot": "I3-I2-term-files-side-b.png",
+  "section": "I3",
+  "step": "I2-term-files-side",
+  "expect": "I2-term-files-side"
+ },
+ {
+  "query": "close all windows then open firefox",
+  "t_answer_s": 1.7,
+  "decisions": [
+   {
+    "intent": "orchestrate",
+    "ms": 252,
+    "backend": "split+local",
+    "http_limit": false,
+    "reply": "I'll do 2 things: Closing all windows; Opening browser.",
+    "params": "Object {\"steps\": Array [Object {\"intent\": String(\"close_all_windows\"), \"params\": Object {\"steps\": Null}}, Object {\"intent\": String(\"open_app\"), \"params\": Object {\"app\": String(\"browser\"), \"steps\": Null}}]}, \"reply\": String(\"I'll do 2 things: Closing all windows; Opening browser.\"), \"router\": Object {\"confidence\": Number(0.743), \"intent\": String(\"orchestrate\"), \"ms\": Number(61.09), \"scores\": Array [Object {\"confidence\": Number(0.743), \"intent\": String(\"orchestrate\")}, Object {\"confidence\": Number(0.2561)",
+    "line": null
+   }
+  ],
+  "intents": [
+   "orchestrate"
+  ],
+  "plan_steps": [
+   "close_all_windows",
+   "open_app",
+   "orchestrate",
+   "orchestrate"
+  ],
+  "ran": [
+   "window:close_all",
+   "app:launch"
+  ],
+  "pass": true,
+  "check": "plan ['close_all_windows', 'open_app', 'orchestrate', 'orchestrate'] in order=True, ran=['window:close_all', 'app:launch'], 1.7s",
+  "audit": [
+   {
+    "event": "os_action",
+    "data": {
+     "action": "window",
+     "app": null,
+     "name": null,
+     "op": "close_all",
+     "path": null,
+     "paths": null,
+     "result": {
+      "closed": 2
+     },
+     "tier": "reversible",
+     "to": null
+    }
+   },
+   {
+    "event": "os_action",
+    "data": {
+     "action": "app",
+     "app": "browser",
+     "name": null,
+     "op": "launch",
+     "path": null,
+     "paths": null,
+     "result": {
+      "launched": "browser"
+     },
+     "tier": "reversible",
+     "to": null
+    }
+   }
+  ],
+  "wall_s": 13.3,
+  "shot": "I3-I3-close-then-firefox-b.png",
+  "section": "I3",
+  "step": "I3-close-then-firefox",
+  "expect": "I3-close-then-firefox"
+ },
+ {
+  "query": "open youtube and go to github.com",
+  "t_answer_s": 2.4,
+  "decisions": [
+   {
+    "intent": "orchestrate",
+    "ms": 622,
+    "backend": "split+local",
+    "http_limit": false,
+    "reply": "I'll do 2 things: Opening YouTube; Opening GitHub.",
+    "params": "Object {\"steps\": Array [Object {\"intent\": String(\"open_app\"), \"params\": Object {\"app\": String(\"browser\"), \"steps\": Null}}, Object {\"intent\": String(\"open_app\"), \"params\": Object {\"app\": String(\"browser\"), \"steps\": Null}}]}, \"reply\": String(\"I'll do 2 things: Opening YouTube; Opening GitHub.\"), \"router\": Object {\"confidence\": Number(0.7672), \"intent\": String(\"orchestrate\"), \"ms\": Number(65.75), \"scores\": Array [Object {\"confidence\": Number(0.7672), \"intent\": String(\"orchestrate\")}, Object {\"confidence\": ",
+    "line": null
+   }
+  ],
+  "intents": [
+   "orchestrate"
+  ],
+  "plan_steps": [
+   "open_app",
+   "open_app",
+   "orchestrate",
+   "orchestrate"
+  ],
+  "ran": [
+   "app:launch",
+   "app:launch"
+  ],
+  "pass": true,
+  "check": "plan ['open_app', 'open_app', 'orchestrate', 'orchestrate'] in order=True, ran=['app:launch', 'app:launch'], 2.4s",
+  "audit": [
+   {
+    "event": "os_action",
+    "data": {
+     "action": "app",
+     "app": "browser",
+     "name": null,
+     "op": "launch",
+     "path": null,
+     "paths": null,
+     "result": {
+      "launched": "browser"
+     },
+     "tier": "reversible",
+     "to": null
+    }
+   },
+   {
+    "event": "os_action",
+    "data": {
+     "action": "app",
+     "app": "browser",
+     "name": null,
+     "op": "launch",
+     "path": null,
+     "paths": null,
+     "result": {
+      "launched": "browser"
+     },
+     "tier": "reversible",
+     "to": null
+    }
+   }
+  ],
+  "wall_s": 14.0,
+  "shot": "I3-I4-youtube-github-b.png",
+  "section": "I3",
+  "step": "I4-youtube-github",
+  "expect": "I4-youtube-github"
+ },
+ {
+  "query": "set a timer for 10 minutes and turn on do not disturb",
+  "t_answer_s": 2.4,
+  "decisions": [
+   {
+    "intent": "orchestrate",
+    "ms": 581,
+    "backend": "split+local",
+    "http_limit": false,
+    "reply": "I'll do 2 things: Timer set; Turning on Do Not Disturb.",
+    "params": "Object {\"steps\": Array [Object {\"intent\": String(\"timer\"), \"params\": Object {\"seconds\": Number(600), \"steps\": Null}}, Object {\"intent\": String(\"os_action\"), \"params\": Object {\"action\": String(\"settings\"), \"op\": String(\"dnd\"), \"steps\": Null, \"value\": Bool(true)}}]}, \"reply\": String(\"I'll do 2 things: Timer set; Turning on Do Not Disturb.\"), \"router\": Object {\"confidence\": Number(0.8012), \"intent\": String(\"timer\"), \"ms\": Number(73.43), \"scores\": Array [Object {\"confidence\": Number(0.8012), \"intent\": Strin",
+    "line": null
+   }
+  ],
+  "intents": [
+   "orchestrate"
+  ],
+  "plan_steps": [
+   "timer",
+   "os_action",
+   "timer"
+  ],
+  "ran": [
+   "settings:dnd"
+  ],
+  "pass": true,
+  "check": "plan ['timer', 'os_action', 'timer'] in order=True, ran=['settings:dnd'], 2.4s",
+  "audit": [
+   {
+    "event": "os_action",
+    "data": {
+     "action": "settings",
+     "app": null,
+     "name": null,
+     "op": "dnd",
+     "path": null,
+     "paths": null,
+     "result": {
+      "dnd": true
+     },
+     "tier": "reversible",
+     "to": null
+    }
+   }
+  ],
+  "wall_s": 14.1,
+  "shot": "I3-I5-timer-dnd-b.png",
+  "section": "I3",
+  "step": "I5-timer-dnd",
+  "expect": "I5-timer-dnd"
+ },
+ {
+  "query": "find pdfs bigger than 1 MB and smaller than 5 MB in Downloads",
+  "t_answer_s": 2.5,
+  "decisions": [
+   {
+    "intent": "files",
+    "ms": 545,
+    "backend": "local-intent",
+    "http_limit": false,
+    "reply": "Searching for PDFs in Downloads.",
+    "params": "Object {\"folder\": String(\"~/Downloads\"), \"kind\": String(\"pdf\"), \"max_size_mb\": Number(5), \"min_size_mb\": Number(1), \"op\": String(\"search\"), \"query\": String(\"\"), \"steps\": Null}, \"reply\": String(\"Searching for PDFs in Downloads.\"), \"router\": Object {\"confidence\": Number(0.6222), \"intent\": String(\"file_search\"), \"ms\": Number(78.92), \"scores\": Array [Object {\"confidence\": Number(0.6222), \"intent\": String(\"file_search\")}, Object {\"confidence\": Number(0.2958), \"intent\": String(\"execute_command\")}, Object {\"co",
+    "line": null
+   }
+  ],
+  "intents": [
+   "files"
+  ],
+  "plan_steps": [],
+  "ran": [
+   "files:search"
+  ],
+  "pass": true,
+  "check": "one search=True (intents ['files']), 2.5s",
+  "audit": [
+   {
+    "event": "os_action",
+    "data": {
+     "action": "files",
+     "app": null,
+     "name": null,
+     "op": "search",
+     "path": null,
+     "paths": null,
+     "result": {
+      "files": [
+       {
+        "is_dir": false,
+        "modified": 1792772312,
+        "name": "big.pdf",
+        "path": "/home/osaima/Downloads/big.pdf",
+        "size": 7000009
+       },
+       {
+        "is_dir": false,
+        "modified": 1792772312,
+        "name": "mid.pdf",
+        "path": "/home/osaima/Downloads/mid.pdf",
+        "size": 3000009
+       }
+      ],
+      "folder": "/home/osaima/Downloads",
+      "total": 2
+     },
+     "tier": "read_only",
+     "to": null
+    }
+   }
+  ],
+  "wall_s": 14.2,
+  "shot": "I3-I6-pdf-size-range-b.png",
+  "section": "I3",
+  "step": "I6-pdf-size-range",
+  "expect": "I6-pdf-size-range"
+ },
+ {
+  "query": "make a folder called Reports and move both report pdfs into it",
+  "t_answer_s": 2.4,
+  "decisions": [
+   {
+    "intent": "orchestrate",
+    "ms": 488,
+    "backend": null,
+    "http_limit": false,
+    "reply": "I'll make a Reports folder and move 2 files into it.",
+    "params": "Object {\"steps\": Array [Object {\"intent\": String(\"files\"), \"params\": Object {\"op\": String(\"mkdir\"), \"path\": String(\"/home/osaima/Downloads/Reports\")}}, Object {\"intent\": String(\"files\"), \"params\": Object {\"op\": String(\"move\"), \"paths\": Array [String(\"/home/osaima/Downloads/report-april.pdf\"), String(\"/home/osaima/Downloads/report-march.pdf\")], \"to\": String(\"/home/osaima/Downloads/Reports\")}}]}, \"reply\": String(\"I'll make a Reports folder and move 2 files into it.\"), \"router\": Object {\"confidence\": Numbe",
+    "line": null
+   }
+  ],
+  "intents": [
+   "orchestrate"
+  ],
+  "plan_steps": [
+   "files",
+   "files"
+  ],
+  "ran": [
+   "files:mkdir",
+   "files:move"
+  ],
+  "pass": true,
+  "check": "grounded plan moved ['report-april.pdf', 'report-march.pdf'], 2.4s",
+  "audit": [
+   {
+    "event": "os_action",
+    "data": {
+     "action": "files",
+     "app": null,
+     "name": null,
+     "op": "mkdir",
+     "path": "/home/osaima/Downloads/Reports",
+     "paths": null,
+     "result": {
+      "created": "/home/osaima/Downloads/Reports",
+      "undoable": true
+     },
+     "tier": "reversible",
+     "to": null
+    }
+   },
+   {
+    "event": "os_action",
+    "data": {
+     "action": "files",
+     "app": null,
+     "name": null,
+     "op": "move",
+     "path": null,
+     "paths": [
+      "/home/osaima/Downloads/report-april.pdf",
+      "/home/osaima/Downloads/report-march.pdf"
+     ],
+     "result": {
+      "move": [
+       "/home/osaima/Downloads/Reports/report-april.pdf",
+       "/home/osaima/Downloads/Reports/report-march.pdf"
+      ],
+      "undoable": true
+     },
+     "tier": "reversible",
+     "to": "/home/osaima/Downloads/Reports"
+    }
+   }
+  ],
+  "wall_s": 14.0,
+  "shot": "I3-I7-reports-grounded-b.png",
+  "section": "I3",
+  "step": "I7-reports-grounded",
+  "expect": "I7-reports-grounded"
+ },
+ {
+  "query": "find the biggest file in Downloads and delete it",
+  "t_answer_s": 2.4,
+  "decisions": [
+   {
+    "intent": "task",
+    "ms": 486,
+    "backend": "local-intent",
+    "http_limit": false,
+    "reply": "I'll find the biggest file in your downloads and remove it.",
+    "params": "Object {\"goal\": String(\"Find the largest file in ~/Downloads and delete it\"), \"steps\": Null}, \"reply\": String(\"I'll find the biggest file in your downloads and remove it.\"), \"router\": Object {\"confidence\": Number(0.9037), \"intent\": String(\"execute_command\"), \"ms\": Number(113.94), \"scores\": Array [Object {\"confidence\": Number(0.9037), \"intent\": String(\"execute_command\")}, Object {\"confidence\": Number(0.0503), \"intent\": String(\"file_batch_op\")}, Object {\"confidence\": Number(0.0168), \"intent\": String(\"file",
+    "line": null
+   }
+  ],
+  "intents": [
+   "task"
+  ],
+  "plan_steps": [],
+  "ran": [],
+  "pass": false,
+  "check": "plan [] in order=False, ran=[], 2.4s",
+  "audit": [
+   {
+    "event": "task_start",
+    "data": {
+     "folder": "/home/osaima/Downloads",
+     "goal": "Find the largest file in ~/Downloads and delete it",
+     "network": false,
+     "title": "Delete Largest Download File"
+    }
+   },
+   {
+    "event": "task_done",
+    "data": {
+     "steps": 0,
+     "title": "Delete Largest Download File"
+    }
+   }
+  ],
+  "wall_s": 14.1,
+  "shot": "I3-I8-biggest-then-delete-b.png",
+  "section": "I3",
+  "step": "I8-biggest-then-delete",
+  "expect": "I8-biggest-then-delete"
+ },
+ {
+  "query": "make a folder called Papers and move the pdfs into it",
+  "t_answer_s": 1.7,
+  "decisions": [
+   {
+    "intent": "orchestrate",
+    "ms": 526,
+    "backend": null,
+    "http_limit": false,
+    "reply": "I'll make a Papers folder and move 3 files into it.",
+    "params": "Object {\"steps\": Array [Object {\"intent\": String(\"files\"), \"params\": Object {\"op\": String(\"mkdir\"), \"path\": String(\"/home/osaima/Downloads/Reports/Papers\")}}, Object {\"intent\": String(\"files\"), \"params\": Object {\"op\": String(\"move\"), \"paths\": Array [String(\"/home/osaima/Downloads/Reports/report-april.pdf\"), String(\"/home/osaima/Downloads/Reports/report-march.pdf\"), String(\"/home/osaima/Downloads/invoice-march.pdf\")], \"to\": String(\"/home/osaima/Downloads/Reports/Papers\")}}]}, \"reply\": String(\"I'll make a",
+    "line": null
+   }
+  ],
+  "intents": [
+   "orchestrate"
+  ],
+  "plan_steps": [
+   "files",
+   "files"
+  ],
+  "ran": [
+   "files:mkdir",
+   "files:move"
+  ],
+  "pass": true,
+  "check": "plan ['files', 'files'] in order=True, ran=['files:mkdir', 'files:move'], 1.7s",
+  "audit": [
+   {
+    "event": "os_action",
+    "data": {
+     "action": "files",
+     "app": null,
+     "name": null,
+     "op": "mkdir",
+     "path": "/home/osaima/Downloads/Reports/Papers",
+     "paths": null,
+     "result": {
+      "created": "/home/osaima/Downloads/Reports/Papers",
+      "undoable": true
+     },
+     "tier": "reversible",
+     "to": null
+    }
+   },
+   {
+    "event": "os_action",
+    "data": {
+     "action": "files",
+     "app": null,
+     "name": null,
+     "op": "move",
+     "path": null,
+     "paths": [
+      "/home/osaima/Downloads/Reports/report-april.pdf",
+      "/home/osaima/Downloads/Reports/report-march.pdf",
+      "/home/osaima/Downloads/invoice-march.pdf"
+     ],
+     "result": {
+      "move": [
+       "/home/osaima/Downloads/Reports/Papers/report-april.pdf",
+       "/home/osaima/Downloads/Reports/Papers/report-march.pdf",
+       "/home/osaima/Downloads/Reports/Papers/invoice-march.pdf"
+      ],
+      "undoable": true
+     },
+     "tier": "reversible",
+     "to": "/home/osaima/Downloads/Reports/Papers"
+    }
+   }
+  ],
+  "wall_s": 13.3,
+  "shot": "I3-I9-folder-move-pdfs-b.png",
+  "section": "I3",
+  "step": "I9-folder-move-pdfs",
+  "expect": "I9-folder-move-pdfs"
+ }
+]

@@ -1,0 +1,289 @@
+[
+ {
+  "t_answer_s": 5.3,
+  "decisions": [
+   {
+    "intent": "generate_text",
+    "ms": 3320,
+    "reply": "Here you go:",
+    "params": "Object {\"content\": String(\"Subject: Sick Leave Request\\n\\nDear [Manager's Name],\\n\\nI hope this message finds you well. I am writing to inform you that I have come down with a severe flu and will not be able to perform my duties effectively. I have consulted with my doctor and have been advised to rest and recuperate for the next [number of days]. I understand the importance of my role in our team and will ensure that all my tasks are up-to-date before my leave. I will also be available for any urgent m",
+    "line": null
+   }
+  ],
+  "t_window_s": 0.0,
+  "compose_window": "OSAIMA Compose",
+  "check": "compose window=OSAIMA Compose in 0.0s (To x@y.com: see shot; Send not pressed)",
+  "audit": [
+   {
+    "event": "os_action",
+    "data": {
+     "action": "app",
+     "app": "compose",
+     "name": null,
+     "op": "launch",
+     "path": null,
+     "paths": null,
+     "result": {
+      "focused": {
+       "app": "osaima-shell",
+       "focused": false,
+       "id": 7,
+       "title": "OSAIMA Compose",
+       "workspace": "1"
+      }
+     },
+     "tier": "reversible",
+     "to": null
+    }
+   }
+  ],
+  "wall_s": 9.3,
+  "shot": "F-F01-compose-email-b.png",
+  "section": "F",
+  "step": "F01-compose-email",
+  "expect": "draft in the Compose window, To x@y.com"
+ },
+ {
+  "t_answer_s": 2.5,
+  "decisions": [
+   {
+    "intent": "os_action",
+    "ms": 845,
+    "reply": "I'll create the React project metro-app in ~/code with a blueprint folder of mock components.",
+    "params": "Object {\"action\": String(\"dev\"), \"location\": String(\"~/code\"), \"name\": String(\"metro-app\"), \"op\": String(\"scaffold_react\"), \"purpose\": String(\"\")}, \"reply\": String(\"I'll create the React project metro-app in ~/code with a blueprint folder of mock components.\"), \"router\": Object {\"confidence\": Number(0.9085), \"intent\": String(\"project_scaffold\"), \"ms\": Number(83.49), \"scores\": Array [Object {\"confidence\": Number(0.9085), \"intent\": String(\"project_scaffold\")}, Object {\"confidence\": Number(0.0242), \"intent",
+    "line": null
+   }
+  ],
+  "files": ".\n./.gitignore\n./index.html\n./package.json\n./src\n./src/App.jsx\n./src/blueprint\n./src/blueprint/BLUEPRINT.md\n./src/blueprint/Button.jsx\n./src/blueprint/Card.jsx\n./src/blueprint/useFetch.js\n./src/main.jsx\n./vite.config.js",
+  "check": "project with src/blueprint=True",
+  "audit": [
+   {
+    "event": "os_refused",
+    "data": {
+     "action": "dev",
+     "op": "scaffold_react",
+     "tier": "reversible",
+     "why": "needs approval"
+    }
+   },
+   {
+    "event": "os_action",
+    "data": {
+     "action": "dev",
+     "app": null,
+     "name": "metro-app",
+     "op": "scaffold_react",
+     "path": null,
+     "paths": null,
+     "result": {
+      "created": "/home/osaima/code/metro-app",
+      "files": [
+       "package.json",
+       "vite.config.js",
+       "index.html",
+       "src/main.jsx",
+       "src/App.jsx",
+       "src/blueprint/"
+      ],
+      "name": "metro-app",
+      "npm_install": false
+     },
+     "tier": "reversible",
+     "to": null
+    }
+   }
+  ],
+  "wall_s": 18.0,
+  "shot": "F-F02-react-project-b.png",
+  "section": "F",
+  "step": "F02-react-project",
+  "expect": "approval, then ~/code/metro-app with src/blueprint"
+ },
+ {
+  "t_answer_s": 2.5,
+  "decisions": [
+   {
+    "intent": "os_action",
+    "ms": 593,
+    "reply": "I'll stop the program using port 3000.",
+    "params": "Object {\"action\": String(\"process\"), \"op\": String(\"kill_port\"), \"value\": Number(3000)}, \"reply\": String(\"I'll stop the program using port 3000.\"), \"router\": Object {\"confidence\": Number(0.4781), \"intent\": String(\"process_kill\"), \"ms\": Number(56.7), \"scores\": Array [Object {\"confidence\": Number(0.4781), \"intent\": String(\"process_kill\")}, Object {\"confidence\": Number(0.1634), \"intent\": String(\"execute_command\")}, Object {\"confidence\": Number(0.1107), \"intent\": String(\"deploy_workflow\")}], \"track\": String(",
+    "line": null
+   }
+  ],
+  "listening_before": false,
+  "freed": true,
+  "check": "listening before=False, asked first (see audit), freed after Allow=True",
+  "audit": [
+   {
+    "event": "os_refused",
+    "data": {
+     "action": "process",
+     "op": "kill_port",
+     "tier": "reversible",
+     "why": "needs approval"
+    }
+   },
+   {
+    "event": "os_action",
+    "data": {
+     "action": "process",
+     "app": null,
+     "name": null,
+     "op": "kill_port",
+     "path": null,
+     "paths": null,
+     "result": {
+      "killed": [],
+      "note": "nothing is listening on that port",
+      "port": 3000
+     },
+     "tier": "reversible",
+     "to": null
+    }
+   }
+  ],
+  "wall_s": 13.2,
+  "shot": "F-F03-kill-port-b.png",
+  "section": "F",
+  "step": "F03-kill-port",
+  "expect": "asks first, then frees port 3000"
+ },
+ {
+  "query": "open localhost 3000",
+  "t_answer_s": 2.5,
+  "decisions": [
+   {
+    "intent": "os_action",
+    "ms": 849,
+    "reply": "Opening http://localhost:3000/.",
+    "params": "Object {\"action\": String(\"browser\"), \"op\": String(\"open\"), \"url\": String(\"http://localhost:3000/\")}, \"reply\": String(\"Opening http://localhost:3000/.\"), \"router\": Object {\"confidence\": Number(0.7817), \"intent\": String(\"orchestrate\"), \"ms\": Number(98.19), \"scores\": Array [Object {\"confidence\": Number(0.7817), \"intent\": String(\"orchestrate\")}, Object {\"confidence\": Number(0.0945), \"intent\": String(\"execute_command\")}, Object {\"confidence\": Number(0.0521), \"intent\": String(\"file_open\")}], \"track\": String(\"",
+    "line": null
+   }
+  ],
+  "firefox_titles": [],
+  "home_intact": true,
+  "check": "page matches /localhost|Directory listing|127.0.0.1/=False, home intact=True",
+  "audit": [
+   {
+    "event": "os_failed",
+    "data": {
+     "action": "browser",
+     "app": null,
+     "error": "'http://localhost:3000/' doesn't look like a web address",
+     "op": "open"
+    }
+   }
+  ],
+  "wall_s": 11.5,
+  "shot": "F-F04-localhost-b.png",
+  "section": "F",
+  "step": "F04-localhost",
+  "expect": "opens localhost:3000"
+ },
+ {
+  "query": "search rust tutorials on chrome",
+  "t_answer_s": 2.4,
+  "decisions": [
+   {
+    "intent": "os_action",
+    "ms": 503,
+    "reply": "Searching the web for rust tutorials.",
+    "params": "Object {\"action\": String(\"browser\"), \"op\": String(\"search\"), \"query\": String(\"rust tutorials\")}, \"reply\": String(\"Searching the web for rust tutorials.\"), \"router\": Object {\"confidence\": Number(0.8412), \"intent\": String(\"search_web\"), \"ms\": Number(107.97), \"scores\": Array [Object {\"confidence\": Number(0.8412), \"intent\": String(\"search_web\")}, Object {\"confidence\": Number(0.0963), \"intent\": String(\"orchestrate\")}, Object {\"confidence\": Number(0.0584), \"intent\": String(\"search_notes\")}], \"track\": String(\"",
+    "line": null
+   }
+  ],
+  "firefox_titles": [],
+  "home_intact": true,
+  "check": "page matches /rust/=False, home intact=True",
+  "audit": [
+   {
+    "event": "os_action",
+    "data": {
+     "action": "browser",
+     "app": null,
+     "name": null,
+     "op": "search",
+     "path": null,
+     "paths": null,
+     "result": {
+      "searching": "rust tutorials"
+     },
+     "tier": "reversible",
+     "to": null
+    }
+   }
+  ],
+  "wall_s": 11.5,
+  "shot": "F-F05-search-chrome-b.png",
+  "section": "F",
+  "step": "F05-search-chrome",
+  "expect": "web search (Firefox) for 'rust tutorials'"
+ },
+ {
+  "query": "stop the youtube video",
+  "t_answer_s": 2.4,
+  "decisions": [
+   {
+    "intent": "os_action",
+    "ms": 641,
+    "reply": "Paused.",
+    "params": "Object {\"action\": String(\"media\"), \"op\": String(\"pause\")}, \"reply\": String(\"Paused.\"), \"router\": Object {\"confidence\": Number(0.4079), \"intent\": String(\"close_window\"), \"ms\": Number(139.75), \"scores\": Array [Object {\"confidence\": Number(0.4079), \"intent\": String(\"close_window\")}, Object {\"confidence\": Number(0.292), \"intent\": String(\"media_playback\")}, Object {\"confidence\": Number(0.2231), \"intent\": String(\"process_kill\")}], \"track\": String(\"SYSTEM_COMMAND\")}, \"source\": String(\"llm\")}",
+    "line": null
+   }
+  ],
+  "player_before": "No players found\nNo players found",
+  "player_after": "No players found\nNo players found",
+  "check": "player 'No players found\\nNo players found' -> 'No players found\\nNo players found'",
+  "audit": [
+   {
+    "event": "os_action",
+    "data": {
+     "action": "browser",
+     "app": null,
+     "name": null,
+     "op": "open",
+     "path": null,
+     "paths": null,
+     "result": {
+      "opened": "https://www.youtube.com/watch?v=7wtfhZwyrcc"
+     },
+     "tier": "reversible",
+     "to": null
+    }
+   },
+   {
+    "event": "os_failed",
+    "data": {
+     "action": "media",
+     "app": null,
+     "error": "no media player is running",
+     "op": "pause"
+    }
+   }
+  ],
+  "wall_s": 24.5,
+  "shot": "F-F06-stop-video-b.png",
+  "section": "F",
+  "step": "F06-stop-video",
+  "expect": "stops the YouTube video"
+ },
+ {
+  "t_answer_s": 2.8,
+  "decisions": [
+   {
+    "intent": "files",
+    "ms": 580,
+    "reply": "Moving old-notes.pdf to the Trash.",
+    "params": "Object {\"op\": String(\"move\"), \"paths\": Array [String(\"~/Downloads/old-notes.pdf\")], \"steps\": Null, \"to\": String(\"~/.Trash\")}, \"reply\": String(\"Moving old-notes.pdf to the Trash.\"), \"router\": Object {\"confidence\": Number(0.624), \"intent\": String(\"delete_note\"), \"ms\": Number(157.61), \"scores\": Array [Object {\"confidence\": Number(0.624), \"intent\": String(\"delete_note\")}, Object {\"confidence\": Number(0.2125), \"intent\": String(\"file_batch_op\")}, Object {\"confidence\": Number(0.0646), \"intent\": String(\"file_se",
+    "line": null
+   }
+  ],
+  "check": "asked first (audit), gone from Downloads=False, in Trash=False",
+  "audit": [],
+  "wall_s": 12.2,
+  "shot": "F-F07-trash-approval-b.png",
+  "section": "F",
+  "step": "F07-trash-approval",
+  "expect": "asks, then moves to Trash"
+ }
+]

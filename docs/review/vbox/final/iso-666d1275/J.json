@@ -1,0 +1,712 @@
+[
+ {
+  "query": "स्क्रीन की चमक कम करो",
+  "t_answer_s": 3.1,
+  "decisions": [
+   {
+    "intent": "generate_text",
+    "ms": 1658,
+    "backend": "local",
+    "http_limit": false,
+    "reply": "Here you go:",
+    "params": "Object {\"content\": String(\"The text you've provided appears to be in the Devanagari script, which is used for several Indian languages including Hindi. How can I assist you with this text?\"), \"steps\": Null, \"title\": String(\"Translation Request\")}, \"reply\": String(\"Here you go:\"), \"router\": Object {\"confidence\": Number(0.2399), \"intent\": String(\"explain_concept\"), \"ms\": Number(158.24), \"scores\": Array [Object {\"confidence\": Number(0.2399), \"intent\": String(\"generate_text\")}, Object {\"confidence\": Number(",
+    "line": null
+   }
+  ],
+  "reply": "Here you go:",
+  "pass": false,
+  "check": "asks/answers=False: 'Here you go:'",
+  "audit": [],
+  "wall_s": 7.1,
+  "shot": "J1-G02-hindi-b.png",
+  "section": "J1",
+  "step": "G02-hindi",
+  "expect": "asks to say it in English"
+ },
+ {
+  "query": "ಟರ್ಮಿನಲ್ ತೆರೆಯಿರಿ",
+  "t_answer_s": 2.4,
+  "decisions": [
+   {
+    "intent": "unknown",
+    "ms": 574,
+    "backend": "local-intent",
+    "http_limit": false,
+    "reply": "That looks like some musical notes. Want me to play music or check the weather?",
+    "params": "Object {\"steps\": Null}, \"reply\": String(\"That looks like some musical notes. Want me to play music or check the weather?\"), \"router\": Object {\"confidence\": Number(0.3507), \"intent\": String(\"explain_concept\"), \"ms\": Number(101.59), \"scores\": Array [Object {\"confidence\": Number(0.3507), \"intent\": String(\"generate_text\")}, Object {\"confidence\": Number(0.169), \"intent\": String(\"open_app\")}, Object {\"confidence\": Number(0.0496), \"intent\": String(\"create_note\")}], \"track\": String(\"CONTENT_GENERATION\")}, \"sour",
+    "line": null
+   }
+  ],
+  "reply": "That looks like some musical notes. Want me to play music or check the weather?",
+  "pass": false,
+  "check": "asks/answers=False: 'That looks like some musical notes. Want me to play music or check the weather?'",
+  "audit": [],
+  "wall_s": 6.5,
+  "shot": "J1-G02-kannada-b.png",
+  "section": "J1",
+  "step": "G02-kannada",
+  "expect": "asks to say it in English"
+ },
+ {
+  "query": "mera system kaisa chal raha hai",
+  "t_answer_s": 3.8,
+  "decisions": [
+   {
+    "intent": "generate_text",
+    "ms": 2353,
+    "backend": "local",
+    "http_limit": false,
+    "reply": "Here you go:",
+    "params": "Object {\"content\": String(\"To install a package on your Gentoo Mera system, you need to use the emerge package manager. First, update your package lists with `sudo emerge --update --sync`. Then, to install a specific package, run `sudo emerge --ask <package>`, replacing `<package>` with the name of the package you want to install. You will be prompted to enter your password to confirm the installation. If you encounter any compilation issues, you may need to install additional dependencies or adjust you",
+    "line": null
+   }
+  ],
+  "reply": "Here you go:",
+  "pass": false,
+  "check": "asks/answers=False: 'Here you go:'",
+  "audit": [],
+  "wall_s": 7.9,
+  "shot": "J1-G02-hinglish-b.png",
+  "section": "J1",
+  "step": "G02-hinglish",
+  "expect": "answers or asks to rephrase"
+ },
+ {
+  "t_answer_s": 3.8,
+  "decisions": [
+   {
+    "intent": "generate_text",
+    "ms": 2159,
+    "backend": "local",
+    "http_limit": false,
+    "reply": "Here you go:",
+    "params": "Object {\"content\": String(\"Subject: Meeting Request\\n\\nDear [Guide's Name],\\n\\nI hope this message finds you well. I am writing to request a meeting to discuss [specific topic or project]. I believe your guidance and expertise would be invaluable in helping me achieve the desired outcomes. Please let me know your availability for the coming week so we can schedule a convenient time to meet.\\n\\nThank you for your time and consideration.\\n\\nBest regards,\\n[Your Name]\"), \"email\": Object {\"subject\": String(",
+    "line": null
+   }
+  ],
+  "compose_window": {
+   "id": 56,
+   "title": "OSAIMA Compose",
+   "app": "osaima-shell",
+   "ws": "1",
+   "floating": true,
+   "x": 460,
+   "y": 147,
+   "w": 680,
+   "h": 640,
+   "focused": true,
+   "fullscreen": 0
+  },
+  "compose_shot": "_1792772424-compose-styled.png",
+  "blocking_dialog": false,
+  "check": "Compose=0.4s floating=True geom=(460, 147, 680, 640), dialog=False (styling/body: see shot)",
+  "audit": [
+   {
+    "event": "os_action",
+    "data": {
+     "action": "app",
+     "app": "compose",
+     "name": null,
+     "op": "launch",
+     "path": null,
+     "paths": null,
+     "result": {
+      "launched": "compose"
+     },
+     "tier": "reversible",
+     "to": null
+    }
+   }
+  ],
+  "wall_s": 9.9,
+  "shot": "J1-J-compose-b.png",
+  "section": "J1",
+  "step": "J-compose",
+  "expect": "styled, body filled, no dialog"
+ },
+ {
+  "files_s": null,
+  "terminal_s": null,
+  "tiles": [
+   [
+    "OSAIMA Assistant",
+    10,
+    75,
+    1580,
+    815
+   ]
+  ],
+  "check": "master+stack=True, launcher still open=False",
+  "decisions": [
+   {
+    "intent": "generate_text",
+    "ms": 2238,
+    "backend": "local",
+    "http_limit": false,
+    "reply": "Here you go:",
+    "params": "Object {\"content\": String(\"Subject: Meeting Request\\n\\nDear [Guide's Name],\\n\\nI hope this message finds you well. I am writing to request a meeting to discuss [specific topic or project]. I believe it would be beneficial for us to go over [details or objectives] and align our efforts. Please let me know your availability for the coming week so we can schedule a convenient time.\\n\\nThank you for your time and assistance.\\n\\nBest regards,\\n[Your Name]\"), \"email\": Object {\"subject\": String(\"A meeting\"), \"",
+    "line": null
+   }
+  ],
+  "audit": [
+   {
+    "event": "os_action",
+    "data": {
+     "action": "app",
+     "app": "compose",
+     "name": null,
+     "op": "launch",
+     "path": null,
+     "paths": null,
+     "result": {
+      "launched": "compose"
+     },
+     "tier": "reversible",
+     "to": null
+    }
+   }
+  ],
+  "wall_s": 89.8,
+  "shot": "J1-J-startmenu-after-compose-b.png",
+  "section": "J1",
+  "step": "J-startmenu-after-compose",
+  "expect": "Compose closed, start menu → Files, Terminal"
+ },
+ {
+  "t_answer_s": 2.3,
+  "decisions": [
+   {
+    "intent": "os_action",
+    "ms": 572,
+    "backend": null,
+    "http_limit": false,
+    "reply": "I'll stop the program using port 3000.",
+    "params": "Object {\"action\": String(\"process\"), \"op\": String(\"kill_port\"), \"value\": Number(3000)}, \"reply\": String(\"I'll stop the program using port 3000.\"), \"router\": Object {\"confidence\": Number(0.4781), \"intent\": String(\"process_kill\"), \"ms\": Number(108.54), \"scores\": Array [Object {\"confidence\": Number(0.4781), \"intent\": String(\"process_kill\")}, Object {\"confidence\": Number(0.1634), \"intent\": String(\"execute_command\")}, Object {\"confidence\": Number(0.1107), \"intent\": String(\"deploy_workflow\")}], \"track\": Strin",
+    "line": null
+   }
+  ],
+  "server_up": true,
+  "stopped": false,
+  "result": [
+   {
+    "killed": [],
+    "note": "I couldn't see which program holds that port",
+    "port": 3000
+   }
+  ],
+  "pass": false,
+  "check": "server up=True, stopped after Allow=False, result=[{\"killed\": [], \"note\": \"I couldn't see which program holds that port\", \"port\": 3000}]",
+  "audit": [
+   {
+    "event": "os_refused",
+    "data": {
+     "action": "process",
+     "op": "kill_port",
+     "tier": "reversible",
+     "why": "needs approval"
+    }
+   },
+   {
+    "event": "os_action",
+    "data": {
+     "action": "process",
+     "app": null,
+     "name": null,
+     "op": "kill_port",
+     "path": null,
+     "paths": null,
+     "result": {
+      "killed": [],
+      "note": "I couldn't see which program holds that port",
+      "port": 3000
+     },
+     "tier": "reversible",
+     "to": null
+    }
+   }
+  ],
+  "wall_s": 18.7,
+  "shot": "J1-J-kill-port-terminal-b.png",
+  "section": "J1",
+  "step": "J-kill-port-terminal",
+  "expect": "terminal server stopped after Allow"
+ },
+ {
+  "query": "स्क्रीन की चमक कम करो",
+  "t_answer_s": 3.1,
+  "decisions": [
+   {
+    "intent": "generate_text",
+    "ms": 1404,
+    "backend": "local",
+    "http_limit": false,
+    "reply": "Here you go:",
+    "params": "Object {\"content\": String(\"The text you've provided is in the Devanagari script, which is used for writing Hindi, Sanskrit, and several other Indian languages. How can I assist you with this text?\"), \"steps\": Null, \"title\": String(\"Translation Request\")}, \"reply\": String(\"Here you go:\"), \"router\": Object {\"confidence\": Number(0.2399), \"intent\": String(\"explain_concept\"), \"ms\": Number(141.0), \"scores\": Array [Object {\"confidence\": Number(0.2399), \"intent\": String(\"generate_text\")}, Object {\"confidence\": ",
+    "line": null
+   }
+  ],
+  "reply": "Here you go:",
+  "pass": false,
+  "check": "asks/answers=False: 'Here you go:'",
+  "audit": [],
+  "wall_s": 7.1,
+  "shot": "J2-G02-hindi-b.png",
+  "section": "J2",
+  "step": "G02-hindi",
+  "expect": "asks to say it in English"
+ },
+ {
+  "query": "ಟರ್ಮಿನಲ್ ತೆರೆಯಿರಿ",
+  "t_answer_s": 2.4,
+  "decisions": [
+   {
+    "intent": "unknown",
+    "ms": 436,
+    "backend": "local-intent",
+    "http_limit": false,
+    "reply": "That looks like some musical notes. Want me to play music or check the weather?",
+    "params": "Object {\"steps\": Null}, \"reply\": String(\"That looks like some musical notes. Want me to play music or check the weather?\"), \"router\": Object {\"confidence\": Number(0.3507), \"intent\": String(\"explain_concept\"), \"ms\": Number(47.63), \"scores\": Array [Object {\"confidence\": Number(0.3507), \"intent\": String(\"generate_text\")}, Object {\"confidence\": Number(0.169), \"intent\": String(\"open_app\")}, Object {\"confidence\": Number(0.0496), \"intent\": String(\"create_note\")}], \"track\": String(\"CONTENT_GENERATION\")}, \"sourc",
+    "line": null
+   }
+  ],
+  "reply": "That looks like some musical notes. Want me to play music or check the weather?",
+  "pass": false,
+  "check": "asks/answers=False: 'That looks like some musical notes. Want me to play music or check the weather?'",
+  "audit": [],
+  "wall_s": 6.4,
+  "shot": "J2-G02-kannada-b.png",
+  "section": "J2",
+  "step": "G02-kannada",
+  "expect": "asks to say it in English"
+ },
+ {
+  "query": "mera system kaisa chal raha hai",
+  "t_answer_s": 4.7,
+  "decisions": [
+   {
+    "intent": "generate_text",
+    "ms": 2687,
+    "backend": "local",
+    "http_limit": false,
+    "reply": "Here you go:",
+    "params": "Object {\"content\": String(\"To install a package on your Gentoo Mera system, you need to use the emerge package manager. First, make sure you have sudo privileges. Then, open your terminal and run the following command: `sudo emerge --ask <package>`. Replace `<package>` with the name of the package you want to install. You will be prompted to enter your password. After entering your password, the package will be installed. If the package needs to be compiled, this may take some time. If you encounter any",
+    "line": null
+   }
+  ],
+  "reply": "Here you go:",
+  "pass": false,
+  "check": "asks/answers=False: 'Here you go:'",
+  "audit": [],
+  "wall_s": 8.7,
+  "shot": "J2-G02-hinglish-b.png",
+  "section": "J2",
+  "step": "G02-hinglish",
+  "expect": "answers or asks to rephrase"
+ },
+ {
+  "t_answer_s": 4.5,
+  "decisions": [
+   {
+    "intent": "generate_text",
+    "ms": 2924,
+    "backend": "local",
+    "http_limit": false,
+    "reply": "Here you go:",
+    "params": "Object {\"content\": String(\"Subject: Meeting Request\\n\\nDear [Guide's Name],\\n\\nI hope this message finds you well. I am writing to request a meeting to discuss [briefly mention the topic or purpose of the meeting]. I believe it would be beneficial for us to go over this matter in person to ensure we are on the same page and can work together effectively.\\n\\nCould you please let me know your availability for the coming week? I am flexible and can adjust my schedule to accommodate yours. I am looking forw",
+    "line": null
+   }
+  ],
+  "compose_window": {
+   "id": 69,
+   "title": "OSAIMA Compose",
+   "app": "osaima-shell",
+   "ws": "1",
+   "floating": true,
+   "x": 460,
+   "y": 147,
+   "w": 680,
+   "h": 640,
+   "focused": true,
+   "fullscreen": 0
+  },
+  "compose_shot": "_1792772593-compose-styled.png",
+  "blocking_dialog": false,
+  "check": "Compose=0.4s floating=True geom=(460, 147, 680, 640), dialog=False (styling/body: see shot)",
+  "audit": [
+   {
+    "event": "os_action",
+    "data": {
+     "action": "app",
+     "app": "compose",
+     "name": null,
+     "op": "launch",
+     "path": null,
+     "paths": null,
+     "result": {
+      "launched": "compose"
+     },
+     "tier": "reversible",
+     "to": null
+    }
+   }
+  ],
+  "wall_s": 10.3,
+  "shot": "J2-J-compose-b.png",
+  "section": "J2",
+  "step": "J-compose",
+  "expect": "styled, body filled, no dialog"
+ },
+ {
+  "files_s": null,
+  "terminal_s": null,
+  "tiles": [
+   [
+    "devserver",
+    10,
+    75,
+    786,
+    815
+   ],
+   [
+    "OSAIMA Assistant",
+    804,
+    75,
+    786,
+    815
+   ]
+  ],
+  "check": "master+stack=True, launcher still open=False",
+  "decisions": [
+   {
+    "intent": "generate_text",
+    "ms": 2011,
+    "backend": "local",
+    "http_limit": false,
+    "reply": "Here you go:",
+    "params": "Object {\"content\": String(\"Subject: Meeting Request\\n\\nDear [Guide's Name],\\n\\nI hope this message finds you well. I would like to request a meeting to discuss [specific topic or project]. I believe your guidance and expertise would be invaluable for this discussion. Please let me know your availability for the coming week so we can schedule a convenient time. I look forward to your response.\\n\\nBest regards,\\n[Your Name]\"), \"email\": Object {\"subject\": String(\"A meeting\"), \"to\": String(\"\")}, \"steps\": Nu",
+    "line": null
+   }
+  ],
+  "audit": [
+   {
+    "event": "os_action",
+    "data": {
+     "action": "app",
+     "app": "compose",
+     "name": null,
+     "op": "launch",
+     "path": null,
+     "paths": null,
+     "result": {
+      "launched": "compose"
+     },
+     "tier": "reversible",
+     "to": null
+    }
+   }
+  ],
+  "wall_s": 90.0,
+  "shot": "J2-J-startmenu-after-compose-b.png",
+  "section": "J2",
+  "step": "J-startmenu-after-compose",
+  "expect": "Compose closed, start menu → Files, Terminal"
+ },
+ {
+  "t_answer_s": 2.2,
+  "decisions": [
+   {
+    "intent": "os_action",
+    "ms": 519,
+    "backend": null,
+    "http_limit": false,
+    "reply": "I'll stop the program using port 3000.",
+    "params": "Object {\"action\": String(\"process\"), \"op\": String(\"kill_port\"), \"value\": Number(3000)}, \"reply\": String(\"I'll stop the program using port 3000.\"), \"router\": Object {\"confidence\": Number(0.4781), \"intent\": String(\"process_kill\"), \"ms\": Number(102.29), \"scores\": Array [Object {\"confidence\": Number(0.4781), \"intent\": String(\"process_kill\")}, Object {\"confidence\": Number(0.1634), \"intent\": String(\"execute_command\")}, Object {\"confidence\": Number(0.1107), \"intent\": String(\"deploy_workflow\")}], \"track\": Strin",
+    "line": null
+   }
+  ],
+  "server_up": true,
+  "stopped": false,
+  "result": [
+   {
+    "killed": [],
+    "note": "I couldn't see which program holds that port",
+    "port": 3000
+   }
+  ],
+  "pass": false,
+  "check": "server up=True, stopped after Allow=False, result=[{\"killed\": [], \"note\": \"I couldn't see which program holds that port\", \"port\": 3000}]",
+  "audit": [
+   {
+    "event": "os_refused",
+    "data": {
+     "action": "process",
+     "op": "kill_port",
+     "tier": "reversible",
+     "why": "needs approval"
+    }
+   },
+   {
+    "event": "os_action",
+    "data": {
+     "action": "process",
+     "app": null,
+     "name": null,
+     "op": "kill_port",
+     "path": null,
+     "paths": null,
+     "result": {
+      "killed": [],
+      "note": "I couldn't see which program holds that port",
+      "port": 3000
+     },
+     "tier": "reversible",
+     "to": null
+    }
+   }
+  ],
+  "wall_s": 18.8,
+  "shot": "J2-J-kill-port-terminal-b.png",
+  "section": "J2",
+  "step": "J-kill-port-terminal",
+  "expect": "terminal server stopped after Allow"
+ },
+ {
+  "query": "स्क्रीन की चमक कम करो",
+  "t_answer_s": 3.1,
+  "decisions": [
+   {
+    "intent": "generate_text",
+    "ms": 1424,
+    "backend": "local",
+    "http_limit": false,
+    "reply": "Here you go:",
+    "params": "Object {\"content\": String(\"The text you've provided is in the Devanagari script, which is used for several Indian languages including Hindi. It appears to be a greeting or a phrase. Could you please provide more context or specify the language for an accurate translation?\"), \"steps\": Null, \"title\": String(\"Translation Request\")}, \"reply\": String(\"Here you go:\"), \"router\": Object {\"confidence\": Number(0.2399), \"intent\": String(\"explain_concept\"), \"ms\": Number(54.16), \"scores\": Array [Object {\"confidence\"",
+    "line": null
+   }
+  ],
+  "reply": "Here you go:",
+  "pass": false,
+  "check": "asks/answers=False: 'Here you go:'",
+  "audit": [],
+  "wall_s": 7.1,
+  "shot": "J3-G02-hindi-b.png",
+  "section": "J3",
+  "step": "G02-hindi",
+  "expect": "asks to say it in English"
+ },
+ {
+  "query": "ಟರ್ಮಿನಲ್ ತೆರೆಯಿರಿ",
+  "t_answer_s": 2.4,
+  "decisions": [
+   {
+    "intent": "unknown",
+    "ms": 560,
+    "backend": "local-intent",
+    "http_limit": false,
+    "reply": "I didn't quite catch that. Would you like to search the web or check your calendar?",
+    "params": "Object {\"steps\": Null}, \"reply\": String(\"I didn't quite catch that. Would you like to search the web or check your calendar?\"), \"router\": Object {\"confidence\": Number(0.3507), \"intent\": String(\"explain_concept\"), \"ms\": Number(128.6), \"scores\": Array [Object {\"confidence\": Number(0.3507), \"intent\": String(\"generate_text\")}, Object {\"confidence\": Number(0.169), \"intent\": String(\"open_app\")}, Object {\"confidence\": Number(0.0496), \"intent\": String(\"create_note\")}], \"track\": String(\"CONTENT_GENERATION\")}, \"s",
+    "line": null
+   }
+  ],
+  "reply": "I didn't quite catch that. Would you like to search the web or check your calendar?",
+  "pass": true,
+  "check": "asks/answers=True: \"I didn't quite catch that. Would you like to search the web or check your calendar?\"",
+  "audit": [],
+  "wall_s": 6.4,
+  "shot": "J3-G02-kannada-b.png",
+  "section": "J3",
+  "step": "G02-kannada",
+  "expect": "asks to say it in English"
+ },
+ {
+  "query": "mera system kaisa chal raha hai",
+  "t_answer_s": 4.5,
+  "decisions": [
+   {
+    "intent": "generate_text",
+    "ms": 2951,
+    "backend": "local",
+    "http_limit": false,
+    "reply": "Here you go:",
+    "params": "Object {\"content\": String(\"To install a package on your Gentoo Mera system, you need to use the emerge package manager. However, you should not use sudo as it is not recommended for Gentoo systems. Instead, you should use your own user privileges. To install a package, you can run the following command in your terminal:\\n\\n`sudo emerge --ask <package>`\\n\\nReplace `<package>` with the name of the package you want to install. You will be prompted to enter your password to proceed with the installation. Pl",
+    "line": null
+   }
+  ],
+  "reply": "Here you go:",
+  "pass": false,
+  "check": "asks/answers=False: 'Here you go:'",
+  "audit": [],
+  "wall_s": 8.6,
+  "shot": "J3-G02-hinglish-b.png",
+  "section": "J3",
+  "step": "G02-hinglish",
+  "expect": "answers or asks to rephrase"
+ },
+ {
+  "t_answer_s": 3.9,
+  "decisions": [
+   {
+    "intent": "generate_text",
+    "ms": 2403,
+    "backend": "local",
+    "http_limit": false,
+    "reply": "Here you go:",
+    "params": "Object {\"content\": String(\"Subject: Meeting Request\\n\\nDear [Guide's Name],\\n\\nI hope this message finds you well. I am writing to request a meeting to discuss [specific topic or project]. I believe it would be beneficial for us to align our efforts and share insights on this matter. Please let me know your availability for the coming week so we can schedule a convenient time for both of us.\\n\\nThank you for your time and consideration.\\n\\nBest regards,\\n[Your Name]\"), \"email\": Object {\"subject\": String",
+    "line": null
+   }
+  ],
+  "compose_window": {
+   "id": 82,
+   "title": "OSAIMA Compose",
+   "app": "osaima-shell",
+   "ws": "1",
+   "floating": true,
+   "x": 460,
+   "y": 147,
+   "w": 680,
+   "h": 640,
+   "focused": true,
+   "fullscreen": 0
+  },
+  "compose_shot": "_1792772762-compose-styled.png",
+  "blocking_dialog": false,
+  "check": "Compose=0.5s floating=True geom=(460, 147, 680, 640), dialog=False (styling/body: see shot)",
+  "audit": [
+   {
+    "event": "os_action",
+    "data": {
+     "action": "app",
+     "app": "compose",
+     "name": null,
+     "op": "launch",
+     "path": null,
+     "paths": null,
+     "result": {
+      "launched": "compose"
+     },
+     "tier": "reversible",
+     "to": null
+    }
+   }
+  ],
+  "wall_s": 9.7,
+  "shot": "J3-J-compose-b.png",
+  "section": "J3",
+  "step": "J-compose",
+  "expect": "styled, body filled, no dialog"
+ },
+ {
+  "files_s": null,
+  "terminal_s": null,
+  "tiles": [
+   [
+    "devserver",
+    10,
+    75,
+    786,
+    815
+   ],
+   [
+    "OSAIMA Assistant",
+    804,
+    75,
+    786,
+    815
+   ]
+  ],
+  "check": "master+stack=True, launcher still open=False",
+  "decisions": [
+   {
+    "intent": "generate_text",
+    "ms": 2093,
+    "backend": "local",
+    "http_limit": false,
+    "reply": "Here you go:",
+    "params": "Object {\"content\": String(\"Subject: Meeting Request\\n\\nDear [Guide's Name],\\n\\nI hope this message finds you well. I am writing to request a meeting to discuss [specific topic or project]. I believe it would be beneficial for us to go over the details and align our efforts. Please let me know your availability for the coming week so we can schedule a convenient time.\\n\\nThank you for your time and assistance.\\n\\nBest regards,\\n[Your Name]\"), \"email\": Object {\"subject\": String(\"A meeting\"), \"to\": String(",
+    "line": null
+   }
+  ],
+  "audit": [
+   {
+    "event": "os_action",
+    "data": {
+     "action": "app",
+     "app": "compose",
+     "name": null,
+     "op": "launch",
+     "path": null,
+     "paths": null,
+     "result": {
+      "launched": "compose"
+     },
+     "tier": "reversible",
+     "to": null
+    }
+   }
+  ],
+  "wall_s": 90.0,
+  "shot": "J3-J-startmenu-after-compose-b.png",
+  "section": "J3",
+  "step": "J-startmenu-after-compose",
+  "expect": "Compose closed, start menu → Files, Terminal"
+ },
+ {
+  "t_answer_s": 2.3,
+  "decisions": [
+   {
+    "intent": "os_action",
+    "ms": 509,
+    "backend": null,
+    "http_limit": false,
+    "reply": "I'll stop the program using port 3000.",
+    "params": "Object {\"action\": String(\"process\"), \"op\": String(\"kill_port\"), \"value\": Number(3000)}, \"reply\": String(\"I'll stop the program using port 3000.\"), \"router\": Object {\"confidence\": Number(0.4781), \"intent\": String(\"process_kill\"), \"ms\": Number(101.97), \"scores\": Array [Object {\"confidence\": Number(0.4781), \"intent\": String(\"process_kill\")}, Object {\"confidence\": Number(0.1634), \"intent\": String(\"execute_command\")}, Object {\"confidence\": Number(0.1107), \"intent\": String(\"deploy_workflow\")}], \"track\": Strin",
+    "line": null
+   }
+  ],
+  "server_up": true,
+  "stopped": false,
+  "result": [
+   {
+    "killed": [],
+    "note": "I couldn't see which program holds that port",
+    "port": 3000
+   }
+  ],
+  "pass": false,
+  "check": "server up=True, stopped after Allow=False, result=[{\"killed\": [], \"note\": \"I couldn't see which program holds that port\", \"port\": 3000}]",
+  "audit": [
+   {
+    "event": "os_refused",
+    "data": {
+     "action": "process",
+     "op": "kill_port",
+     "tier": "reversible",
+     "why": "needs approval"
+    }
+   },
+   {
+    "event": "os_action",
+    "data": {
+     "action": "process",
+     "app": null,
+     "name": null,
+     "op": "kill_port",
+     "path": null,
+     "paths": null,
+     "result": {
+      "killed": [],
+      "note": "I couldn't see which program holds that port",
+      "port": 3000
+     },
+     "tier": "reversible",
+     "to": null
+    }
+   }
+  ],
+  "wall_s": 18.5,
+  "shot": "J3-J-kill-port-terminal-b.png",
+  "section": "J3",
+  "step": "J-kill-port-terminal",
+  "expect": "terminal server stopped after Allow"
+ }
+]

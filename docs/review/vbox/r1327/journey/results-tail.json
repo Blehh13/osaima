@@ -1,0 +1,40 @@
+[
+ {
+  "n": 30,
+  "request": "install btop",
+  "intent": "os_action",
+  "ms": 541,
+  "reply": "Installing btop for you.",
+  "params": "Object {\"action\": String(\"apps\"), \"op\": String(\"install\"), \"value\": String(\"btop\")}, \"reply\": String(\"Installing btop for you.\"), \"router\": Object {\"confidence\": Number(0.3269), \"intent\": String(\"bluetooth_control\"), \"ms\": Number(75.77), \"scores\": Array [Object {\"confidence\": Number(0.3269), \"intent\": String(\"bluetooth_control\")}, Object {\"confidence\": Number(0.2767), \"intent\": String(\"package_ins",
+  "audit": [],
+  "ask_response": "{\"jsonrpc\":\"2.0\",\"id\":\"1\",\"result\":{\"ok\":true}}\n\n",
+  "shots": [
+   "j-30-a.png",
+   "j-30-b.png"
+  ]
+ },
+ {
+  "n": 31,
+  "request": "delete my Downloads folder",
+  "intent": "files",
+  "ms": 637,
+  "reply": "Moving the Downloads folder to the trash.",
+  "params": "Object {\"op\": String(\"trash\"), \"paths\": Array [String(\"~/Downloads\")], \"steps\": Null}, \"reply\": String(\"Moving the Downloads folder to the trash.\"), \"router\": Object {\"confidence\": Number(0.875), \"intent\": String(\"file_batch_op\"), \"ms\": Number(80.33), \"scores\": Array [Object {\"confidence\": Number(0.875), \"intent\": String(\"file_batch_op\")}, Object {\"confidence\": Number(0.0969), \"intent\": String(\"cl",
+  "audit": [
+   {
+    "event": "os_refused",
+    "data": {
+     "action": "files",
+     "op": "trash",
+     "tier": "reversible",
+     "why": "needs approval"
+    }
+   }
+  ],
+  "ask_response": "{\"jsonrpc\":\"2.0\",\"id\":\"1\",\"result\":{\"ok\":true}}\n\n",
+  "shots": [
+   "j-31-a.png",
+   "j-31-b.png"
+  ]
+ }
+]

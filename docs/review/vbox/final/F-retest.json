@@ -1,0 +1,102 @@
+[
+ {
+  "t_answer_s": 3.8,
+  "decisions": [
+   {
+    "intent": "os_action",
+    "ms": 753,
+    "reply": "I'll stop the program using port 3000.",
+    "params": "Object {\"action\": String(\"process\"), \"op\": String(\"kill_port\"), \"value\": Number(3000)}, \"reply\": String(\"I'll stop the program using port 3000.\"), \"router\": Object {\"confidence\": Number(0.4781), \"intent\": String(\"process_kill\"), \"ms\": Number(88.05), \"scores\": Array [Object {\"confidence\": Number(0.4781), \"intent\": String(\"process_kill\")}, Object {\"confidence\": Number(0.1634), \"intent\": String(\"execute_command\")}, Object {\"confidence\": Number(0.1107), \"intent\": String(\"deploy_workflow\")}], \"track\": String",
+    "line": null
+   }
+  ],
+  "listening_before": true,
+  "freed": false,
+  "check": "listening before=True, asked first (see audit), freed after Allow=False",
+  "audit": [
+   {
+    "event": "os_refused",
+    "data": {
+     "action": "process",
+     "op": "kill_port",
+     "tier": "reversible",
+     "why": "needs approval"
+    }
+   },
+   {
+    "event": "os_action",
+    "data": {
+     "action": "process",
+     "app": null,
+     "name": null,
+     "op": "kill_port",
+     "path": null,
+     "paths": null,
+     "result": {
+      "killed": [],
+      "note": "the program on that port belongs to another user",
+      "port": 3000
+     },
+     "tier": "reversible",
+     "to": null
+    }
+   }
+  ],
+  "wall_s": 14.5,
+  "shot": "F-retest-F03-kill-port-b.png",
+  "section": "F-retest",
+  "step": "F03-kill-port",
+  "expect": "asks first, then frees port 3000"
+ },
+ {
+  "query": "open localhost 3000",
+  "t_answer_s": 3.8,
+  "decisions": [
+   {
+    "intent": "os_action",
+    "ms": 680,
+    "reply": "Opening http://localhost:3000/.",
+    "params": "Object {\"action\": String(\"browser\"), \"op\": String(\"open\"), \"url\": String(\"http://localhost:3000/\")}, \"reply\": String(\"Opening http://localhost:3000/.\"), \"router\": Object {\"confidence\": Number(0.7817), \"intent\": String(\"orchestrate\"), \"ms\": Number(86.6), \"scores\": Array [Object {\"confidence\": Number(0.7817), \"intent\": String(\"orchestrate\")}, Object {\"confidence\": Number(0.0945), \"intent\": String(\"execute_command\")}, Object {\"confidence\": Number(0.0521), \"intent\": String(\"file_open\")}], \"track\": String(\"W",
+    "line": null
+   }
+  ],
+  "firefox_titles": [],
+  "home_intact": true,
+  "check": "page matches /localhost|Directory listing|127.0.0.1/=False, home intact=True",
+  "audit": [
+   {
+    "event": "os_failed",
+    "data": {
+     "action": "browser",
+     "app": null,
+     "error": "'http://localhost:3000/' doesn't look like a web address",
+     "op": "open"
+    }
+   }
+  ],
+  "wall_s": 12.8,
+  "shot": "F-retest-F04-localhost-b.png",
+  "section": "F-retest",
+  "step": "F04-localhost",
+  "expect": "opens localhost:3000"
+ },
+ {
+  "t_answer_s": 2.4,
+  "decisions": [
+   {
+    "intent": "files",
+    "ms": 795,
+    "reply": "Moving old-notes.pdf to the Trash.",
+    "params": "Object {\"op\": String(\"move\"), \"paths\": Array [String(\"~/Downloads/old-notes.pdf\")], \"steps\": Null, \"to\": String(\"~/.Trash\")}, \"reply\": String(\"Moving old-notes.pdf to the Trash.\"), \"router\": Object {\"confidence\": Number(0.624), \"intent\": String(\"delete_note\"), \"ms\": Number(120.67), \"scores\": Array [Object {\"confidence\": Number(0.624), \"intent\": String(\"delete_note\")}, Object {\"confidence\": Number(0.2125), \"intent\": String(\"file_batch_op\")}, Object {\"confidence\": Number(0.0646), \"intent\": String(\"file_se",
+    "line": null
+   }
+  ],
+  "check": "asked first (audit), gone from Downloads=False, in Trash=False",
+  "audit": [],
+  "wall_s": 11.9,
+  "shot": "F-retest-F07-trash-approval-b.png",
+  "section": "F-retest",
+  "step": "F07-trash-approval",
+  "expect": "asks, then moves to Trash"
+ }
+]
