@@ -84,7 +84,7 @@ def ok(c, name):
     print(("  PASS  " if c else "  FAIL  ") + name)
 
 print("== Voice (on the device)")
-import subprocess, tempfile
+import struct, subprocess, tempfile, wave
 vs = rpc("system.voice_status").get("result") or {}
 ok(bool(vs.get("whisper", {}).get("binary")) and bool(vs.get("whisper", {}).get("model")),
    f"speech recognizer installed ({vs.get('whisper', {}).get('model')})")
@@ -94,14 +94,42 @@ print(f"  INFO  microphone: {'present' if vs.get('mic', {}).get('present') else 
 # the whole chain with the shipped engines: Piper says it, whisper.cpp must hear it
 with tempfile.TemporaryDirectory() as d:
     wav = os.path.join(d, "said.wav")
+    wav16 = os.path.join(d, "said16.wav")
     piper, w = vs.get("piper", {}), vs.get("whisper", {})
+    pbin = piper.get("binary") or "piper"
     voice_file = os.path.join("/usr/share/osaima/piper", piper.get("voice") or "")
-    said = subprocess.run([piper.get("binary") or "piper", "--model", voice_file, "--output_file", wav],
-                          input=b"Open the terminal.", capture_output=True, timeout=120)
-    heard = subprocess.run([w.get("binary") or "whisper-cli", "-m", f"/usr/share/osaima/whisper/models/{w.get('model')}", "-f", wav, "-nt"],
-                           capture_output=True, timeout=300) if said.returncode == 0 else None
-    text = heard.stdout.decode(errors="replace").strip() if heard else said.stderr.decode(errors="replace")[-200:]
-    ok(heard is not None and "terminal" in text.lower(), f"Piper said 'Open the terminal', whisper.cpp heard {text!r}")
+    said = subprocess.run([pbin, "--model", voice_file, "--output_file", wav],
+                          input=b"Open the terminal.", capture_output=True, timeout=120,
+                          cwd=os.path.dirname(pbin) or None)
+    heard = None
+    if said.returncode == 0 and os.path.exists(wav):
+        # Piper writes 22050 Hz WAV; whisper-cli requires 16000 Hz PCM
+        with wave.open(wav, "rb") as src:
+            rate, ch, sw = src.getframerate(), src.getnchannels(), src.getsampwidth()
+            frames = src.readframes(src.getnframes())
+        if rate != 16000 and ch == 1 and sw == 2:
+            samples = struct.unpack(f"<{len(frames)//2}h", frames)
+            n_out = max(1, int(len(samples) * 16000 / rate))
+            out_s = []
+            for i in range(n_out):
+                pos = i * (len(samples) - 1) / max(1, n_out - 1)
+                idx = int(pos)
+                frac = pos - idx
+                nxt = samples[idx + 1] if idx + 1 < len(samples) else samples[idx]
+                out_s.append(int(samples[idx] * (1.0 - frac) + nxt * frac))
+            with wave.open(wav16, "wb") as dst:
+                dst.setnchannels(1); dst.setsampwidth(2); dst.setframerate(16000)
+                dst.writeframes(struct.pack(f"<{len(out_s)}h", *out_s))
+            wav = wav16
+        heard = subprocess.run([w.get("binary") or "whisper-cli", "-m", f"/usr/share/osaima/whisper/models/{w.get('model')}", "-f", wav, "-nt"],
+                               capture_output=True, timeout=300)
+    if heard is not None:
+        text = heard.stdout.decode(errors="replace").strip()
+        if not text and heard.returncode != 0:
+            text = f"(exit {heard.returncode}) " + heard.stderr.decode(errors="replace").strip()[-200:]
+    else:
+        text = said.stderr.decode(errors="replace")[-200:]
+    ok(heard is not None and heard.returncode == 0 and "terminal" in text.lower(), f"Piper said 'Open the terminal', whisper.cpp heard {text!r}")
 
 print("== Local LLM (no cloud)")
 st = rpc("system.llm_status")["result"]
