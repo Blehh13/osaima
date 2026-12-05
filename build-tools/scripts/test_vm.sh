@@ -15,7 +15,7 @@ for _ in $(seq 1 60); do "${SSH[@]}" true 2>/dev/null && break; sleep 3; done
 pass=0; fail=0
 check() { if eval "$2" >/dev/null 2>&1; then echo "  PASS  $1"; pass=$((pass+1)); else echo "  FAIL  $1"; fail=$((fail+1)); fi; }
 uid=$(id -u osaima)
-as_user() { runuser -u osaima -- env XDG_RUNTIME_DIR=/run/user/$uid "$@"; }
+as_user() { (cd /home/osaima 2>/dev/null || cd /tmp; runuser -u osaima -- env XDG_RUNTIME_DIR=/run/user/$uid "$@"); }
 
 echo "== System"
 grep PRETTY_NAME /etc/os-release
@@ -107,7 +107,7 @@ with tempfile.TemporaryDirectory() as d:
         with wave.open(wav, "rb") as src:
             rate, ch, sw = src.getframerate(), src.getnchannels(), src.getsampwidth()
             frames = src.readframes(src.getnframes())
-        if rate != 16000 and ch == 1 and sw == 2:
+        if rate != 16000 and ch == 1 and sw == 2 and len(frames) >= 2:
             samples = struct.unpack(f"<{len(frames)//2}h", frames)
             n_out = max(1, int(len(samples) * 16000 / rate))
             out_s = []
@@ -121,8 +121,10 @@ with tempfile.TemporaryDirectory() as d:
                 dst.setnchannels(1); dst.setsampwidth(2); dst.setframerate(16000)
                 dst.writeframes(struct.pack(f"<{len(out_s)}h", *out_s))
             wav = wav16
-        heard = subprocess.run([w.get("binary") or "whisper-cli", "-m", f"/usr/share/osaima/whisper/models/{w.get('model')}", "-f", wav, "-nt"],
-                               capture_output=True, timeout=300)
+        wbin = w.get("binary") or "whisper-cli"
+        heard = subprocess.run([wbin, "-m", f"/usr/share/osaima/whisper/models/{w.get('model')}", "-f", wav, "-nt"],
+                               capture_output=True, timeout=300,
+                               cwd=os.path.dirname(wbin) or d)
     if heard is not None:
         text = heard.stdout.decode(errors="replace").strip()
         if not text and heard.returncode != 0:

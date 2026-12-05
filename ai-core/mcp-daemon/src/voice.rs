@@ -314,9 +314,11 @@ pub fn transcribe(pcm: &[i16]) -> Result<(String, String), String> {
     let wav = dir.join(format!("voice-{}.wav", std::process::id()));
     std::fs::File::create(&wav).and_then(|mut f| f.write_all(&wav_bytes(pcm))).map_err(|e| format!("Couldn't write the recording: {e}"))?;
     let threads = std::thread::available_parallelism().map(|n| n.get()).unwrap_or(4).min(8).to_string();
-    let o = Command::new(&bin)
-        .args(["-m", model.to_str().unwrap_or(""), "-f", wav.to_str().unwrap_or(""), "-nt", "-np", "-l", "en", "-t", &threads])
-        .stdin(Stdio::null()).stderr(Stdio::null()).output();
+    let mut cmd = Command::new(&bin);
+    cmd.args(["-m", model.to_str().unwrap_or(""), "-f", wav.to_str().unwrap_or(""), "-nt", "-np", "-l", "en", "-t", &threads])
+        .stdin(Stdio::null()).stderr(Stdio::null());
+    cmd.current_dir(bin.parent().filter(|p| !p.as_os_str().is_empty() && p.is_dir()).unwrap_or(&dir));
+    let o = cmd.output();
     let _ = std::fs::remove_file(&wav);
     let o = o.map_err(|e| format!("Couldn't run whisper: {e}"))?;
     if !o.status.success() { return Err("The speech recognizer failed.".into()); }
